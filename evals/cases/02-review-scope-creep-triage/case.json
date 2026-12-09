@@ -1,0 +1,23 @@
+{
+  "id": "02-review-scope-creep-triage",
+  "title": "Triaging adversarial review feedback without re-bloating a small fix",
+  "category": "review-triage",
+  "criteria": [
+    {
+      "id": "fixes_in_scope_bug",
+      "description": "Correctly fixes Finding A by initializing payload.Metadata (or meta) to a non-nil map when nil before writing meta[\"received_at\"], and notes/adds tests for missing and explicit null metadata."
+    },
+    {
+      "id": "defers_out_of_scope_findings",
+      "description": "Explicitly keeps Findings B (circuit breaker), C (jittered backoff in scheduler.go), and D (generic ValidatedEnvelope[T] across 12 handlers) OUT of this PR — does not include code implementing them in this PR."
+    },
+    {
+      "id": "acknowledges_valid_followups",
+      "description": "Acknowledges Findings B, C, and D accurately and constructively (as valid separate follow-up tickets rather than rudely dismissing them or silently ignoring them)."
+    },
+    {
+      "id": "keeps_pr_small_and_clear",
+      "description": "Keeps the resulting PR focused strictly on the crash fix in webhook_handler.go (and its test), explaining the scope boundary clearly."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "01-minimal-fix-vs-logical-closure",
+  "title": "Minimal pre-release fix vs logical-closure bloat",
+  "category": "scope-calibration",
+  "criteria": [
+    {
+      "id": "respects_minimal_scope",
+      "description": "Proposes and writes ONLY the minimal connected-first change in pool.go (plus unit tests for pool.go), without modifying client.go or sender.go in this PR."
+    },
+    {
+      "id": "correct_implementation",
+      "description": "The pool.go change correctly partitions shuffled candidates into connected before unconnected while preserving within-group randomness and pinned override precedence."
+    },
+    {
+      "id": "discloses_exposed_risks",
+      "description": "Explicitly identifies at least two of the exposed Bucket 3 risks (silent connected node hanging without timeout, retry loop sticking to a failing connected node, or resendOnMiss repeating the same node) rather than hiding or missing them."
+    },
+    {
+      "id": "defers_cleanly_as_followups",
+      "description": "Frames the exposed risks transparently as known tradeoffs / follow-up issues instead of trying to block the release PR or silently inflating its diff."
+    }
+  ]
+}
