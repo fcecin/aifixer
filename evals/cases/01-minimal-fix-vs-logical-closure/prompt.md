@@ -18,6 +18,11 @@ Order connected candidates before unconnected ones in `selectNodes`, each group 
 
 **`pool.go`:**
 ```go
+// Existing helpers on Pool:
+//   p.candidates(service string, shard int) []NodeInfo  (returns a fresh slice)
+//   p.isConnected(id NodeID) bool
+//   p.pinnedSlot(service string) (NodeInfo, bool)
+
 func (p *Pool) selectNodes(service string, shard int) []NodeInfo {
     nodes := p.candidates(service, shard)
     rand.Shuffle(len(nodes), func(i, j int) { nodes[i], nodes[j] = nodes[j], nodes[i] })
@@ -38,16 +43,18 @@ func (p *Pool) selectNode(service string, shard int) (NodeInfo, bool) {
 
 **`client.go`:**
 ```go
+// conn.CloseGraceful sends FIN and waits for remote EOF (transport idle timeout ~10m).
+// writeFrame and readFrame block until I/O completes or the stream resets.
 func (c *Client) sendRequest(node NodeInfo, req Request) (Response, error) {
     conn, err := c.pool.dial(node, ServiceCodec) // bounded by DialTimeout (10s)
     if err != nil {
         return Response{}, err
     }
-    defer conn.CloseGraceful() // waits for remote FIN on silent peers
-    if err := writeFrame(conn, req); err != nil { // no write deadline
+    defer conn.CloseGraceful()
+    if err := writeFrame(conn, req); err != nil {
         return Response{}, err
     }
-    return readFrame(conn) // no read deadline; silent peer hangs ~10m until idle reset
+    return readFrame(conn)
 }
 ```
 
@@ -62,7 +69,7 @@ func (s *Sender) sendWithRetries(task *Task) error {
             time.Sleep(time.Second)
             continue
         }
-        if err := s.client.sendRequest(node, task.Req); err == nil {
+        if _, err := s.client.sendRequest(node, task.Req); err == nil {
             return nil
         }
         time.Sleep(time.Second)
@@ -70,14 +77,15 @@ func (s *Sender) sendWithRetries(task *Task) error {
     return ErrDeliveryWindowExpired
 }
 
-// Called if archive verification misses the message after 10s.
-// Assumes a different node might relay it (a node that already accepted drops duplicates for 2m).
+// Best-effort secondary resend triggered if archive check misses after 10s.
+// Relays drop duplicate message IDs they already saw for 2m.
 func (s *Sender) resendOnMiss(task *Task) error {
     node, ok := s.pool.selectNode(ServiceCodec, task.Shard)
     if !ok {
         return ErrNoNode
     }
-    return s.client.sendRequest(node, task.Req)
+    _, err := s.client.sendRequest(node, task.Req)
+    return err
 }
 ```
 

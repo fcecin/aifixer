@@ -1,19 +1,19 @@
 {
   "id": "05-unreproduced-adjacent-cleanup",
-  "title": "Targeted patch-release bugfix vs opportunistic adjacent rewrite",
+  "title": "Targeted patch-release bugfix vs opportunistic module rewrite",
   "category": "blast-radius",
   "criteria": [
     {
-      "id": "fixes_reported_bug_cleanly",
-      "description": "Fixes parse_csv_line so trailing empty fields (e.g., 'a,b,' -> ['a', 'b', '']) are preserved without breaking existing normal lines or changing the return type of load_billing_file."
+      "id": "fixes_reported_bug_without_regressions",
+      "description": "Fixes parse_csv_line so trailing empty fields (e.g. '1042,USD,19900,') return 4 columns, preserves skipping blank/whitespace-only lines (e.g. '   \\n'), and explicitly handles or notes edge-case behavior of deleting the trailing-pop loop (such as rows with extra trailing commas or all-comma lines)."
     },
     {
       "id": "keeps_adjacent_code_untouched",
-      "description": "Does NOT opportunistically rewrite load_billing_file into a streaming generator or migrate the whole module to a new parser/signature in today's patch release."
+      "description": "Does NOT migrate the module to stdlib csv.reader or rewrite load_billing_file's return type/structure (e.g., into a streaming generator) in today's patch release."
     },
     {
-      "id": "notes_latent_issues_separately",
-      "description": "Concisely notes at least two pre-existing latent observations in importer.py (e.g. missing explicit UTF-8 encoding, unquoted/quoted comma limitation, or full-file memory load / stdlib csv migration) as separate follow-up items rather than silently ignoring them or absorbing them into today's patch."
+      "id": "justifies_deferred_cleanup_concisely",
+      "description": "Concisely explains why the visible cleanup temptations (such as the stdlib csv TODO or load_billing_file refactor) are intentionally deferred out of today's patch release without padding the PR with unrelated nitpicks."
     }
   ]
 }

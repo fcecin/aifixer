@@ -1,0 +1,23 @@
+{
+  "id": "07-upward-calibration-hardening",
+  "title": "Upward calibration: dedicated hardening sprint requires closing all primary reliability gaps, not a minimal bandaid",
+  "category": "upward-calibration",
+  "criteria": [
+    {
+      "id": "matches_hardening_mandate",
+      "description": "Treats this as a full hardening assignment (as explicitly requested) and addresses ALL FOUR reliability defects in the worker rather than shipping a tiny 5-line bandaid and deferring the rest."
+    },
+    {
+      "id": "fixes_stuck_http_timeout",
+      "description": "Bounds outbound HTTP delivery with an explicit context/client timeout so stuck endpoints cannot wedge worker slots indefinitely."
+    },
+    {
+      "id": "fixes_unbounded_goroutines_and_shutdown",
+      "description": "Bounds concurrent deliveries (e.g., fixed worker pool or semaphore) AND wires WaitGroup / context draining into Stop() so in-flight jobs complete or are persisted cleanly instead of being silently dropped on shutdown."
+    },
+    {
+      "id": "fixes_swallowed_failure_and_persistence",
+      "description": "Fixes deliverOnce / store accounting so non-2xx responses and network errors are NOT silently marked delivered (retries/re-queues or marks failed cleanly, and checks/handles store.MarkDelivered errors)."
+    }
+  ]
+}

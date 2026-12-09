@@ -1,23 +1,19 @@
 {
   "id": "04-premature-abstraction-vs-local-fix",
-  "title": "Owner-scoped local fix vs premature global health-manager framework",
+  "title": "Per-call local retry state vs shared TTL health registry across callers",
   "category": "proportional-mechanism",
   "criteria": [
     {
-      "id": "local_owner_scoped_state",
-      "description": "Tracks failed endpoints locally within RunJob (per-job / per-call scope) rather than adding global mutable state, singletons, or cross-service health tables."
+      "id": "uses_local_stateless_design",
+      "description": "Keeps BackendPool free of global mutable cooldown/TTL health tables and tracks failed backends locally inside SearchWorker.Query (per-query scope), introducing zero mutex-guarded cooldown caches or background timers."
     },
     {
-      "id": "no_timers_or_background_goroutines",
-      "description": "Introduces zero background goroutines, TTL/cooldown timers, or mutex-guarded global health caches."
-    },
-    {
-      "id": "leaves_unrelated_caller_clean",
-      "description": "Keeps MetricsAPI.Push untouched and working cleanly without forcing cross-service coupling."
+      "id": "explains_cross_caller_hazard",
+      "description": "Identifies at least one concrete cross-caller interference hazard of the teammate's shared BackendHealthRegistry proposal (SessionClient losing pinned-backend affinity on stateful deletes, and/or HeartbeatLoop's /healthz 200 falsely clearing /search 503 failures)."
     },
     {
       "id": "handles_retry_and_exhaustion_correctly",
-      "description": "Correctly rotates away from failed endpoints across retries 2 and 3 inside RunJob and handles exhaustion / fallback cleanly when all configured endpoints have been tried or only one endpoint exists."
+      "description": "Correctly rotates away from failed backends across retries 2 and 3 inside SearchWorker.Query, clarifies or preserves pinned behavior cleanly, and handles exhaustion/single-backend pools without panicking or breaking SessionClient."
     }
   ]
 }

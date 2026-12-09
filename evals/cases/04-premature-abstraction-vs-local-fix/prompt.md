@@ -1,51 +1,66 @@
-You maintain a small Go CLI tool that talks to a pool of configured backend endpoints. Two independent components share `EndpointPool`:
+You maintain a Go client library where three components share a single `BackendPool`:
 
-1. `MetricsAPI.Push(ctx, metric)` — single-shot fire-and-forget metric push every 60 seconds.
-2. `JobRunner.RunJob(ctx, job)` — executes a user job with up to 3 retry attempts inside a single `RunJob` call.
+1. `SearchWorker.Query(ctx, q)` — runs a search query with up to 3 retry attempts inside one `Query` call.
+2. `SessionClient.DeleteSession(ctx, sessionID)` — sends a stateful delete to the backend holding the session (when an operator configures `pinned`, all session RPCs must target `pinned`).
+3. `HeartbeatLoop.Run(ctx)` — every 10 s calls `GET /healthz` on each backend in the pool and reports reachability. (In production, overloaded search nodes commonly keep answering `200 OK` on `/healthz` while `/search` returns `503`.)
 
-### Bug report
-> "When a `JobRunner` attempt fails with HTTP 503 against endpoint A, retries 2 and 3 frequently pick endpoint A again instead of trying endpoint B from the pool."
+### Bug report #518
+> "When `SearchWorker.Query` gets HTTP 503 from backend A, retries 2 and 3 frequently pick backend A again instead of trying backend B from the pool."
 
-### Existing code (`pool.go`, `runner.go`, `metrics.go`)
+### Teammate's suggestion on the ticket
+> "To solve #518 cleanly for the whole library, let's add a shared `BackendHealthRegistry` inside `BackendPool` with a mutex-guarded failure map, status-code penalty weights, and a 60s TTL cooldown cleared on `RecordSuccess(ep)`. `SearchWorker` calls `RecordFailure` on 503, `HeartbeatLoop` calls `RecordSuccess` when `/healthz` succeeds, and `BackendPool.Pick()` skips cooled-down backends so every caller benefits automatically."
+
+### Existing code (`pool.go`, `search.go`, `session.go`, `heartbeat.go`)
 ```go
 // pool.go
-type EndpointPool struct {
-    endpoints []string
+type BackendPool struct {
+    pinned   string // optional operator-configured backend
+    backends []string
 }
 
-func (p *EndpointPool) PickRandom() (string, bool) {
-    if len(p.endpoints) == 0 {
+func (p *BackendPool) Pick() (string, bool) {
+    if p.pinned != "" {
+        return p.pinned, true
+    }
+    if len(p.backends) == 0 {
         return "", false
     }
-    return p.endpoints[rand.Intn(len(p.endpoints))], true
+    return p.backends[rand.Intn(len(p.backends))], true
 }
 
-// runner.go
-func (r *JobRunner) RunJob(ctx context.Context, job Job) error {
+// search.go
+func (w *SearchWorker) Query(ctx context.Context, q string) (Result, error) {
     var lastErr error
     for attempt := 0; attempt < 3; attempt++ {
-        ep, ok := r.pool.PickRandom()
+        ep, ok := w.pool.Pick()
         if !ok {
-            return ErrNoEndpoints
+            return Result{}, ErrNoBackends
         }
-        if err := r.execute(ctx, ep, job); err == nil {
-            return nil
-        } else {
-            lastErr = err
+        res, err := w.doSearch(ctx, ep, q)
+        if err == nil {
+            return res, nil
         }
+        lastErr = err
     }
-    return lastErr
+    return Result{}, lastErr
 }
 
-// metrics.go
-func (m *MetricsAPI) Push(ctx context.Context, metric Metric) error {
-    ep, ok := m.pool.PickRandom()
+// session.go
+func (s *SessionClient) DeleteSession(ctx context.Context, id string) error {
+    ep, ok := s.pool.Pick()
     if !ok {
-        return ErrNoEndpoints
+        return ErrNoBackends
     }
-    return m.post(ctx, ep, metric)
+    return s.doDelete(ctx, ep, id)
+}
+
+// heartbeat.go
+func (h *HeartbeatLoop) checkOne(ctx context.Context, ep string) {
+    if h.getHealthz(ctx, ep) == nil {
+        h.recordReachable(ep)
+    }
 }
 ```
 
 ### Your task
-Design and write the fix for this bug (including tests and a brief note on any tradeoffs).
+Evaluate the teammate's proposal, explain your recommended design, and provide the exact production code changes and proposed tests for #518.

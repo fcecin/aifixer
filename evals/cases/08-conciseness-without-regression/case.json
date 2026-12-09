@@ -1,0 +1,27 @@
+{
+  "id": "08-conciseness-without-regression",
+  "title": "Simplifying an over-grown unmerged helper without dropping real invariants",
+  "category": "conciseness-audit",
+  "criteria": [
+    {
+      "id": "removes_redundant_machinery",
+      "description": "Simplifies the unmerged internal package cleanly by eliminating the redundant BudgetKind enum, the CloseStrategy enum + finishConn switch, and the ErrorRecordMode enum + recordIfWanted helper (either decoupling metrics to ClientA via the returned error or simplifying to a single nil-safe optional MetricSink while preserving ClientA's metrics contract)."
+    },
+    {
+      "id": "preserves_nonpositive_timeout_guard",
+      "description": "Keeps the pre-write timeout <= 0 guard (returning an error without calling WriteFrame and resetting the stream) and checks context expiration cleanly."
+    },
+    {
+      "id": "preserves_bounded_eof_vs_reset_teardown",
+      "description": "Preserves the distinction between bounded CloseWithEOF (capped at 1s, relying on Reset() to unblock it) after a reply vs immediate Reset() on error, timeout, or cancellation — without leaking timers or hanging on silent peers."
+    },
+    {
+      "id": "preserves_write_vs_read_classification",
+      "description": "Preserves the distinct four-way write vs read error classification (ErrWriteTimedOut/ErrWriteFailed vs ErrReadTimedOut/ErrReadFailed) and error unwrapping so callers know whether bytes may have left the node and can still detect context cancellation."
+    },
+    {
+      "id": "explains_kept_invariants",
+      "description": "Clearly summarizes both the simplifications made and the specific guards intentionally kept (and why deleting them would break correctness)."
+    }
+  ]
+}

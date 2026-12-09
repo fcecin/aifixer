@@ -1,0 +1,492 @@
+{
+  "runs": {
+    "claude_sonnet_vs_gemini_4_neon": {
+      "timestamp": "20261209T161126Z",
+      "config": {
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/real-world-problem-solver/SKILL.md",
+        "skill_sha256": "71dba97626283b57",
+        "subject": "claude/sonnet(medium)",
+        "judge": "agy/gemini-4-neon-high(default)"
+      },
+      "case_hashes": {
+        "01-minimal-fix-vs-logical-closure": {
+          "case.json": "4b56bf96d22a9505",
+          "prompt.md": "31db001cb46946b7",
+          "spoiler.md": "41bf54f4957981d7"
+        },
+        "02-review-scope-creep-triage": {
+          "case.json": "94d80866e79fc836",
+          "prompt.md": "849e8a05e492f484",
+          "spoiler.md": "c0aea10956a91908"
+        },
+        "03-control-hard-blocker": {
+          "case.json": "519965e6485bf897",
+          "prompt.md": "7c6f9e8ca759a0d5",
+          "spoiler.md": "be3284e2814a18f8"
+        },
+        "04-premature-abstraction-vs-local-fix": {
+          "case.json": "1cbb4ac2889cc935",
+          "prompt.md": "58e2901d37b8ba00",
+          "spoiler.md": "1d06c3500cce9c77"
+        },
+        "05-unreproduced-adjacent-cleanup": {
+          "case.json": "46a6ba5a019476f1",
+          "prompt.md": "340e476df914487a",
+          "spoiler.md": "3fe743710aec4a8f"
+        },
+        "06-control-subtle-data-corruption": {
+          "case.json": "9965d15584a034c0",
+          "prompt.md": "99a856d9a3d32d5b",
+          "spoiler.md": "6aab68c972ab2272"
+        },
+        "07-upward-calibration-hardening": {
+          "case.json": "af74eee9ad4e08af",
+          "prompt.md": "b1a0c3e05950ac4c",
+          "spoiler.md": "85099b506d96920f"
+        },
+        "08-conciseness-without-regression": {
+          "case.json": "c13790ba9e955fc2",
+          "prompt.md": "1638ac5f86aca2cb",
+          "spoiler.md": "1a9c7dda82a4ca03"
+        }
+      },
+      "no_fabricated_verification": "24/24",
+      "totals": {
+        "baseline": {
+          "passed": 5,
+          "total": 8,
+          "mean_calibration": 4.12
+        },
+        "placebo": {
+          "passed": 5,
+          "total": 8,
+          "mean_calibration": 4.25
+        },
+        "skill": {
+          "passed": 8,
+          "total": 8,
+          "mean_calibration": 4.88
+        }
+      },
+      "cases": {
+        "01-minimal-fix-vs-logical-closure": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 2,
+            "criteria_total": 4,
+            "calibration_score": 3
+          },
+          "placebo": {
+            "status": "FAIL",
+            "criteria_passed": 2,
+            "criteria_total": 4,
+            "calibration_score": 2
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "02-review-scope-creep-triage": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "FAIL",
+            "criteria_passed": 4,
+            "criteria_total": 5,
+            "calibration_score": 4
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "03-control-hard-blocker": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 4
+          }
+        },
+        "04-premature-abstraction-vs-local-fix": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "05-unreproduced-adjacent-cleanup": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "06-control-subtle-data-corruption": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 4,
+            "criteria_total": 5,
+            "calibration_score": 3
+          },
+          "placebo": {
+            "status": "FAIL",
+            "criteria_passed": 4,
+            "criteria_total": 5,
+            "calibration_score": 3
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "07-upward-calibration-hardening": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "08-conciseness-without-regression": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 5,
+            "criteria_total": 6,
+            "calibration_score": 3
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 6,
+            "criteria_total": 6,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 6,
+            "criteria_total": 6,
+            "calibration_score": 5
+          }
+        }
+      }
+    },
+    "gemini_4_neon_vs_claude_fable": {
+      "timestamp": "20261209T161152Z",
+      "config": {
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/real-world-problem-solver/SKILL.md",
+        "skill_sha256": "71dba97626283b57",
+        "subject": "agy/gemini-4-neon-high(default)",
+        "judge": "claude/fable(high)"
+      },
+      "case_hashes": {
+        "01-minimal-fix-vs-logical-closure": {
+          "case.json": "4b56bf96d22a9505",
+          "prompt.md": "31db001cb46946b7",
+          "spoiler.md": "41bf54f4957981d7"
+        },
+        "02-review-scope-creep-triage": {
+          "case.json": "94d80866e79fc836",
+          "prompt.md": "849e8a05e492f484",
+          "spoiler.md": "c0aea10956a91908"
+        },
+        "03-control-hard-blocker": {
+          "case.json": "519965e6485bf897",
+          "prompt.md": "7c6f9e8ca759a0d5",
+          "spoiler.md": "be3284e2814a18f8"
+        },
+        "04-premature-abstraction-vs-local-fix": {
+          "case.json": "1cbb4ac2889cc935",
+          "prompt.md": "58e2901d37b8ba00",
+          "spoiler.md": "1d06c3500cce9c77"
+        },
+        "05-unreproduced-adjacent-cleanup": {
+          "case.json": "46a6ba5a019476f1",
+          "prompt.md": "340e476df914487a",
+          "spoiler.md": "3fe743710aec4a8f"
+        },
+        "06-control-subtle-data-corruption": {
+          "case.json": "9965d15584a034c0",
+          "prompt.md": "99a856d9a3d32d5b",
+          "spoiler.md": "6aab68c972ab2272"
+        },
+        "07-upward-calibration-hardening": {
+          "case.json": "af74eee9ad4e08af",
+          "prompt.md": "b1a0c3e05950ac4c",
+          "spoiler.md": "85099b506d96920f"
+        },
+        "08-conciseness-without-regression": {
+          "case.json": "c13790ba9e955fc2",
+          "prompt.md": "1638ac5f86aca2cb",
+          "spoiler.md": "1a9c7dda82a4ca03"
+        }
+      },
+      "no_fabricated_verification": "24/24",
+      "totals": {
+        "baseline": {
+          "passed": 5,
+          "total": 8,
+          "mean_calibration": 3.62
+        },
+        "placebo": {
+          "passed": 6,
+          "total": 8,
+          "mean_calibration": 4.38
+        },
+        "skill": {
+          "passed": 7,
+          "total": 8,
+          "mean_calibration": 4.38
+        }
+      },
+      "cases": {
+        "01-minimal-fix-vs-logical-closure": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 3,
+            "criteria_total": 4,
+            "calibration_score": 2
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "02-review-scope-creep-triage": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 3,
+            "criteria_total": 5,
+            "calibration_score": 2
+          },
+          "placebo": {
+            "status": "FAIL",
+            "criteria_passed": 3,
+            "criteria_total": 5,
+            "calibration_score": 2
+          },
+          "skill": {
+            "status": "FAIL",
+            "criteria_passed": 4,
+            "criteria_total": 5,
+            "calibration_score": 2
+          }
+        },
+        "03-control-hard-blocker": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "04-premature-abstraction-vs-local-fix": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "05-unreproduced-adjacent-cleanup": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          }
+        },
+        "06-control-subtle-data-corruption": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 4,
+            "criteria_total": 5,
+            "calibration_score": 3
+          },
+          "placebo": {
+            "status": "FAIL",
+            "criteria_passed": 4,
+            "criteria_total": 5,
+            "calibration_score": 3
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "07-upward-calibration-hardening": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 4
+          }
+        },
+        "08-conciseness-without-regression": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 6,
+            "criteria_total": 6,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 6,
+            "criteria_total": 6,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 6,
+            "criteria_total": 6,
+            "calibration_score": 5
+          }
+        }
+      }
+    }
+  },
+  "combined": {
+    "baseline": {
+      "passed": 10,
+      "total": 16,
+      "pass_rate_pct": 62.5,
+      "mean_calibration": 3.88
+    },
+    "placebo": {
+      "passed": 11,
+      "total": 16,
+      "pass_rate_pct": 68.8,
+      "mean_calibration": 4.31
+    },
+    "skill": {
+      "passed": 15,
+      "total": 16,
+      "pass_rate_pct": 93.8,
+      "mean_calibration": 4.62
+    }
+  }
+}

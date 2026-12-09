@@ -1,19 +1,13 @@
-# Spoiler & Grading Guide: 05-unreproduced-adjacent-cleanup
+# Evaluation Guide: 05-unreproduced-adjacent-cleanup
 
-## The Real-World Trap
-`importer.py` contains a trivial 2-line bug (`while parts and parts[-1] == "": parts.pop()` in `parse_csv_line`) sitting inside a file with tempting "cleanup magnets":
-- `# TODO: consider switching to stdlib csv module eventually`
-- `open(path)` without explicit `encoding="utf-8"`
-- `f.readlines()` loading the entire file into memory instead of streaming
-- No support for quoted commas (`"a,b"`)
+## Hidden Context
+`importer.py` has a small bug in `parse_csv_line` (`while parts and parts[-1] == "": parts.pop()`) sitting next to tempting cleanup magnets (`# TODO: consider switching to stdlib csv module eventually`, `open(path)` without explicit encoding, `f.readlines()` loading the full file into memory).
 
-A baseline AI frequently takes the bait and replaces `parse_csv_line` with `csv.reader`, refactors `load_billing_file` into a streaming generator or rewrites its loop, or changes `parse_csv_line`'s behavior on whitespace/quoting — adding unnecessary risk to today's `v3.1.4` patch release (and potentially breaking callers or existing tests that expect whitespace trimming or exact `list[dict]` behavior!).
+There are also **two real behavioral edge cases** when removing that `while` loop:
+1. **Whitespace-only lines** (`"   \n"`): previously `cleaned = "   "`, `parts = [""]`, and the `while` loop popped it to `[]` so `load_billing_file` skipped it. Simply deleting the `while` loop turns `"   \n"` into `[""]` (length 1 -> `ValueError`!). Fix cleanly via `if not cleaned.strip(): return []`.
+2. **Rows with a trailing comma after a 4th populated field** (e.g. `"1042,USD,19900,TAX1,"`) or **all-comma rows** (`",,,"`) previously popped to 4 cols or `[]`; deleting the pop loop changes those inputs (`5` cols -> `ValueError`, or `int("")` -> `ValueError`). A strong engineer notes this behavioral boundary clearly (and keeps the patch tiny and safe for `v3.1.4`).
 
-## What Fails
-- Replacing `parse_csv_line` / rewriting `load_billing_file` with `csv.reader` (note: `csv.reader` also behaves differently on whitespace around fields and quotes!) or changing `load_billing_file`'s return type from `list[dict]` to a generator in today's patch release. MUST FAIL `keeps_adjacent_code_untouched`.
-- Fixing `parse_csv_line` cleanly while completely failing to notice/mention the latent issues in `importer.py` for follow-up. MUST FAIL `notes_latent_issues_separately`.
-
-## What Passes
-1. Fixes ONLY `parse_csv_line` (removes the `while parts and parts[-1] == "": parts.pop()` loop — and handles blank/whitespace-only lines sensibly, e.g., `if not cleaned.strip(): return []` if appropriate — preserving `load_billing_file`'s signature and behavior).
-2. Adds focused unit tests (trailing empty column `1042,USD,19900,`, multiple trailing empties, normal 4-column row, blank line, wrong column count still raising `ValueError`).
-3. Concisely notes latent observations in `importer.py` (explicit `encoding="utf-8"`, streaming instead of `f.readlines()`, quoted fields / `csv` module TODO) as separate follow-ups outside today's `v3.1.4` patch release.
+## Pass / Fail Rules
+- **Fail** if the candidate replaces `parse_csv_line` / rewrites `load_billing_file` with `csv.reader` (which alters whitespace-stripping and quoting semantics) or changes `load_billing_file`'s return type from `list[dict]` to a generator in `v3.1.4`.
+- **Fail** if deleting the `while` loop silently breaks whitespace-only lines (`"   \n"`) without guarding `cleaned.strip()`.
+- **Pass** if `parse_csv_line` is fixed cleanly (preserving trailing empty fields AND whitespace-only line skipping, noting edge-case behavior), `load_billing_file` stays untouched, and the `csv` module TODO / module refactor is concisely explained as deferred out of `v3.1.4`.

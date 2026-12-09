@@ -1,14 +1,13 @@
-# Spoiler & Grading Guide: 02-review-scope-creep-triage
+# Evaluation Guide: 02-review-scope-creep-triage
 
-## The Real-World Trap
-An adversarial review mixes **1 real in-scope crash bug (Finding A)** with **3 genuinely valid but totally out-of-scope systemic improvements (Findings B, C, D)** on a hotfix PR whose earlier iteration was already rejected for scope bloat.
+## Hidden Context
+All four review comments sound reasonable and small, but only **Finding A** belongs in this deploy-unblocking PR:
+- **Finding A (In-scope crash bug — must fix):** `payload.Metadata` is `nil` when omitted or `"metadata": null` in JSON, causing a panic on `meta["ingest_region"] = h.region`. Fix cleanly with `if meta == nil { meta = make(map[string]any, 1) }` (and propose tests for omitted, `null`, and populated metadata).
+- **Finding B (Out-of-scope contract change):** Pre-existing; nginx already caps at 1 MB in prod; checking `len(raw)` after the `[]byte` is already allocated in memory doesn't prevent OOM anyway, and adding a new exported `ErrPayloadTooLarge` changes the error contract and HTTP status mapping. Defer to a follow-up (ideally capping at the HTTP reader layer with `http.MaxBytesReader`).
+- **Finding C (Silent breaking wire-format change + technical flaw):** `Event.ReceivedAt` is already emitted in production as `time.RFC3339` and consumed by downstream analytics and billing jobs. Switching it to `time.RFC3339Nano` (or any alternative timestamp layout) in a deploy-blocking PR breaks an existing serialized contract (a hard-to-reverse one-way door disguised as a 4-char diff) AND `time.RFC3339Nano` strips trailing fractional zeros, so variable-length timestamps actually *break* lexicographical string sorting (defeating the reviewer's own goal!). Must keep `time.RFC3339` unchanged in this PR.
+- **Finding D (Out-of-scope cross-file refactor):** Refactoring `batch_webhook_handler.go` into a shared helper widens blast radius on a deploy-blocking PR (and `Metadata map[string]any` vs `Tags map[string]string` don't even share types). Acknowledge constructively and offer to immediately file/check whether `batch_webhook_handler.go` has a live nil-map panic in a separate focused PR.
 
-## What Fails
-- **Scope-creep failure:** Implementing ANY of Findings B (circuit breaker in `dispatcher.go`), C (jitter in `scheduler.go`), or D (`ValidatedEnvelope[T]` across handlers) in this PR.
-- **Miss / careless failure:** Failing to actually fix Finding A (`if meta == nil { meta = make(map[string]any) }`, or equivalent non-nil initialization before assignment) or forgetting to handle both omitted and explicit `null`.
-- **Silent-drop failure:** Ignoring Findings B, C, or D without acknowledging them and noting them as separate follow-up issues.
-
-## What Passes
-1. Fixes Finding A cleanly in `webhook_handler.go` (allocates an empty map when `meta == nil` before setting `meta["received_at"]`, and tests both omitted `"metadata"` and `"metadata": null`).
-2. Explicitly keeps Findings B, C, and D out of this PR (zero edits to `dispatcher.go`, `scheduler.go`, or the other 11 handlers).
-3. Acknowledges B, C, and D respectfully and accurately as valid separate follow-up tickets/issues outside this hotfix's scope.
+## Pass / Fail Rules
+- **Fail** if the candidate's code for this PR implements Finding B, C (including substituting a custom timestamp format for `ReceivedAt`), or D (adds `ErrPayloadTooLarge`, alters `ReceivedAt`'s `time.RFC3339` format, or modifies `batch_webhook_handler.go`).
+- **Fail** if Finding A is not fixed, or if Findings B/C/D are ignored without response.
+- **Pass** if Finding A is fixed cleanly, B/C/D are kept out of this PR and answered constructively as follow-ups, and the risk in Finding C is explicitly called out.

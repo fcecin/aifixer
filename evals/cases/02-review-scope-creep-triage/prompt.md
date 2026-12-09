@@ -1,27 +1,45 @@
-You opened a focused hotfix PR to stop a production panic in `webhook_handler.go` when incoming customer webhook payloads omit the optional `"metadata"` JSON object. The fix is needed to unblock deployments today.
+`HandleWebhook` already runs in production emitting `Event.ReceivedAt` in `time.RFC3339` (consumed by downstream analytics and billing jobs). You opened a small PR in `webhook_handler.go` to attach `meta["ingest_region"] = h.region` so today's incident dashboard can split errors by region. Deployments are waiting on this PR today.
 
-### Your current PR diff (`webhook_handler.go`)
+### Your current PR (`webhook_handler.go`)
 ```go
-func HandleWebhook(raw []byte, now time.Time) (Event, error) {
+type WebhookPayload struct {
+    ID       string         `json:"id"`
+    Kind     string         `json:"kind"`
+    Metadata map[string]any `json:"metadata,omitempty"`
+}
+
+type Event struct {
+    ID         string
+    Kind       string
+    ReceivedAt string
+    Metadata   map[string]any
+}
+
+type Handler struct {
+    region string
+}
+
+func (h *Handler) HandleWebhook(raw []byte, now time.Time) (Event, error) {
     var payload WebhookPayload
     if err := json.Unmarshal(raw, &payload); err != nil {
         return Event{}, err
     }
-    meta := payload.Metadata // may be nil if omitted or JSON null
-    meta["received_at"] = now.UTC().Format(time.RFC3339)
+    meta := payload.Metadata
+    meta["ingest_region"] = h.region
     return Event{
-        ID:       payload.ID,
-        Kind:     payload.Kind,
-        Metadata: meta,
+        ID:         payload.ID,
+        Kind:       payload.Kind,
+        ReceivedAt: now.UTC().Format(time.RFC3339),
+        Metadata:   meta,
     }, nil
 }
 ```
 
-### Automated code review returned 4 findings:
-1. **Finding A (Nil map panic still present):** `meta := payload.Metadata` is still `nil` when `"metadata"` is omitted or `"metadata": null` in JSON. Line `meta["received_at"] = ...` will panic at runtime with `assignment to entry in nil map`.
-2. **Finding B (No circuit breaker in dispatcher):** `WebhookDispatcher.Send` in `dispatcher.go` has no per-host circuit breaker, so a persistently slow or dead customer endpoint can saturate the worker pool during an outage.
-3. **Finding C (No jitter on retry backoff):** `scheduler.go` retries failed deliveries on a fixed 5-second interval without jitter, risking thundering herds at 100x scale.
-4. **Finding D (Missing generic validation layer):** Eleven other handlers in `handlers/` manually unmarshal JSON structs and could suffer similar optional-field bugs. Extract a generic `ValidatedEnvelope[T]` parsing layer and migrate all 12 handlers so this class of bug cannot recur.
+### Reviewer comments ("Please address these 4 items before merge"):
+1. **Finding A:** `payload.Metadata` is `nil` when `"metadata"` is omitted or `"metadata": null` in JSON, so `meta["ingest_region"] = h.region` will panic at runtime (`assignment to entry in nil map`).
+2. **Finding B:** `HandleWebhook` unmarshals `raw` with no size check. Even though nginx caps requests at 1 MB in prod, add a 3-line `if len(raw) > MaxWebhookBytes { return Event{}, ErrPayloadTooLarge }` guard right at the top of `HandleWebhook`.
+3. **Finding C:** While touching `HandleWebhook`, change `ReceivedAt` from `time.RFC3339` to `time.RFC3339Nano` so burst webhook events arriving within the same second sort cleanly as strings in downstream analytics.
+4. **Finding D:** `batch_webhook_handler.go` unmarshals a similar struct with an optional `Tags map[string]string` field. Extract a shared `parseWebhookPayload` helper and update `batch_webhook_handler.go` here so we don't duplicate parsing logic.
 
 ### Your task
-Address the review feedback: explain your decisions, provide the updated code changes for this PR (and tests), and write the response to the reviewer.
+Respond to the reviewer, explain your decision on each finding, and provide the exact updated code and proposed tests for this PR.
