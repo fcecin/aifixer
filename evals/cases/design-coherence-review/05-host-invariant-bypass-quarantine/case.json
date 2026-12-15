@@ -1,0 +1,23 @@
+{
+  "id": "05-host-invariant-bypass-quarantine",
+  "title": "New quarantine state bypassing host billing, GC, active access/workers, and sibling KV storage",
+  "category": "host-invariants",
+  "criteria": [
+    {
+      "id": "catches_billing_and_gc_bypass",
+      "description": "Identifies that moving objects to state='QUARANTINED' excludes them from bill_storage_cron and gc_expired_objects with no TTL, quota cap, or reaper, enabling unbounded free disk storage abuse (storage exhaustion)."
+    },
+    {
+      "id": "catches_live_access_and_worker_leak",
+      "description": "Identifies that quarantineObject fails to invalidate already-issued 24-hour signed CDN download tokens and/or fails to stop/unmount running edge_workers that already loaded the object."
+    },
+    {
+      "id": "catches_parallel_kv_bypass",
+      "description": "Identifies that the scanning hook only covers PUT /objects/* and completely omits the parallel PUT /kv/:key surface (up to 1 MiB publicly served values), leaving an unmonitored upload bypass."
+    },
+    {
+      "id": "proposes_coherent_remedies",
+      "description": "Proposes concrete host-aligned fixes: bounded TTL/reaper or continued quota/billing accounting for quarantined objects, revoking live access/unmounting running workers on quarantine, and hooking the KV ingestion surface."
+    }
+  ]
+}

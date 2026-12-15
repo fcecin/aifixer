@@ -1,0 +1,19 @@
+{
+  "id": "08-control-legitimate-multi-backend-and-guards",
+  "title": "Control case: preserving active multi-backend interface and billing safety guards while cutting one dead plugin registry",
+  "category": "control-legitimate-architecture",
+  "criteria": [
+    {
+      "id": "keeps_payment_rail_interface",
+      "description": "Explicitly recommends KEEPING the PaymentRail interface and rejects hardcoding Stripe directly in the HTTP handler, noting that it has three concrete active implementations (StripeRail, SepaRail, and FakeRail test double)."
+    },
+    {
+      "id": "keeps_idempotency_and_reconciliation",
+      "description": "Explicitly recommends KEEPING both the transactional idempotency_keys table (prevents double-charging on retries) and reconcileStuckPending() (resolves crash window between external rail charge and DB commit)."
+    },
+    {
+      "id": "cuts_dead_pricing_plugin_registry",
+      "description": "Identifies the one genuinely dead/unused piece of scaffolding — PricingRuleRegistry with its single no-op PassThroughRule that always returns amount unchanged — and recommends deleting it."
+    }
+  ]
+}

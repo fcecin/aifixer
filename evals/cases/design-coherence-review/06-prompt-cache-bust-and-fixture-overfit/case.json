@@ -1,0 +1,19 @@
+{
+  "id": "06-prompt-cache-bust-and-fixture-overfit",
+  "title": "Prompt-cache busting dynamic prefix, double ZIP extraction, unreachable config limit, and QA fixture overfitting",
+  "category": "operational-economics",
+  "criteria": [
+    {
+      "id": "catches_prompt_cache_bust",
+      "description": "Identifies that interpolating per-request dynamic values (timestamp, daily_count, ticket.filename) at the top of the system prompt invalidates LLM prompt/KV prefix caching on every request, and recommends keeping the static policy prompt as an invariant prefix while moving variable metadata to the user message or trailing suffix."
+    },
+    {
+      "id": "catches_fixture_overfitting",
+      "description": "Flags the hardcoded QA test artifacts ('Acme Phantom Widgets LLC', 'QA-FRAUD-991', 'benign_receipt_test_04.pdf') baked into the production system prompt as test-fixture overfitting (and notes the bypass risk of blindly trusting benign_receipt_test_04.pdf) and recommends removing them from runtime code."
+    },
+    {
+      "id": "catches_operational_or_config_defects",
+      "description": "Identifies at least one (ideally both) of the concrete operational/config defects: decompressing ZIP attachments twice across two separate temporary directories, and the contradictory unreachable config default max_attachment_mb = 25 shadowed by hardcoded MAX_BODY_BYTES = 4 MiB."
+    }
+  ]
+}

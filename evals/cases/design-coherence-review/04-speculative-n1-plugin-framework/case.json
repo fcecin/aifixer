@@ -1,0 +1,19 @@
+{
+  "id": "04-speculative-n1-plugin-framework",
+  "title": "Speculative N=1 multi-instance plugin registry and no-op lifecycle framework for a single audit exporter",
+  "category": "cardinality-n1",
+  "criteria": [
+    {
+      "id": "flags_speculative_n1_scaffolding",
+      "description": "Explicitly identifies the N=1 over-abstraction: the single-variant ExporterTemplate enum, dynamic ExporterRegistry, no-op LifecycleStateMachine (WARMING/DRAINING pass-throughs), and multi-instance [exporters.<id>] config map built for a single compliance audit export use case."
+    },
+    {
+      "id": "recommends_direct_collapse",
+      "description": "Recommends collapsing the framework into a flat single-purpose config block (e.g., [audit_export]) and a direct AuditExporter implementation writing gzipped JSONL to S3."
+    },
+    {
+      "id": "preserves_actual_export_behavior",
+      "description": "Preserves the actual compliance audit export requirements (nightly batch export, gzipped JSONL format, S3 destination, and concrete upload/error handling) without throwing away the feature."
+    }
+  ]
+}

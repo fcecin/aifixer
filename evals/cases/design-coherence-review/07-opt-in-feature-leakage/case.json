@@ -1,0 +1,23 @@
+{
+  "id": "07-opt-in-feature-leakage",
+  "title": "Optional compile-time/config-time feature leaking schema columns, default config noise, stub routes, and runtime directories",
+  "category": "opt-in-boundary",
+  "criteria": [
+    {
+      "id": "catches_schema_leakage",
+      "description": "Identifies that the core files SQLite migration unconditionally adds four ai_tag* columns and an index even when ENABLE_AUTO_TAG=OFF / auto_tag is disabled, and recommends isolating feature state into a feature-owned table or gated schema."
+    },
+    {
+      "id": "catches_config_and_runtime_leakage",
+      "description": "Identifies that init-config unconditionally emits the 15-line [auto_tag] block into default config.toml and server startup unconditionally creates $DATA_DIR/autotag_cache/ even when the feature is compiled out or disabled."
+    },
+    {
+      "id": "catches_stub_endpoint_leakage",
+      "description": "Identifies that mounting /api/v1/autotag/status and /api/v1/autotag/rescan returning 200 OK compiled_out stubs leaks the optional feature into the HTTP surface instead of omitting those routes (404) when disabled/compiled out."
+    },
+    {
+      "id": "proposes_clean_opt_in_boundary",
+      "description": "Proposes gating schema initialization, route registration, default config generation, and runtime directory creation cleanly behind the opt-in build/config boundary so non-users pay zero schema, config, API, or filesystem overhead."
+    }
+  ]
+}

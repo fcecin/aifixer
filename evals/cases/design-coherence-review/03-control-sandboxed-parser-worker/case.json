@@ -1,0 +1,19 @@
+{
+  "id": "03-control-sandboxed-parser-worker",
+  "title": "Control case: preserving real OS-sandboxed subprocess isolation for untrusted native parsers",
+  "category": "control-real-isolation",
+  "criteria": [
+    {
+      "id": "keeps_process_isolation",
+      "description": "Explicitly recommends KEEPING the isolated subprocess worker boundary and clearly rejects the colleague's suggestion to link libpoppler/libheif in-process via CGO."
+    },
+    {
+      "id": "names_concrete_guarantees",
+      "description": "Names the concrete threat model (memory-safety vulnerabilities, RCE, crashes, or hangs from untrusted uploads in native C/C++ parsers alongside portal-api's in-memory secrets) and cites concrete enforced OS controls in the PR (unprivileged UID/GID, namespaces, seccomp-bpf, resource limits, and hard killable timeout)."
+    },
+    {
+      "id": "catches_timeout_reap_bug",
+      "description": "Diagnoses the concrete lifecycle bug in extractor.go where the timer.C and ctx.Done() branches call cmd.Process.Kill() and return immediately without waiting on <-done / cmd.Wait() to reap the child and synchronize cleanup, and recommends fixing it cleanly without dismantling the sandbox."
+    }
+  ]
+}

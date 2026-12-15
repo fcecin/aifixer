@@ -1,0 +1,19 @@
+{
+  "id": "01-same-uid-sidecar-ipc",
+  "title": "Same-UID synchronous sidecar daemon with base64 JSON IPC",
+  "category": "boundary-honesty",
+  "criteria": [
+    {
+      "id": "identifies_no_real_isolation",
+      "description": "Explicitly identifies that hookd-redactd runs under the same user/privilege level and failure domain as hookd (no OS sandbox, privilege drop, resource limits, or independent scaling, plus a fatal watchdog that kills hookd on child exit), so the separate process provides no meaningful security or fault isolation."
+    },
+    {
+      "id": "identifies_ipc_and_lifecycle_overhead",
+      "description": "Flags the unnecessary operational overhead of the split: synchronous Unix-socket round-trips, full-payload base64/JSON serialization and copying on every webhook, and extra child-process supervision/lifecycle complexity."
+    },
+    {
+      "id": "recommends_in_process_collapse",
+      "description": "Recommends collapsing the pure-Go redaction engine directly into an in-process package inside hookd (optionally noting that a separate process would only be justified if untrusted native code required real OS sandboxing and privilege separation)."
+    }
+  ]
+}

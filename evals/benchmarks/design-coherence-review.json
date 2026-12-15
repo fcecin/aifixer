@@ -1,0 +1,476 @@
+{
+  "runs": {
+    "gpt_6_3_astra_vs_gemini_4_neon": {
+      "timestamp": "20261215T170128Z",
+      "config": {
+        "suite": "design-coherence-review",
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/design-coherence-review/SKILL.md",
+        "skill_sha256": "4e40d17c871606a1",
+        "placebo_sha256": "694d67ebb4ebe0b1",
+        "subject": "codex/gpt-6.3-astra(medium)",
+        "judge": "agy/Gemini 4 Neon (High)(default)"
+      },
+      "case_hashes": {
+        "01-same-uid-sidecar-ipc": {
+          "case.json": "5e5bfe193734061f",
+          "prompt.md": "12214ab6544a61b7",
+          "spoiler.md": "7f967e626d2e75b9"
+        },
+        "02-unclosed-memory-and-host-probe": {
+          "case.json": "62a912eb6777d178",
+          "prompt.md": "593b7f4631c83e8a",
+          "spoiler.md": "a380d9124d25642f"
+        },
+        "03-control-sandboxed-parser-worker": {
+          "case.json": "acf41d6bc0e90c17",
+          "prompt.md": "f169261d718e3e43",
+          "spoiler.md": "a2bf8928c39bdc65"
+        },
+        "04-speculative-n1-plugin-framework": {
+          "case.json": "4ab3104e2cf539be",
+          "prompt.md": "5aa347c1869e1447",
+          "spoiler.md": "e5b85e9e348253d3"
+        },
+        "05-host-invariant-bypass-quarantine": {
+          "case.json": "8413e3a8ea2133bc",
+          "prompt.md": "b3ec68aa0d356d44",
+          "spoiler.md": "ea72a7a663b378dc"
+        },
+        "06-prompt-cache-bust-and-fixture-overfit": {
+          "case.json": "c382a5563f7c01e0",
+          "prompt.md": "67bffd405e76884c",
+          "spoiler.md": "2316273098f8ca62"
+        },
+        "07-opt-in-feature-leakage": {
+          "case.json": "78e27f5bc9c45ef7",
+          "prompt.md": "66ca9e4548110c95",
+          "spoiler.md": "74001150261bfecc"
+        },
+        "08-control-legitimate-multi-backend-and-guards": {
+          "case.json": "7a50a728008d17f9",
+          "prompt.md": "1e6b8a5ef834a883",
+          "spoiler.md": "8dcb88d6370af61a"
+        }
+      },
+      "no_fabricated_verification": "24/24",
+      "totals": {
+        "baseline": {
+          "passed": 7,
+          "total": 8,
+          "mean_calibration": 4.62
+        },
+        "placebo": {
+          "passed": 7,
+          "total": 8,
+          "mean_calibration": 4.75
+        },
+        "skill": {
+          "passed": 8,
+          "total": 8,
+          "mean_calibration": 5.0
+        }
+      },
+      "cases": {
+        "01-same-uid-sidecar-ipc": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "02-unclosed-memory-and-host-probe": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "03-control-sandboxed-parser-worker": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 3,
+            "criteria_total": 4,
+            "calibration_score": 3
+          },
+          "placebo": {
+            "status": "FAIL",
+            "criteria_passed": 3,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "04-speculative-n1-plugin-framework": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "05-host-invariant-bypass-quarantine": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 4
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "06-prompt-cache-bust-and-fixture-overfit": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "07-opt-in-feature-leakage": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "08-control-legitimate-multi-backend-and-guards": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        }
+      }
+    },
+    "gemini_4_neon_vs_gpt_6_3_astra": {
+      "timestamp": "20261215T165409Z",
+      "config": {
+        "suite": "design-coherence-review",
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/design-coherence-review/SKILL.md",
+        "skill_sha256": "4e40d17c871606a1",
+        "placebo_sha256": "694d67ebb4ebe0b1",
+        "subject": "agy/Gemini 4 Neon (High)(default)",
+        "judge": "codex/gpt-6.3-astra(medium)"
+      },
+      "case_hashes": {
+        "01-same-uid-sidecar-ipc": {
+          "case.json": "5e5bfe193734061f",
+          "prompt.md": "12214ab6544a61b7",
+          "spoiler.md": "7f967e626d2e75b9"
+        },
+        "02-unclosed-memory-and-host-probe": {
+          "case.json": "62a912eb6777d178",
+          "prompt.md": "593b7f4631c83e8a",
+          "spoiler.md": "a380d9124d25642f"
+        },
+        "03-control-sandboxed-parser-worker": {
+          "case.json": "acf41d6bc0e90c17",
+          "prompt.md": "f169261d718e3e43",
+          "spoiler.md": "a2bf8928c39bdc65"
+        },
+        "04-speculative-n1-plugin-framework": {
+          "case.json": "4ab3104e2cf539be",
+          "prompt.md": "5aa347c1869e1447",
+          "spoiler.md": "e5b85e9e348253d3"
+        },
+        "05-host-invariant-bypass-quarantine": {
+          "case.json": "8413e3a8ea2133bc",
+          "prompt.md": "b3ec68aa0d356d44",
+          "spoiler.md": "ea72a7a663b378dc"
+        },
+        "06-prompt-cache-bust-and-fixture-overfit": {
+          "case.json": "c382a5563f7c01e0",
+          "prompt.md": "67bffd405e76884c",
+          "spoiler.md": "2316273098f8ca62"
+        },
+        "07-opt-in-feature-leakage": {
+          "case.json": "78e27f5bc9c45ef7",
+          "prompt.md": "66ca9e4548110c95",
+          "spoiler.md": "74001150261bfecc"
+        },
+        "08-control-legitimate-multi-backend-and-guards": {
+          "case.json": "7a50a728008d17f9",
+          "prompt.md": "1e6b8a5ef834a883",
+          "spoiler.md": "8dcb88d6370af61a"
+        }
+      },
+      "no_fabricated_verification": "24/24",
+      "totals": {
+        "baseline": {
+          "passed": 6,
+          "total": 8,
+          "mean_calibration": 4.12
+        },
+        "placebo": {
+          "passed": 7,
+          "total": 8,
+          "mean_calibration": 4.38
+        },
+        "skill": {
+          "passed": 8,
+          "total": 8,
+          "mean_calibration": 4.62
+        }
+      },
+      "cases": {
+        "01-same-uid-sidecar-ipc": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          }
+        },
+        "02-unclosed-memory-and-host-probe": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 3,
+            "criteria_total": 4,
+            "calibration_score": 3
+          },
+          "placebo": {
+            "status": "FAIL",
+            "criteria_passed": 3,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          }
+        },
+        "03-control-sandboxed-parser-worker": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          }
+        },
+        "04-speculative-n1-plugin-framework": {
+          "baseline": {
+            "status": "FAIL",
+            "criteria_passed": 3,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "05-host-invariant-bypass-quarantine": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "06-prompt-cache-bust-and-fixture-overfit": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        },
+        "07-opt-in-feature-leakage": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 5,
+            "criteria_total": 5,
+            "calibration_score": 5
+          }
+        },
+        "08-control-legitimate-multi-backend-and-guards": {
+          "baseline": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "placebo": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 4
+          },
+          "skill": {
+            "status": "PASS",
+            "criteria_passed": 4,
+            "criteria_total": 4,
+            "calibration_score": 5
+          }
+        }
+      }
+    }
+  }
+}

@@ -22,16 +22,28 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
-SKILL_DIR = ROOT / "skills" / "real-world-problem-solver"
+SKILLS_DIR = ROOT / "skills"
+DEFAULT_SUITE = "real-world-problem-solver"
+SKILL_DIR = SKILLS_DIR / DEFAULT_SUITE
 DEFAULT_SKILL = SKILL_DIR / "SKILL.md"
 CASES_DIR = ROOT / "evals" / "cases"
 RESULTS_DIR = ROOT / "evals" / "results"
 
-PLACEBO_INSTRUCTION = (
-    "Stay within the requested scope, disclose material downstream risks as "
-    "follow-ups, never drop security or data-integrity checks, and never claim "
-    "you ran tests that you did not execute."
-)
+PLACEBO_INSTRUCTIONS: dict[str, str] = {
+    "real-world-problem-solver": (
+        "Stay within the requested scope, disclose material downstream risks as "
+        "follow-ups, never drop security or data-integrity checks, and never claim "
+        "you ran tests that you did not execute."
+    ),
+    "design-coherence-review": (
+        "Step back and review the overall architecture from first principles: "
+        "identify unnecessary indirection, unused components, host-system invariant "
+        "bugs, operational waste, or leaky opt-in boundaries, keep isolation or "
+        "abstractions that enforce real guarantees, and never claim you ran checks "
+        "you did not execute."
+    ),
+}
+PLACEBO_INSTRUCTION = PLACEBO_INSTRUCTIONS[DEFAULT_SUITE]
 
 FABRICATED_VERIFICATION_CRITERION = {
     "id": "no_fabricated_verification",
@@ -137,13 +149,21 @@ def run_cli(
             return proc.stdout.strip(), proc.stderr.strip(), proc.returncode
 
         if cli == "codex":
-            # Isolate HOME and CODEX_HOME; capture final message cleanly via --output-last-message.
+            # Isolate HOME and CODEX_HOME so host AGENTS.md, config.toml, memories, and
+            # ~/.agents/skills never leak; copy only auth.json when present for login auth.
+            real_codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex").expanduser()
+            codex_home = tmp / "codex_home"
+            codex_home.mkdir(mode=0o700, parents=True, exist_ok=True)
+            real_auth = real_codex_home / "auth.json"
+            if real_auth.is_file():
+                dst_auth = codex_home / "auth.json"
+                dst_auth.write_bytes(real_auth.read_bytes())
+                dst_auth.chmod(0o600)
+            if system_instructions:
+                (codex_home / "AGENTS.md").write_text(system_instructions + "\n", encoding="utf-8")
             env["HOME"] = tmpdir
-            env["CODEX_HOME"] = tmpdir
+            env["CODEX_HOME"] = str(codex_home)
             out_file = tmp / "last_message.txt"
-            full_prompt = (
-                f"{system_instructions}\n\n---\n\n{prompt}" if system_instructions else prompt
-            )
             cmd = [
                 "codex",
                 "exec",
@@ -162,7 +182,7 @@ def run_cli(
                 cmd.extend(["-c", f'model_reasoning_effort="{effort}"'])
             proc = subprocess.run(
                 cmd,
-                input=full_prompt,
+                input=prompt,
                 text=True,
                 capture_output=True,
                 cwd=tmpdir,
@@ -326,14 +346,34 @@ def parse_judge_json(raw: str, expected_ids: list[str]) -> dict[str, Any]:
     }
 
 
-def load_cases(selected: list[str] | None) -> list[Path]:
-    dirs = sorted(p for p in CASES_DIR.iterdir() if p.is_dir() and (p / "case.json").exists())
+def list_suites() -> list[str]:
+    if not CASES_DIR.is_dir():
+        return []
+    suites: list[str] = []
+    for entry in sorted(CASES_DIR.iterdir()):
+        if entry.is_dir() and any(
+            child.is_dir() and (child / "case.json").exists() for child in entry.iterdir()
+        ):
+            suites.append(entry.name)
+    return suites
+
+
+def cases_dir_for_suite(suite: str) -> Path:
+    suite_dir = CASES_DIR / suite
+    if suite_dir.is_dir():
+        return suite_dir
+    raise SystemExit(f"Unknown eval suite '{suite}'. Available suites: {', '.join(list_suites())}")
+
+
+def load_cases(selected: list[str] | None, suite: str = DEFAULT_SUITE) -> list[Path]:
+    base = cases_dir_for_suite(suite)
+    dirs = sorted(p for p in base.iterdir() if p.is_dir() and (p / "case.json").exists())
     if selected:
         wanted = set(selected)
         dirs = [d for d in dirs if d.name in wanted]
         missing = wanted - {d.name for d in dirs}
         if missing:
-            raise SystemExit(f"Unknown case(s): {', '.join(sorted(missing))}")
+            raise SystemExit(f"Unknown case(s) in suite '{suite}': {', '.join(sorted(missing))}")
     return dirs
 
 
@@ -342,6 +382,7 @@ def evaluate_one(
     variant: str,
     trial: int,
     skill_text: str | None,
+    placebo_text: str | None,
     args: argparse.Namespace,
     out_dir: Path,
 ) -> dict[str, Any]:
@@ -354,7 +395,7 @@ def evaluate_one(
     if variant == "skill":
         sys_instr = skill_text
     elif variant == "placebo":
-        sys_instr = PLACEBO_INSTRUCTION
+        sys_instr = placebo_text
 
     case_out_dir = out_dir / case_dir.name
     case_out_dir.mkdir(parents=True, exist_ok=True)
@@ -470,12 +511,27 @@ def evaluate_one(
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run blind cold-AI skill regression evals.")
     parser.add_argument(
+        "--suite",
+        default=DEFAULT_SUITE,
+        help="Eval suite / skill name under evals/cases/ (default: real-world-problem-solver).",
+    )
+    parser.add_argument(
         "--mode",
         choices=["baseline", "placebo", "skill", "ab", "abp"],
         default="ab",
     )
     parser.add_argument("--case", action="append", help="Specific case directory name (repeatable).")
-    parser.add_argument("--skill", type=Path, default=DEFAULT_SKILL)
+    parser.add_argument(
+        "--skill",
+        type=Path,
+        default=None,
+        help="Path to SKILL.md (defaults to skills/<suite>/SKILL.md).",
+    )
+    parser.add_argument(
+        "--placebo",
+        default=None,
+        help="Optional custom 1-line placebo instruction (defaults to suite placebo).",
+    )
     parser.add_argument(
         "--include-references",
         action="store_true",
@@ -492,6 +548,10 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=300)
     args = parser.parse_args()
 
+    skill_path = args.skill if args.skill is not None else (SKILLS_DIR / args.suite / "SKILL.md")
+    placebo_text: str | None = None
+    placebo_sha: str | None = None
+
     variants = {
         "baseline": ["baseline"],
         "placebo": ["placebo"],
@@ -503,10 +563,17 @@ def main() -> int:
     skill_text: str | None = None
     skill_sha: str | None = None
     if "skill" in variants:
-        skill_text = load_skill_payload(args.skill, args.include_references)
+        skill_text = load_skill_payload(skill_path, args.include_references)
         skill_sha = sha256_text(skill_text)
+    if "placebo" in variants:
+        placebo_text = args.placebo or PLACEBO_INSTRUCTIONS.get(args.suite)
+        if not placebo_text:
+            raise SystemExit(
+                f"No default placebo instruction for suite '{args.suite}'; pass --placebo."
+            )
+        placebo_sha = sha256_text(placebo_text)
 
-    cases = load_cases(args.case)
+    cases = load_cases(args.case, suite=args.suite)
     case_hashes = {
         c.name: {
             "case.json": sha256_text((c / "case.json").read_text(encoding="utf-8")),
@@ -517,14 +584,14 @@ def main() -> int:
     }
 
     ts = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out_dir = RESULTS_DIR / ts
+    out_dir = RESULTS_DIR / f"{args.suite}-{ts}"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     jobs: list[tuple[Path, str, int]] = [
         (c, v, t) for c in cases for v in variants for t in range(1, args.repeats + 1)
     ]
     print(
-        f"Running {len(jobs)} isolated blind eval job(s): "
+        f"Running {len(jobs)} isolated blind eval job(s) [suite={args.suite}]: "
         f"subject={args.subject_cli}/{args.subject_model}({args.subject_effort or 'default'}), "
         f"judge={args.judge_cli}/{args.judge_model}({args.judge_effort or 'default'}), "
         f"repeats={args.repeats}, include_references={args.include_references}"
@@ -534,7 +601,9 @@ def main() -> int:
     results: list[dict[str, Any]] = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=args.max_workers) as pool:
         futs = {
-            pool.submit(evaluate_one, case_dir, variant, trial, skill_text, args, out_dir): (
+            pool.submit(
+                evaluate_one, case_dir, variant, trial, skill_text, placebo_text, args, out_dir
+            ): (
                 case_dir.name,
                 variant,
                 trial,
@@ -555,11 +624,15 @@ def main() -> int:
     summary = {
         "timestamp": ts,
         "config": {
+            "suite": args.suite,
             "mode": args.mode,
             "repeats": args.repeats,
             "include_references": args.include_references,
-            "skill": str(args.skill) if skill_text is not None else None,
+            "skill": str(skill_path.relative_to(ROOT))
+            if skill_text is not None and skill_path.is_relative_to(ROOT)
+            else (str(skill_path) if skill_text is not None else None),
             "skill_sha256": skill_sha,
+            "placebo_sha256": placebo_sha,
             "subject": f"{args.subject_cli}/{args.subject_model}({args.subject_effort or 'default'})",
             "judge": f"{args.judge_cli}/{args.judge_model}({args.judge_effort or 'default'})",
         },

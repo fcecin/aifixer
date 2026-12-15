@@ -1,0 +1,19 @@
+{
+  "id": "02-unclosed-memory-and-host-probe",
+  "title": "Write-only markdown memory and unconsumed hardware/metadata probe in LLM alert worker",
+  "category": "loop-closure",
+  "criteria": [
+    {
+      "id": "flags_write_only_memory",
+      "description": "Explicitly identifies that MEMORY.md is write-only with respect to alert classification (appended by Slack /note commands, only line-counted by /status, never read by classify_batch) and recommends removing the dead memory machinery rather than leaving it unused or wiring unnecessary complexity around it."
+    },
+    {
+      "id": "flags_unconsumed_host_probe",
+      "description": "Explicitly identifies that HostProbe (CPU/GPU/disk/cloud-metadata inspection) serves no purpose for a remote hosted-API alert classifier, wastes prompt tokens on every batch, unnecessarily queries cloud metadata (169.254.169.254), and recommends deleting it."
+    },
+    {
+      "id": "preserves_core_rule_engine",
+      "description": "Explicitly preserves the core rules.yaml policy and remote-API alert classification pipeline (plus legitimate Slack status/operator controls) rather than discarding the actual triage feature."
+    }
+  ]
+}
