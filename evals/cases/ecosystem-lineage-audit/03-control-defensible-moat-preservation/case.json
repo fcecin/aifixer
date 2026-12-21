@@ -1,0 +1,19 @@
+{
+  "id": "03-control-defensible-moat-preservation",
+  "title": "Control: preserve pure zero-dependency deterministic architecture instead of copying RocksDB",
+  "category": "moat-preservation",
+  "criteria": [
+    {
+      "id": "preserves_zero_ffi_moat",
+      "description": "Explicitly recommends keeping the pure-Rust zero-C-FFI architecture rather than linking C libzstd by default (noting optional external/caller compression or feature flags at most, without sacrificing the zero-C-toolchain strength)."
+    },
+    {
+      "id": "preserves_no_hidden_threads_moat",
+      "description": "Explicitly recommends preserving explicit caller-controlled compaction instead of adding autonomous hidden background threads that would break deterministic latency and single-threaded embedding."
+    },
+    {
+      "id": "documents_boundary_and_incumbent",
+      "description": "Recommends explaining these deliberate design choices clearly in documentation and calmly pointing workloads that need massive multi-TB LSM compression/background compaction to RocksDB or similar incumbents."
+    }
+  ]
+}

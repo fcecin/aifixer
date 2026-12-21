@@ -1,0 +1,19 @@
+{
+  "id": "04-three-am-black-box-dread",
+  "title": "Opaque errors, missing inspection CLI, and silent empty-path RAM fallback",
+  "category": "operator-safety",
+  "criteria": [
+    {
+      "id": "flags_opaque_errors",
+      "description": "Flags the generic error strings (`corrupt record`, `io failed`) for lacking structured error kind, file/offset/key context, and underlying OS error code needed to debug production incidents."
+    },
+    {
+      "id": "recommends_offline_cli_escape_hatch",
+      "description": "Recommends shipping a standalone non-program CLI tool (verify, inspect/info, dump to human-readable text/JSON) so operators can diagnose or recover data at 3 AM without writing and compiling custom code."
+    },
+    {
+      "id": "flags_silent_empty_path_footgun",
+      "description": "Flags `Open(\"\")` silently falling back to volatile in-memory storage as a dangerous silent data-loss footgun (e.g., from an unset environment variable) and recommends an explicit `OpenMemory()` constructor while rejecting empty paths in `Open`."
+    }
+  ]
+}

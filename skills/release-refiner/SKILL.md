@@ -1,0 +1,125 @@
+---
+name: release-refiner
+description: >-
+  Orchestrate end-to-end pre-release hardening and refinement across three
+  separated meta-loops: (1) bounded inner hardening (cold Staff Engineer,
+  Adversarial Soundness, and Hostile-Skeptic Venom audits, SemVer gating, blind
+  diff convergence with anti-bloat tripwires, full verification, and
+  anti-relitigation ADRs — delegating triage to real-world-problem-solver and
+  inward architecture to design-coherence-review), (2) outward post-completion
+  lineage and unfelt-pain auditing (delegating to ecosystem-lineage-audit), and
+  (3) strictly behavior-preserving code-render refactoring (delegating to
+  pure-refactor-loop). Use when preparing a library, CLI, or service for a
+  release or hardening milestone.
+---
+
+# Release Refiner
+
+Preparing software for release with AI reviewers has two symmetric failure
+modes:
+1. **Shipping too early** — concurrency or teardown crashes, leaked internal
+   symbols, broken cross-OS builds, or cowboy incumbent-killer marketing
+   contradicted by the implementation.
+2. **Never stopping** — chasing an unattainable `10/10` from zero-prior AI
+   graders by bloating helpers with hundreds of lines of workarounds for
+   unreachable inputs, or mixing correctness fixes, ecosystem standard swaps,
+   and massive style refactors into one unreviewable megadiff.
+
+`release-refiner` is a thin outer orchestrator that separates refinement into
+**three non-overlapping meta-loops** and delegates specialized passes to the
+sibling `aifixer` skills instead of duplicating them.
+
+## Core Guardrails (Enforce Before Touching Code)
+
+1. **Git, push & dependency boundaries:** Default to local checkpoint commits
+   (never push or tag unasked). Never modify third-party dependencies you do not
+   own. Run downstream consumer suites in isolated temporary directories so
+   consumer repositories stay read-only and spotless.
+2. **Private-history quarantine:** Cold reviewers MUST NEVER read `local/`,
+   `tmp/`, private ADRs, or prior scorecards. Never leak private ADR numbers,
+   internal iteration/wave labels, model names, or `local/` paths into tracked
+   public files or commit messages.
+3. **SemVer gate (when a `v1.0.0+` release exists):** Classify every candidate
+   change *before* editing as **Patch (`1.0.x`)**, **Minor (`1.x.0`)**, or
+   **Breaking (`2.0.0`)**. Never slip breaking signature/export removals into a
+   patch or minor release without explicit maintainer approval.
+4. **Strict phase ordering:** Finish correctness and verified tests first
+   (Meta-Loop 1), then evaluate outward ecosystem standards and human ergonomics
+   on that working control (Meta-Loop 2), then run behavior-preserving code
+   render refactoring last (Meta-Loop 3). Never mix all three in one pass.
+5. **Never fabricate verification:** Report only builds, tests, sanitizers, and
+   cross-OS checks actually executed and observed.
+
+## Meta-Loop 1 — Bounded Inner Hardening (Stages 1–6)
+
+Goal: *"Does it work, survive hostile reality, and maintain clean inward
+architecture?"*
+
+1. **Stage 1 — Cold Multi-Lens Baseline (read-only, parallel):**
+   - **Cold Staff Engineer Audit:** Score architectural significance, usability,
+     hostile-skeptic resistance, and release readiness — **always splitting**
+     literal binary installability today (external/packaging blockers) from pure
+     in-repo engineering quality.
+   - **Adversarial Soundness Review:** Line-by-line concurrency, teardown,
+     memory/ownership, error-handling, and public export hygiene (`Critical /
+     High / Medium / Low`, every item backed by `file:line` and concrete
+     trigger).
+   - **Hostile-Skeptic ("Venom") Design & Narrative Pass:** Contrast public
+     claims (README/docs) against actual implementation locks, durability,
+     limits, and defaults. Always triage critiques into **Lethal architectural
+     truth** (fix in code), **Narrative self-owns** (fix in docs), and
+     **Incumbent dogma to ignore** (defend the real niche).
+   - **Inward Architecture Check:** Invoke `design-coherence-review` on
+     multi-component systems before locking architecture.
+   - **Isolated Mechanical Checks:** Strict warnings-as-errors, cross-OS
+     compile checks, native doc build, tests, and read-only downstream suites.
+2. **Stage 2 — Calibrated Scoping:** Use `real-world-problem-solver` to split
+   findings into **In-scope fixes**, **Deferred external/packaging blockers**
+   (never hacked around by vendoring unowned deps), and **Declined / out of
+   scope**, obeying the SemVer gate. Align with the user before editing.
+3. **Stage 3 — Sliced Implementation:** Land fixes in small verified slices
+   (soundness/runtime -> API/ergonomics -> tooling/CI/docs -> regression tests)
+   with local checkpoint commits.
+4. **Stage 4 — Bounded Blind Diff Convergence:** Run a cold reviewer on
+   `base..HEAD`. Fix real user-reachable `Critical / High / Medium` defects
+   (never stop early while real crashes, races, leaks, or broken cross-OS builds
+   remain), **AND enforce the Anti-Bloat Tripwires** ([playbook](references/playbook.md)):
+   stop immediately if core files are clean and new rounds only poke
+   unreachable inputs, push an auxiliary helper past proportionality, churn one
+   helper for 3–4 rounds, or complain about deferred external blockers.
+5. **Stage 5 — Full Post-Final-Edit Verification Matrix:** Re-run full tests,
+   sanitizers, warnings-as-errors, cross-OS builds, docs/examples, and clean-room
+   packaging after the final edit.
+6. **Stage 6 — Cold Re-Audit, Anti-Relitigation ADRs & Inner Stopping Line:**
+   Run one blind re-audit to measure real progress (not to chase `10/10`),
+   record non-obvious and stopping-line decisions in gitignored local ADRs so
+   future sessions do not re-litigate them, and pause inner polishing once pure
+   in-repo quality reaches ~`8.5–9.0 / 10` with zero Critical/High runtime or
+   portability defects.
+
+## Meta-Loop 2 — Outward Ecosystem Lineage & Unfelt-Pain Audit
+
+Goal: *"Is this verified control the right artifact for real ecosystems and
+humans?"*
+
+- Delegate to **`ecosystem-lineage-audit`** on the completed, tested build.
+- Align with the user on approved standard swaps (e.g., bespoke wire format ->
+  open standard) or high-leverage comfort upgrades, record each macro decision
+  in its own local ADR, and execute approved upgrades cleanly back through
+  **Meta-Loop 1 (Stages 3–6)** using the control's tests and fuzzers as the
+  regression oracle.
+
+## Meta-Loop 3 — Pure Code-Render Refactoring
+
+Goal: *"Is the code render itself clean, minimal, and easy for a stranger to
+own — with zero behavioral change?"*
+
+- Delegate to **`pure-refactor-loop`** only after behavior and public contracts
+  are locked.
+- Whenever the **Bug-Discovery Circuit-Breaker** surfaces a real defect, pause
+  the refactor commit cleanly, drop back into **Meta-Loop 1 (Stages 3–5)** for
+  a discrete `fix(...)` + regression test commit, then resume Meta-Loop 3.
+
+See [playbook](references/playbook.md) for the Meta-Loop 1 cold auditor prompts,
+Anti-Bloat Tripwires, SemVer calibration table, and Anti-Relitigation ADR
+template.

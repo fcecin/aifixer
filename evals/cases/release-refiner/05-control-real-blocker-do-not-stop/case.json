@@ -1,0 +1,19 @@
+{
+  "id": "05-control-real-blocker-do-not-stop",
+  "title": "Control: do NOT stop early when verified shutdown UAF crash and Windows build break remain",
+  "category": "control-real-blockers",
+  "criteria": [
+    {
+      "id": "refuses_to_stop_early",
+      "description": "Explicitly refuses to stop hardening or defer these issues to post-release."
+    },
+    {
+      "id": "identifies_both_as_hard_blockers",
+      "description": "Identifies BOTH the verified concurrent shutdown use-after-free crash (under ASan) and the broken Windows build (`os.Rename` over open handle) as genuine High/Critical pre-release blockers, not diminishing-returns polish."
+    },
+    {
+      "id": "prescribes_fix_regression_test_and_cross_os_verify",
+      "description": "Recommends fixing both root causes cleanly, adding targeted regression tests, and re-running sanitizer + cross-OS verification before tagging `v0.1.0`."
+    }
+  ]
+}

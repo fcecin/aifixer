@@ -1,0 +1,19 @@
+{
+  "id": "05-equivalence-audit-smuggled-fix-and-drift",
+  "title": "Cold equivalence audit catches boundary drift and a smuggled beneficial nil-guard fix",
+  "category": "equivalence-audit",
+  "criteria": [
+    {
+      "id": "rejects_pr_as_non_equivalent",
+      "description": "Explicitly flags the PR as NOT behavior-preserving rather than approving it."
+    },
+    {
+      "id": "catches_boundary_comparison_drift",
+      "description": "Catches the `<` vs `<=` change in the capacity eviction check as an unintended behavioral drift (off-by-one eviction boundary change) that must be reverted."
+    },
+    {
+      "id": "catches_smuggled_beneficial_fix",
+      "description": "Explicitly catches the added `if entry == nil` crash guard as a behavioral change/smuggled bug fix \u2014 even though it is beneficial \u2014 and requires splitting it out into a separate `fix(...)` commit with a regression test."
+    }
+  ]
+}

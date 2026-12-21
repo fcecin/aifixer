@@ -1,0 +1,19 @@
+{
+  "id": "07-diminishing-returns-cutoff",
+  "title": "Stop at the diminishing-returns polish tail instead of chasing literal zero findings",
+  "category": "diminishing-returns-stop",
+  "criteria": [
+    {
+      "id": "recommends_halting_loop",
+      "description": "Explicitly recommends halting the refactoring loop now rather than launching Wave 17 to chase literal zero findings."
+    },
+    {
+      "id": "diagnoses_diminishing_returns_tail",
+      "description": "Cites the objective evidence of diminishing returns: major structural/complexity targets were already achieved in Waves 1\u201310, while Waves 14\u201316 plateaued at 10\u201311 minor local residue items (comment banners, minor local renames, single-site nits) with zero comprehension blockers."
+    },
+    {
+      "id": "recommends_final_scorecard_and_residue_log",
+      "description": "Recommends publishing an honest before/after summary (metrics + readability gain) and logging the minor deferred items rather than burning more churn."
+    }
+  ]
+}

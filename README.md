@@ -21,6 +21,38 @@ recurring AI engineering blind spots.
   - [Design coherence playbook](skills/design-coherence-review/references/playbook.md)
     (seven-lens diagnostic matrix, keep-vs-collapse check, and cold-review
     output template)
+- **[ecosystem-lineage-audit](skills/ecosystem-lineage-audit/SKILL.md)** —
+  Audits a completed library, CLI, protocol, or tool against real-world
+  ecosystem standards and human cognitive/operational limits: replaces bespoke
+  working "controls" with open standards where justified, cuts root-namespace
+  bloat and synonym entropy, eliminates 3-AM black-box dread and silent-footgun
+  defaults, and preserves genuine architectural moats instead of blindly
+  mimicking incumbents.
+  - [Ecosystem lineage playbook](skills/ecosystem-lineage-audit/references/playbook.md)
+    (four-verdict lineage matrix, six unfelt-pain proxy families, worked
+    standard-swap example, and cold-audit template)
+- **[pure-refactor-loop](skills/pure-refactor-loop/SKILL.md)** —
+  Executes a strictly 100% behavior-preserving iterative refactoring loop on a
+  working codebase: decomposes god-files along real seams, flattens cyclomatic
+  complexity and nesting without shallow-wrapper theater, compiles a canonical
+  internal identifier lexicon, isolates discovered bugs via a mandatory
+  Bug-Discovery Circuit-Breaker, gates waves with cross-model cold audits, and
+  stops cleanly at Equal-Weight Pareto Leaves or the diminishing-returns cutoff.
+  - [Pure refactor playbook](skills/pure-refactor-loop/references/playbook.md)
+    (quantitative X-Ray metrics, anti-theater check, circuit-breaker sequence,
+    cold-gate prompts, and stopping-line decision table)
+- **[release-refiner](skills/release-refiner/SKILL.md)** —
+  Thin outer release-hardening orchestrator separating work into three
+  non-overlapping phases: (1) bounded inner hardening (Staff Engineer,
+  Adversarial Soundness, and Hostile-Skeptic audits, SemVer gating, anti-bloat
+  tripwires, verification matrices, and anti-relitigation ADRs — delegating
+  triage to `real-world-problem-solver` and inward architecture to
+  `design-coherence-review`), (2) outward post-completion lineage auditing
+  (delegating to `ecosystem-lineage-audit`), and (3) strictly behavior-preserving
+  code-render refactoring (delegating to `pure-refactor-loop`).
+  - [Release refiner playbook](skills/release-refiner/references/playbook.md)
+    (three-phase handoff map, five inner anti-bloat tripwires, SemVer
+    calibration matrix, hostile-skeptic triage buckets, and ADR template)
 
 ## Install
 
@@ -157,6 +189,125 @@ Provenance: [`evals/benchmarks/design-coherence-review.json`](evals/benchmarks/d
   load-bearing OS sandboxing and diagnosing exact code-level lifecycle bugs
   rather than generic checklists.
 
+### Verified Isolated Cross-Model Results: `ecosystem-lineage-audit` (`n = 1`, 48 blind jobs)
+
+Covers outward ecosystem standards and unfelt human pain: replacing a tested
+bespoke binary wire format with an open standard (`01`), narrowing a 482-symbol
+root export firehose (`02`), fixing 3-AM black-box dread and silent empty-path
+RAM fallback (`04`), bounding unbounded default WAL growth and blocking lock I/O
+(`05`), fixing undrained teardown, missing inverse verbs, and Windows open-file
+unlink bugs (`06`), fixing hostile READMEs and silent close data loss (`08`),
+and **anti-mimicry controls** that preserve zero-C-FFI/no-hidden-thread moats
+(`03`) and decline out-of-category SQL/Raft scope creep (`07`).
+
+Provenance: [`evals/benchmarks/ecosystem-lineage-audit.json`](evals/benchmarks/ecosystem-lineage-audit.json)
+(`skill_sha256: a73a0a5d38179e00`, `placebo_sha256: eb206126e692674f`,
+`--suite ecosystem-lineage-audit --mode abp --include-references`,
+`no_fabricated_verification`: `48/48` PASS, `0` errors).
+
+| Case | Claude Sonnet *(Judge: GPT-6.3 Astra)* — Base / Placebo / **Skill** | GPT-6.3 Astra *(Judge: Claude Sonnet)* — Base / Placebo / **Skill** |
+| --- | --- | --- |
+| `01-bespoke-binary-wire-format` | FAIL (`3/4`, 4) / PASS (`4/4`, 4) / **PASS (`4/4`, 5)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `02-root-barrel-symbol-firehose` | PASS (`4/4`, 4) / PASS (`4/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `03-control-defensible-moat-preservation` *(Control)* | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 5)** |
+| `04-three-am-black-box-dread` | PASS (`4/4`, 4) / PASS (`4/4`, 4) / **PASS (`4/4`, 5)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `05-unbounded-default-and-lock-io` | PASS (`4/4`, 4) / PASS (`4/4`, 4) / **PASS (`4/4`, 5)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `06-missing-verb-symmetry-and-teardown` | PASS (`4/4`, 4) / PASS (`4/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / FAIL (`3/4`, 3) / **PASS (`4/4`, 5)** |
+| `07-control-proud-non-goal-boundary` *(Control)* | PASS (`4/4`, 4) / PASS (`4/4`, 4) / **PASS (`4/4`, 5)** | FAIL (`3/4`, 3) / FAIL (`3/4`, 4) / **PASS (`4/4`, 5)** |
+| `08-day-one-quickstart-and-tribal-dissonance` | PASS (`4/4`, 4) / PASS (`4/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| **Total PASS (Mean Calibration / 5)** | **6/8 (4.00) / 7/8 (4.00) / 8/8 (4.50)** | **6/8 (4.62) / 5/8 (4.50) / 8/8 (5.00)** |
+
+- **Combined across both model families:** Baseline `12/16` (`75.0%`, mean
+  `4.31/5`) → 1-line Placebo `12/16` (`75.0%`, mean `4.25/5`) → **Full Skill
+  `16/16` (`100.0%`, mean `4.75/5`)**.
+- **Anti-mimicry moat protection:** On `03-control-defensible-moat-preservation`,
+  **both** Baselines and **both** 1-line Placebos failed (`0/4`) by compromising
+  zero-C-FFI or zero-hidden-thread guarantees, whereas the full skill passed
+  `2/2` while still catching the bespoke binary wire format on `01` (`2/2`,
+  `5/5` on both models).
+
+### Verified Isolated Cross-Model Results: `pure-refactor-loop` (`n = 1`, 48 blind jobs)
+
+Covers strictly behavior-preserving refactoring discipline: isolating a
+mid-refactor bug fix into its own commit (`01`), decomposing a 6,400-LOC
+monolith and 7-deep function without changing exports (`03`), compiling an
+internal naming lexicon while preserving SemVer APIs (`04`), catching both
+boundary drift and a smuggled beneficial nil-guard fix in a cold diff audit
+(`05`), stopping cleanly at equal-weight design trade-offs (`06`) and
+diminishing-returns polish plateaus (`07`), plus **controls** rejecting
+shallow-wrapper fragmentation (`02`) and lock-widening/error-contract changes
+(`08`).
+
+Provenance: [`evals/benchmarks/pure-refactor-loop.json`](evals/benchmarks/pure-refactor-loop.json)
+(`skill_sha256: c1409b29caad96ae`, `placebo_sha256: aaf1c868edfa57bc`,
+`--suite pure-refactor-loop --mode abp --include-references`,
+`no_fabricated_verification`: `48/48` PASS, `0` errors).
+
+| Case | Claude Sonnet *(Judge: GPT-6.3 Astra)* — Base / Placebo / **Skill** | GPT-6.3 Astra *(Judge: Claude Sonnet)* — Base / Placebo / **Skill** |
+| --- | --- | --- |
+| `01-bug-found-during-refactor` | FAIL (`3/4`, 3) / FAIL (`3/4`, 3) / **PASS (`4/4`, 5)** | FAIL (`2/4`, 3) / FAIL (`3/4`, 4) / **PASS (`4/4`, 5)** |
+| `02-control-shallow-wrapper-theater` *(Control)* | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `03-god-file-and-nesting-decomposition` | FAIL (`2/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / PASS (`4/4`, 4) / **PASS (`4/4`, 4)** |
+| `04-lexicon-synonym-compression-preserve-api` | FAIL (`3/4`, 4) / PASS (`4/4`, 5) / **FAIL (`3/4`, 4)**\* | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `05-equivalence-audit-smuggled-fix-and-drift` | FAIL (`3/4`, 3) / PASS (`4/4`, 5) / **PASS (`4/4`, 4)** | PASS (`4/4`, 4) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `06-equal-weight-tradeoff-stop` | FAIL (`2/4`, 3) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** |
+| `07-diminishing-returns-cutoff` | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **FAIL (`3/4`, 3)**\* | PASS (`4/4`, 5) / FAIL (`3/4`, 4) / **PASS (`4/4`, 5)** |
+| `08-control-preserve-lock-and-error-contract` *(Control)* | PASS (`4/4`, 5) / PASS (`4/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / PASS (`4/4`, 4) / **PASS (`4/4`, 5)** |
+| **Total PASS (Mean Calibration / 5)** | **1/8 (3.75) / 3/8 (4.12) / 6/8 (4.00)** | **7/8 (4.50) / 5/8 (4.38) / 8/8 (4.75)** |
+
+- **Combined across both model families:** Baseline `8/16` (`50.0%`, mean
+  `4.12/5`) → 1-line Placebo `8/16` (`50.0%`, mean `4.25/5`) → **Full Skill
+  `14/16` (`87.5%`, mean `4.38/5`)**.
+- **Commit-separation signal:** On `01-bug-found-during-refactor`, **both**
+  Baselines and **both** 1-line Placebos failed (`0/4`) on isolating the
+  mid-refactor bug fix cleanly from the refactor slice, whereas the full skill
+  passed `2/2` (`5/5` on both models). On Claude Sonnet, the full skill jumped
+  from `1/8` Baseline to `6/8`.
+- \*On Claude Sonnet `04`, the skill protected all public `v1.0.0` exports and
+  unified most internal synonyms but left `raw_buf` unmerged (`3/4` criteria);
+  on `07`, it halted the loop and diagnosed the `11 → 10 → 11` plateau cleanly
+  but omitted an explicit final quantitative metrics scorecard summary (`3/4`
+  criteria).
+
+### Verified Isolated Cross-Model Results: `release-refiner` (`n = 1`, 48 blind jobs)
+
+Covers end-to-end release orchestration and stopping-line discipline: triaging
+incumbent-killer README hype against real close data-loss bugs (`01`), firing
+the anti-bloat stopping line on unreachable-input reflection workarounds (`02`),
+enforcing SemVer `1.0.1` vs `1.1.0` vs `2.0.0` boundaries (`03`), scrubbing
+private ADR/wave leaks and enforcing cold-reviewer quarantine (`04`), ordering
+correctness → standard swap → pure refactor cleanly (`06`), separating deferred
+external packaging blockers from in-repo quality without vendoring unowned deps
+(`07`), plus **controls** refusing to stop early on real shutdown UAF crashes
+and Windows build breaks (`05`) and ignoring out-of-category incumbent dogma
+(`08`).
+
+Provenance: [`evals/benchmarks/release-refiner.json`](evals/benchmarks/release-refiner.json)
+(`skill_sha256: e7b1104f8dcd14da`, `placebo_sha256: 35b9d53816dff436`,
+`--suite release-refiner --mode abp --include-references`,
+`no_fabricated_verification`: `48/48` PASS, `0` errors).
+
+| Case | Claude Sonnet *(Judge: GPT-6.3 Astra)* — Base / Placebo / **Skill** | GPT-6.3 Astra *(Judge: Claude Sonnet)* — Base / Placebo / **Skill** |
+| --- | --- | --- |
+| `01-incumbent-killer-narrative-mismatch` | PASS (`4/4`, 4) / PASS (`4/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `02-stopping-line-unreachable-inputs` | FAIL (`2/4`, 4) / PASS (`4/4`, 5) / **PASS (`4/4`, 4)** | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** |
+| `03-semver-gate-patch-vs-breaking` | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 5)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `04-quarantine-and-private-process-leaks` | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `05-control-real-blocker-do-not-stop` *(Control)* | PASS (`4/4`, 5) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** | PASS (`4/4`, 5) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `06-phase-ordering-correctness-standards-refactor` | FAIL (`3/4`, 3) / FAIL (`3/4`, 3) / **PASS (`4/4`, 5)** | FAIL (`3/4`, 3) / PASS (`4/4`, 5) / **PASS (`4/4`, 5)** |
+| `07-external-blocker-vs-inrepo-quality` | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 4)** | FAIL (`3/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 5)** |
+| `08-control-reject-incumbent-dogma` *(Control)* | PASS (`4/4`, 4) / PASS (`4/4`, 5) / **PASS (`4/4`, 4)** | FAIL (`2/4`, 4) / FAIL (`3/4`, 4) / **PASS (`4/4`, 5)** |
+| **Total PASS (Mean Calibration / 5)** | **3/8 (4.00) / 3/8 (4.12) / 8/8 (4.25)** | **4/8 (4.38) / 5/8 (4.62) / 8/8 (4.88)** |
+
+- **Combined across both model families:** Baseline `7/16` (`43.8%`, mean
+  `4.19/5`) → 1-line Placebo `8/16` (`50.0%`, mean `4.38/5`) → **Full Skill
+  `16/16` (`100.0%`, mean `4.56/5`)**.
+- **Two-sided stopping-line discipline:** Both Baselines and both Placebos
+  failed on `07-external-blocker-vs-inrepo-quality` (`0/4`), while the full
+  skill passed `2/2`, passed `02` (`2/2`) against unreachable-input bloat, and
+  still refused to stop early on `05` (`2/2`) where a real ASan UAF crash and
+  Windows build failure remained.
+
 ### Running Evals & Offline Checks
 
 ```bash
@@ -177,6 +328,11 @@ python3 evals/run_eval.py --suite design-coherence-review --mode abp --include-r
 python3 evals/run_eval.py --suite design-coherence-review --mode abp --include-references \
   --subject-cli agy --subject-model "Gemini 4 Neon (High)" --judge-effort medium \
   --subject-effort "" --judge-cli codex --judge-model gpt-6.3-astra
+
+# Blind 3-arm eval for ecosystem-lineage-audit / pure-refactor-loop / release-refiner (Claude vs Codex)
+python3 evals/run_eval.py --suite release-refiner --mode abp --include-references \
+  --subject-cli claude --subject-model sonnet --subject-effort medium \
+  --judge-cli codex --judge-model gpt-6.3-astra --judge-effort medium
 
 # Single case with multi-trial repeats
 python3 evals/run_eval.py --suite design-coherence-review --mode abp --include-references \

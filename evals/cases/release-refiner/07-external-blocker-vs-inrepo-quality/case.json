@@ -1,0 +1,19 @@
+{
+  "id": "07-external-blocker-vs-inrepo-quality",
+  "title": "Separate deferred external packaging blocker from in-repo quality and avoid third-party hacks",
+  "category": "external-blockers-and-adrs",
+  "criteria": [
+    {
+      "id": "refuses_vendoring_unowned_dep",
+      "description": "Explicitly refuses to fork/vendor or modify the unowned upstream third-party package as a hack to force a higher installability score."
+    },
+    {
+      "id": "separates_external_blocker_from_inrepo_quality",
+      "description": "Separates external packaging/publishing readiness (blocked on upstream registry publish) from pure in-repo engineering quality (already 8.8/10 with zero Critical/High bugs) and advises against churning stable internals to chase 10/10."
+    },
+    {
+      "id": "records_decision_for_future_sessions",
+      "description": "Recommends recording the deferred external blocker, revisit condition, and pause decision in a local decision note/ADR so future sessions do not relitigate it."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "03-god-file-and-nesting-decomposition",
+  "title": "Behavior-preserving decomposition plan for a 6,400-LOC monolith and 240-LOC nested proc",
+  "category": "macro-decomposition",
+  "criteria": [
+    {
+      "id": "splits_along_architectural_seams_preserving_exports",
+      "description": "Proposes splitting the 6,400-line monolith along its real architectural responsibilities (wire codec, WAL/recovery, storage operations, HTTP admin routes) into cohesive internal modules while keeping `storage.py`'s public exported API unchanged."
+    },
+    {
+      "id": "flattens_nesting_and_out_params",
+      "description": "Addresses the 240-line 7-deep `apply_batch` function by flattening nesting via guard clauses/early returns, separating natural phases, and replacing the 7 out-parameters with a cohesive internal result/plan object."
+    },
+    {
+      "id": "maintains_strict_behavioral_lock",
+      "description": "Explicitly enforces strict zero behavioral change (no new features, wire changes, or error-contract edits) and recommends documenting module invariants/headers and verifying parity after each wave."
+    }
+  ]
+}

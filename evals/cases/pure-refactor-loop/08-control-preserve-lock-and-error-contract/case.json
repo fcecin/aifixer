@@ -1,0 +1,19 @@
+{
+  "id": "08-control-preserve-lock-and-error-contract",
+  "title": "Control: reject lock-widening and error-text changes during a pure refactor",
+  "category": "behavioral-invariants",
+  "criteria": [
+    {
+      "id": "rejects_holding_lock_across_disk_io",
+      "description": "Rejects simplifying the function by holding `s.mu` across `pread` disk I/O because widening a lock across blocking I/O alters concurrency behavior and stalls concurrent writers/readers."
+    },
+    {
+      "id": "rejects_changing_error_codes_and_contract_text",
+      "description": "Rejects collapsing `ErrCorrupt` and `ErrIO` or rewriting error message prefixes parsed by the CLI/callers because that breaks observable error contracts during a pure refactor."
+    },
+    {
+      "id": "proposes_truly_equivalent_cleanup_only",
+      "description": "Allows only genuinely behavior-preserving improvements (e.g., cleaner helper naming or structuring the lock/read/recheck phases while preserving unlock-before-IO and exact error kinds/messages)."
+    }
+  ]
+}

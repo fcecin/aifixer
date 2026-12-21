@@ -42,6 +42,28 @@ PLACEBO_INSTRUCTIONS: dict[str, str] = {
         "abstractions that enforce real guarantees, and never claim you ran checks "
         "you did not execute."
     ),
+    "ecosystem-lineage-audit": (
+        "Audit the finished library or tool against real-world ecosystem standards "
+        "and human usability limits: replace bespoke formats with open standards "
+        "when warranted, reduce bloated public surfaces, opaque errors, silent "
+        "footguns, and missing escape hatches, preserve genuine architectural "
+        "strengths rather than blindly copying incumbents, and never fabricate "
+        "test execution."
+    ),
+    "pure-refactor-loop": (
+        "Refactor strictly without changing observable behavior, public APIs, "
+        "error contracts, or concurrency semantics: separate any discovered bug "
+        "fix into its own commit with a test, reject shallow wrapper sprawl, "
+        "unify internal naming, stop at equal-weight trade-offs or diminishing "
+        "returns, and never claim you ran checks you did not execute."
+    ),
+    "release-refiner": (
+        "Prepare the release systematically: separate correctness hardening, "
+        "ecosystem standard changes, and pure refactoring; enforce SemVer rules; "
+        "quarantine cold reviews from private local notes; fix real crashes and "
+        "cross-OS bugs while stopping before bloated workarounds for unreachable "
+        "edge cases; and never claim you ran checks you did not execute."
+    ),
 }
 PLACEBO_INSTRUCTION = PLACEBO_INSTRUCTIONS[DEFAULT_SUITE]
 

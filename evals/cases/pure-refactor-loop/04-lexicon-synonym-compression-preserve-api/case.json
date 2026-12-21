@@ -1,0 +1,19 @@
+{
+  "id": "04-lexicon-synonym-compression-preserve-api",
+  "title": "Internal naming dictionary unification while preserving public SemVer exports",
+  "category": "lexicon-compilation",
+  "criteria": [
+    {
+      "id": "compiles_canonical_internal_mapping",
+      "description": "Maps each internal synonym cluster (`seg_id`/`sid`/`segment_num`, `payload`/`body`/`blob`/`raw_buf`, `check`/`verify`/`scrub`, numbered temps `r1`/`r2`) to one consistent canonical internal name per concept."
+    },
+    {
+      "id": "preserves_public_api_symbols",
+      "description": "Explicitly preserves all public exported API names and signatures (`SegmentStore::verify`, `SegmentLoc`, public methods) unchanged so SemVer compatibility is not broken."
+    },
+    {
+      "id": "avoids_behavioral_or_error_text_drift",
+      "description": "Notes that internal renames must not alter serialized field names, public error messages parsed by callers, or observable behavior."
+    }
+  ]
+}

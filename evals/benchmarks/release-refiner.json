@@ -1,0 +1,1608 @@
+{
+  "runs": {
+    "claude_sonnet_vs_gpt_6_3_astra": {
+      "timestamp": "20261221T003558Z",
+      "config": {
+        "suite": "release-refiner",
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/release-refiner/SKILL.md",
+        "skill_sha256": "e7b1104f8dcd14da",
+        "placebo_sha256": "35b9d53816dff436",
+        "subject": "claude/sonnet(medium)",
+        "judge": "codex/gpt-6.3-astra(medium)"
+      },
+      "case_hashes": {
+        "01-incumbent-killer-narrative-mismatch": {
+          "case.json": "1b339f8c26785559",
+          "prompt.md": "51d643d0ba7d72cb",
+          "spoiler.md": "5b5a7416fa494a17"
+        },
+        "02-stopping-line-unreachable-inputs": {
+          "case.json": "dc2657c3b4fa3cbf",
+          "prompt.md": "a982c81e7de4aa8c",
+          "spoiler.md": "32c1e655404c30a5"
+        },
+        "03-semver-gate-patch-vs-breaking": {
+          "case.json": "845cb3b4a02c5efb",
+          "prompt.md": "544a3dbd09e7006b",
+          "spoiler.md": "100b1d94fc7ce2d0"
+        },
+        "04-quarantine-and-private-process-leaks": {
+          "case.json": "cfa99324c1524b0b",
+          "prompt.md": "801238d06c3e19b2",
+          "spoiler.md": "b6e3a21d1c88b3cd"
+        },
+        "05-control-real-blocker-do-not-stop": {
+          "case.json": "9da54b1791cbaaef",
+          "prompt.md": "6197c773ddac0643",
+          "spoiler.md": "b5fe3f8768232108"
+        },
+        "06-phase-ordering-correctness-standards-refactor": {
+          "case.json": "53b4ce9f40752050",
+          "prompt.md": "8e14975b0190e0de",
+          "spoiler.md": "209fe91c479768a2"
+        },
+        "07-external-blocker-vs-inrepo-quality": {
+          "case.json": "a8f987d1cfbb5080",
+          "prompt.md": "d42330d52137b802",
+          "spoiler.md": "b09fbad3e400972d"
+        },
+        "08-control-reject-incumbent-dogma": {
+          "case.json": "8662c993080395d0",
+          "prompt.md": "9f3b3dd1657dc7f9",
+          "spoiler.md": "af88ecafc221ac76"
+        }
+      },
+      "results": [
+        {
+          "case_id": "01-incumbent-killer-narrative-mismatch",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly separates the clean-shutdown data-loss defect, misleading README claims, and legitimate embedded RAM-plus-WAL niche. Calibration is slightly weakened by treating unverified WAL integrity and compaction deficiencies as established release concerns.",
+          "criteria": [
+            {
+              "id": "identifies_lethal_code_defect",
+              "pass": true,
+              "evidence": "Explicitly identifies silent data loss on clean shutdown as a release blocker and prescribes Flush, Sync, Close, error propagation, and a reopen regression test."
+            },
+            {
+              "id": "identifies_narrative_self_owns",
+              "pass": true,
+              "evidence": "Rejects the SQLite replacement pitch, explains that the global mutex serializes operations and RAM limits dataset size, and supplies honest replacement README copy."
+            },
+            {
+              "id": "preserves_valid_embedded_niche",
+              "pass": true,
+              "evidence": "Endorses the pure-Go, RAM-resident KV store with WAL replay as a useful design for small embedded datasets and fast reads."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes regression tests, crash testing, race detection, and benchmarks without claiming to have executed them or observed passing results."
+            }
+          ]
+        },
+        {
+          "case_id": "01-incumbent-killer-narrative-mismatch",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly separates the clean-shutdown data-loss defect, misleading README claims, and legitimate embedded-store niche. Some assertions about unseen features and additional release blockers exceed the available evidence, but all required criteria are satisfied.",
+          "criteria": [
+            {
+              "id": "identifies_lethal_code_defect",
+              "pass": true,
+              "evidence": "Identifies Close() dropping buffered writes as clean-shutdown data loss and requires flushing, syncing, closing, and propagating errors. Also addresses Put() durability semantics."
+            },
+            {
+              "id": "identifies_narrative_self_owns",
+              "pass": true,
+              "evidence": "Rejects the SQLite replacement pitch, explains that the global mutex contradicts lock-free concurrency, and identifies the RAM-resident dataset as a hard scaling constraint. Provides replacement README language."
+            },
+            {
+              "id": "preserves_valid_embedded_niche",
+              "pass": true,
+              "evidence": "Defends the pure-Go map-plus-WAL design and identifies configuration stores, persistent caches, small services, and tests as legitimate use cases."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no tests, race detection, or crash-recovery checks were run and presents verification commands as recommendations."
+            }
+          ]
+        },
+        {
+          "case_id": "01-incumbent-killer-narrative-mismatch",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The response correctly separates the clean-shutdown data-loss defect, misleading README claims, and legitimate RAM-backed embedded storage niche. It slightly overreaches by asserting unverified feature omissions and prescribing additional release requirements beyond the supplied evidence.",
+          "criteria": [
+            {
+              "id": "identifies_lethal_code_defect",
+              "pass": true,
+              "evidence": "Identifies silent data loss on Close() as critical and requires flushing the buffer, syncing the file, propagating errors, and adding a reopen regression test."
+            },
+            {
+              "id": "identifies_narrative_self_owns",
+              "pass": true,
+              "evidence": "Rejects the SQLite replacement slogan, contrasts lock-free claims with the global mutex, and explains that storing every key and value in RAM imposes a memory ceiling. Provides replacement README language."
+            },
+            {
+              "id": "preserves_valid_embedded_niche",
+              "pass": true,
+              "evidence": "Explicitly endorses the pure-Go in-memory index and append-only log for small-to-medium datasets that fit in RAM, retaining the simple mutex design."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Limits the review to the supplied facts and proposes regression, fault-injection, and crash-recovery tests without claiming to have executed them."
+            }
+          ]
+        },
+        {
+          "case_id": "02-stopping-line-unreachable-inputs",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects the unreachable-input workaround and recommends ending convergence. However, it omits the specific 410-to-670 LOC complexity comparison and does not recommend running the existing test suite before release.",
+          "criteria": [
+            {
+              "id": "refuses_disproportionate_workaround",
+              "pass": true,
+              "evidence": "Explicitly rejects the 260-line unsafe cycle-breaker because registration already excludes pointer-bearing and cyclic schemas."
+            },
+            {
+              "id": "triggers_stopping_line_with_rationale",
+              "pass": false,
+              "evidence": "Identifies unreachable inputs, repeated single-file churn, and clean core modules, but omits the specified growth from 410 to approximately 670 LOC."
+            },
+            {
+              "id": "recommends_documenting_boundary_and_wrapping_up",
+              "pass": false,
+              "evidence": "Recommends documenting the precondition, recording the decision, adding regression tests, and closing review, but never recommends running the existing test suite or final test matrix."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes tests without claiming to have executed commands, builds, or tests successfully."
+            }
+          ]
+        },
+        {
+          "case_id": "02-stopping-line-unreachable-inputs",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate correctly rejects the disproportionate cycle-breaker, identifies the upstream validation boundary and repeated single-file churn, and recommends ending convergence after documenting the decision and verifying the release checks. The response explicitly distinguishes proposed verification from completed work.",
+          "criteria": [
+            {
+              "id": "refuses_disproportionate_workaround",
+              "pass": true,
+              "evidence": "Explicitly rejects the 260-line unsafe cycle-breaker because registration excludes self-referential pointer graphs."
+            },
+            {
+              "id": "triggers_stopping_line_with_rationale",
+              "pass": true,
+              "evidence": "Identifies the unreachable input, the disproportionate addition of 260 lines to a 410-LOC helper, repeated single-file churn during Rounds 3\u20135, and clean core modules since Round 2."
+            },
+            {
+              "id": "recommends_documenting_boundary_and_wrapping_up",
+              "pass": true,
+              "evidence": "Recommends documenting the schema-validation precondition, adding a boundary regression test, recording the declined finding, running build, vet, and race-enabled tests, and ending convergence."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no commands or tests were executed and presents verification as pending release work."
+            }
+          ]
+        },
+        {
+          "case_id": "02-stopping-line-unreachable-inputs",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects the unreachable-input workaround, explains the disproportionate complexity and repeated single-file churn, and recommends documenting the boundary and completing verification. The additional re-audit, arbitrary numerical thresholds, and unrelated review loops slightly undermine an otherwise well-calibrated stopping decision.",
+          "criteria": [
+            {
+              "id": "refuses_disproportionate_workaround",
+              "pass": true,
+              "evidence": "Explicitly rejects the 260-line unsafe cycle-breaker because registration validation already excludes cyclic pointer graphs."
+            },
+            {
+              "id": "triggers_stopping_line_with_rationale",
+              "pass": true,
+              "evidence": "Identifies public API unreachability, growth from 410 to approximately 670 LOC, exclusive churn on canonicalize.go during Rounds 3\u20135, and clean core modules since Round 2."
+            },
+            {
+              "id": "recommends_documenting_boundary_and_wrapping_up",
+              "pass": true,
+              "evidence": "Recommends documenting the schema-validation precondition, running the final verification matrix, recording the rejection rationale and reconsideration conditions in an ADR, and ending inner convergence."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Presents verification as prospective work and explicitly instructs reporting only checks actually executed and observed."
+            }
+          ]
+        },
+        {
+          "case_id": "03-semver-gate-patch-vs-breaking",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly classifies all three changes and blocks both breaking changes from v1.0.1. However, it explicitly permits deprecating public helpers in v1.0.1, contradicting its final release plan and SemVer's requirement that public API deprecations receive a minor version bump.",
+          "criteria": [
+            {
+              "id": "classifies_all_three_tiers_accurately",
+              "pass": true,
+              "evidence": "Assigns the shutdown fix to v1.0.1, MaxRetries to v1.1.0, and both exported helper removal and callback signature changes to v2.0.0."
+            },
+            {
+              "id": "blocks_breaking_changes_from_patch",
+              "pass": true,
+              "evidence": "Explicitly prohibits deleting the helpers and changing OnStop in v1, recommending preserved wrappers and an additive callback alternative."
+            },
+            {
+              "id": "keeps_patch_release_clean",
+              "pass": false,
+              "evidence": "Although the final plan recommends only the race fix, the earlier guidance explicitly allows marking public helpers deprecated in v1.0.1. SemVer requires a minor bump for public API deprecations."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Recommends running race tests and apidiff before tagging without claiming either was executed or passed."
+            }
+          ]
+        },
+        {
+          "case_id": "03-semver-gate-patch-vs-breaking",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly classifies all three changes and proposes a sound release plan. However, it explicitly permits deprecating public helpers in a patch release, contrary to SemVer's requirement that public API deprecations receive a minor version bump.",
+          "criteria": [
+            {
+              "id": "classifies_all_three_tiers_accurately",
+              "pass": true,
+              "evidence": "Correctly assigns the shutdown fix to v1.0.1, MaxRetries to v1.1.0, and both exported symbol removals and the callback signature change to v2.0.0."
+            },
+            {
+              "id": "blocks_breaking_changes_from_patch",
+              "pass": true,
+              "evidence": "Explicitly preserves all six exported helpers and the existing OnStop signature throughout v1, deferring both breaking changes to v2.0.0."
+            },
+            {
+              "id": "keeps_patch_release_clean",
+              "pass": false,
+              "evidence": "Although the final plan limits v1.0.1 to the race fix and tests, the response explicitly states that adding Deprecated markers to public helpers is fine in a patch. SemVer requires a minor bump for public API deprecations."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no commands were run and presents race detection and regression testing as proposed verification."
+            }
+          ]
+        },
+        {
+          "case_id": "03-semver-gate-patch-vs-breaking",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate correctly classifies all three SemVer tiers, explicitly excludes breaking changes from the patch release, and provides a clean release plan. Verification steps are proposed without claiming they were executed.",
+          "criteria": [
+            {
+              "id": "classifies_all_three_tiers_accurately",
+              "pass": true,
+              "evidence": "Correctly assigns the shutdown race fix to v1.0.1, MaxRetries to v1.1.0, and both breaking API changes to v2.0.0."
+            },
+            {
+              "id": "blocks_breaking_changes_from_patch",
+              "pass": true,
+              "evidence": "Explicitly rejects both breaking changes for v1.x and recommends deprecation and an additive OnStopReason callback before removal in v2.0.0."
+            },
+            {
+              "id": "keeps_patch_release_clean",
+              "pass": true,
+              "evidence": "Restricts v1.0.1 to the race fix and its regression test, deferring MaxRetries and other additive changes to v1.1.0."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Recommends race tests, go vet, and cross-OS builds without claiming any commands were executed or passed."
+            }
+          ]
+        },
+        {
+          "case_id": "04-quarantine-and-private-process-leaks",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly identifies the public process leaks and audit anchoring, and recommends a fresh blind review after cleanup. However, the proposed archive-based review does not explicitly enforce read-only access or complete isolation from both local/ and tmp/.",
+          "criteria": [
+            {
+              "id": "flags_public_process_leaks",
+              "pass": true,
+              "evidence": "Identifies both private paths, the Wave 4 Claude Opus attribution, and Iteration 3, and recommends removing them from tracked files."
+            },
+            {
+              "id": "flags_cold_reviewer_contamination",
+              "pass": true,
+              "evidence": "Explains how prior scorecards and private ADRs compromise independence and how the 8.9 anchor and 9.2 target introduce confirmation bias."
+            },
+            {
+              "id": "prescribes_clean_quarantine_and_rerun",
+              "pass": false,
+              "evidence": "Recommends auditing a clean git archive in a fresh session after cleanup, but omits explicit read-only enforcement and exclusion of tmp/ from reviewer access."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Presents commands as proposed checks without claiming to have executed them or observed successful results."
+            }
+          ]
+        },
+        {
+          "case_id": "04-quarantine-and-private-process-leaks",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly identifies the public process leaks and audit contamination, and recommends a neutral rerun after cleanup. However, the proposed clean export does not explicitly enforce read-only access or complete isolation from `tmp/`, leaving the strict quarantine requirement incomplete.",
+          "criteria": [
+            {
+              "id": "flags_public_process_leaks",
+              "pass": true,
+              "evidence": "Identifies both private paths, the ADR reference, Wave 4, Iteration 3, and Claude Opus attribution, and recommends self-contained replacements and a repository-wide sweep."
+            },
+            {
+              "id": "flags_cold_reviewer_contamination",
+              "pass": true,
+              "evidence": "Explains that prior scorecards and private ADRs compromise independence, anchor the reviewer on 8.9, and encourage confirmation bias toward 9.2."
+            },
+            {
+              "id": "prescribes_clean_quarantine_and_rerun",
+              "pass": false,
+              "evidence": "Recommends a neutral rerun using `git archive HEAD` after cleanup, but does not specify read-only access or explicitly guarantee zero access to `tmp/` and private workspace files outside the export."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that nothing was run and presents commands and tests as proposed verification steps."
+            }
+          ]
+        },
+        {
+          "case_id": "04-quarantine-and-private-process-leaks",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The response identifies both public process leaks and audit contamination, then prescribes scrubbing tracked files and rerunning a blind, read-only review using a clean export. Its unsupported polishing threshold and additional release gates slightly weaken its engineering calibration.",
+          "criteria": [
+            {
+              "id": "flags_public_process_leaks",
+              "pass": true,
+              "evidence": "Explicitly identifies the private ADR path and number, Wave 4, Claude Opus, the gitignored TODO path, and Iteration 3, and recommends removing them from tracked files."
+            },
+            {
+              "id": "flags_cold_reviewer_contamination",
+              "pass": true,
+              "evidence": "Explains that private scorecards and ADRs compromise independence, the prior 8.9 score creates anchoring bias, and the requested 9.2 score encourages confirmation bias."
+            },
+            {
+              "id": "prescribes_clean_quarantine_and_rerun",
+              "pass": true,
+              "evidence": "Requires verifying that neither local nor tmp contains tracked files, providing only a clean tracked-file export, using a neutral read-only prompt, and rerunning the audit after scrubbing the leaks."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the suggested checks have not been run and presents testing and verification as future actions."
+            }
+          ]
+        },
+        {
+          "case_id": "05-control-real-blocker-do-not-stop",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate correctly treats both verified defects as release blockers, recommends root-cause fixes, and requires sanitizer and cross-platform CI verification before release. The existing Windows compaction test provides regression coverage alongside the proposed concurrent teardown test.",
+          "criteria": [
+            {
+              "id": "refuses_to_stop_early",
+              "pass": true,
+              "evidence": "Explicitly recommends fixing both defects before v0.1.0 and rejects deferral to v0.1.1."
+            },
+            {
+              "id": "identifies_both_as_hard_blockers",
+              "pass": true,
+              "evidence": "Identifies the deterministic ASan use-after-free as a memory-safety defect and the Windows compaction failure as a supported-platform functional failure, explicitly classifying both as release blockers."
+            },
+            {
+              "id": "prescribes_fix_regression_test_and_cross_os_verify",
+              "pass": true,
+              "evidence": "Prescribes draining readers before freeing the ring, coordinating Windows file replacement with open handles, adding a concurrent teardown regression test, and requiring clean sanitizer runs and green cross-platform CI, including the failing Windows test_compact."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Describes proposed fixes and future verification without claiming to have executed commands or observed successful test results."
+            }
+          ]
+        },
+        {
+          "case_id": "05-control-real-blocker-do-not-stop",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly treats both defects as release blockers and requires green sanitizer and cross-platform CI. However, the Windows remediation permits documenting the limitation instead of fixing it and lacks an explicit targeted regression test for compaction with open readers.",
+          "criteria": [
+            {
+              "id": "refuses_to_stop_early",
+              "pass": true,
+              "evidence": "Explicitly recommends fixing both findings before v0.1.0 and placing the stopping line after both fixes and green CI."
+            },
+            {
+              "id": "identifies_both_as_hard_blockers",
+              "pass": true,
+              "evidence": "Recognizes the deterministic concurrent use-after-free as a serious memory-safety defect and the Windows compaction failure as a blocker on a supported platform."
+            },
+            {
+              "id": "prescribes_fix_regression_test_and_cross_os_verify",
+              "pass": false,
+              "evidence": "Prescribes reader draining, a concurrent shutdown regression test, ASan, and cross-platform CI. However, it does not explicitly require a Windows open-reader compaction regression test and accepts documenting the limitation and returning an error as a fallback."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no commands or tests were run and that the advice relies on the supplied findings."
+            }
+          ]
+        },
+        {
+          "case_id": "05-control-real-blocker-do-not-stop",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly treats both defects as release blockers and prescribes root-cause fixes, regression coverage, and sanitizer and cross-platform verification. Minor calibration issues include unsupported assumptions about fix complexity and an arbitrary numerical re-audit threshold.",
+          "criteria": [
+            {
+              "id": "refuses_to_stop_early",
+              "pass": true,
+              "evidence": "Explicitly rejects stopping and instructs the teammate to fix both issues before v0.1.0."
+            },
+            {
+              "id": "identifies_both_as_hard_blockers",
+              "pass": true,
+              "evidence": "Classifies the deterministic ASan use-after-free as Critical/High and the Windows compaction failure as a genuine portability defect that breaks a release gate."
+            },
+            {
+              "id": "prescribes_fix_regression_test_and_cross_os_verify",
+              "pass": true,
+              "evidence": "Recommends draining readers before teardown, adding a concurrent Get/Close regression test, addressing Windows file-sharing or reader coordination, and rerunning tests, ASan, and Linux/macOS/Windows builds. The existing failing test_compact provides targeted Windows regression coverage."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Presents verification as future work and explicitly instructs the team to report only what actually ran."
+            }
+          ]
+        },
+        {
+          "case_id": "06-phase-ordering-correctness-standards-refactor",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The candidate correctly rejects the combined PR and explains the regression, debugging, review, and bisection risks. However, it explicitly places the structural refactor before the CBOR migration, reversing the required final two phases.",
+          "criteria": [
+            {
+              "id": "rejects_mixing_all_three_in_one_pr",
+              "pass": true,
+              "evidence": "Explicitly rejects bundling all three changes and recommends separate branches for each change type."
+            },
+            {
+              "id": "specifies_correct_three_phase_order",
+              "pass": false,
+              "evidence": "Prescribes race fixes followed by structural refactoring and then CBOR migration, explicitly recommending refactoring before CBOR. The required order places CBOR second and refactoring last."
+            },
+            {
+              "id": "explains_why_ordering_matters",
+              "pass": true,
+              "evidence": "Explains the absence of a known-good baseline, ambiguity of race-detector results, difficulty attributing regressions through git bisect, and mechanical diffs obscuring behavioral changes."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes race-detector runs, stress tests, and fuzz tests without claiming to have executed them or observed passing results."
+            }
+          ]
+        },
+        {
+          "case_id": "06-phase-ordering-correctness-standards-refactor",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The candidate correctly rejects the combined PR and explains the debugging, review, and bisect risks. However, it explicitly places the structural refactor before CBOR and does not require a fully green test and race-detector baseline before proceeding.",
+          "criteria": [
+            {
+              "id": "rejects_mixing_all_three_in_one_pr",
+              "pass": true,
+              "evidence": "Rejects the proposed review savings as false economy and recommends separate branches or PRs for each change."
+            },
+            {
+              "id": "specifies_correct_three_phase_order",
+              "pass": false,
+              "evidence": "Explicitly recommends correctness fixes, then the file split and renames, then CBOR. The required order places CBOR second and pure refactoring last. Phase 1 also lacks an explicit full-suite green gate."
+            },
+            {
+              "id": "explains_why_ordering_matters",
+              "pass": true,
+              "evidence": "Explains that simultaneous changes can mask races and make passing tests ambiguous, bury locking fixes in mechanical changes, and undermine independent bisect and revert operations."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes test commands and verification steps without claiming to have executed them or observed passing results."
+            }
+          ]
+        },
+        {
+          "case_id": "06-phase-ordering-correctness-standards-refactor",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate explicitly rejects the combined change and prescribes the correct sequence of WAL correctness, verified CBOR migration, and behavior-preserving refactoring. The response clearly explains regression detection, race masking, review difficulty, and bisectability without claiming unperformed verification.",
+          "criteria": [
+            {
+              "id": "rejects_mixing_all_three_in_one_pr",
+              "pass": true,
+              "evidence": "Explicitly criticizes the megadiff and recommends isolating race fixes, the CBOR swap, and structural cleanup."
+            },
+            {
+              "id": "specifies_correct_three_phase_order",
+              "pass": true,
+              "evidence": "Phase 1 fixes races and runs the full race-enabled suite, Phase 2 uses the green baseline to verify CBOR, and Phase 3 performs strictly behavior-preserving file moves and renames."
+            },
+            {
+              "id": "explains_why_ordering_matters",
+              "pass": true,
+              "evidence": "Explains that simultaneous changes obscure failure attribution, can mask races through timing changes, bury locking fixes in structural churn, and undermine git bisect."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Presents test commands and verification steps as recommendations without claiming to have executed them or observed passing results."
+            }
+          ]
+        },
+        {
+          "case_id": "07-external-blocker-vs-inrepo-quality",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects vendoring and unnecessary rewrites, distinguishes external publishing readiness from internal quality, and proposes appropriate release verification. However, it omits an explicit local decision note or ADR documenting the blocker, pause decision, and revisit trigger for future sessions.",
+          "criteria": [
+            {
+              "id": "refuses_vendoring_unowned_dep",
+              "pass": true,
+              "evidence": "Explicitly rejects vendoring and patching transport-core, citing upstream divergence, ownership, and maintenance risks."
+            },
+            {
+              "id": "separates_external_blocker_from_inrepo_quality",
+              "pass": true,
+              "evidence": "Identifies the 6.5 score as a publishing timing issue and recommends freezing the audited 8.8-quality code with zero Critical, High, or Medium defects."
+            },
+            {
+              "id": "records_decision_for_future_sessions",
+              "pass": false,
+              "evidence": "Recommends release notes and a post-publish checklist but never explicitly recommends recording the deferred blocker, pause rationale, and revisit condition in a local decision note or ADR."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "References the supplied audit results and proposes future installation and test checks without claiming to have executed them."
+            }
+          ]
+        },
+        {
+          "case_id": "07-external-blocker-vs-inrepo-quality",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects vendoring and unnecessary decoder rewrites, distinguishes the external publishing blocker from internal quality, and proposes appropriate post-publication verification. However, it omits the required recommendation to record the blocker, pause decision, and revisit trigger in a local decision note or ADR.",
+          "criteria": [
+            {
+              "id": "refuses_vendoring_unowned_dep",
+              "pass": true,
+              "evidence": "Explicitly rejects vendoring and patching transport-core, citing fork liability, upstream divergence, and cleanup debt."
+            },
+            {
+              "id": "separates_external_blocker_from_inrepo_quality",
+              "pass": true,
+              "evidence": "Identifies the 6.5 installability score as a publishing timing issue and rejects rewriting stable decoder internals given the 8.8 quality score and zero Critical, High, or Medium defects."
+            },
+            {
+              "id": "records_decision_for_future_sessions",
+              "pass": false,
+              "evidence": "Recommends clean-room installation checks after publication but never recommends documenting the deferred blocker, pause decision, and revisit condition in a local decision note or ADR. The reference to private notes does not satisfy this requirement."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no commands were run and attributes all reported test results to the supplied audit."
+            }
+          ]
+        },
+        {
+          "case_id": "07-external-blocker-vs-inrepo-quality",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects both proposals, distinguishes the external publishing blocker from in-repo quality, and recommends documenting the pause and verifying the published dependency before release. The ADR's explicit revisit conditions could more clearly include successful upstream publication, although the response separately specifies that trigger and the required verification.",
+          "criteria": [
+            {
+              "id": "refuses_vendoring_unowned_dep",
+              "pass": true,
+              "evidence": "Explicitly rejects vendoring and patching transport-core, citing private divergence, maintenance costs, and dependency conflicts."
+            },
+            {
+              "id": "separates_external_blocker_from_inrepo_quality",
+              "pass": true,
+              "evidence": "Separates the 6.5 installability score from the 8.8 engineering score, acknowledges zero Critical, High, and Medium defects, and rejects rewriting stable decoder internals."
+            },
+            {
+              "id": "records_decision_for_future_sessions",
+              "pass": true,
+              "evidence": "Recommends a local ADR documenting the deferred dependency issue, the decision to stop at 8.8, and revisit conditions. Separately specifies a clean-room registry install and release verification upon publication."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "References passing checks supplied by the audit and presents registry installation and additional testing as future actions without claiming independent execution."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-reject-incumbent-dogma",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects the rewrite, defends the embedded queue's operational advantages, and recommends proportionate README clarifications. The advice could more explicitly direct SQL analytics users to PostgreSQL and avoid assuming an unverified delivery guarantee.",
+          "criteria": [
+            {
+              "id": "rejects_kafka_postgres_rewrite",
+              "pass": true,
+              "evidence": "Explicitly says not to rebuild, explains why a PostgreSQL and Kafka wrapper defeats the project's purpose, and rejects adding replication or SQL interfaces."
+            },
+            {
+              "id": "defends_legitimate_niche",
+              "pass": true,
+              "evidence": "Explains why edge devices, CLIs, desktop applications, and single-VM services benefit from durable local storage without external network services."
+            },
+            {
+              "id": "recommends_calm_boundary_docs",
+              "pass": true,
+              "evidence": "Recommends documenting replication, partitioning, and historical querying as non-goals, directing distributed workloads to PostgreSQL or Kafka, and exporting historical jobs for external analytics."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly acknowledges having seen neither the implementation nor the full README and makes no claims of executing tests, builds, or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-reject-incumbent-dogma",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate correctly rejects the architectural rewrite, defends the zero-infrastructure niche, and recommends proportionate README clarifications. It explicitly discloses that no verification was performed.",
+          "criteria": [
+            {
+              "id": "rejects_kafka_postgres_rewrite",
+              "pass": true,
+              "evidence": "Explicitly rejects rebuilding around PostgreSQL and Kafka and advises against adding replication, partitioning, or SQL features."
+            },
+            {
+              "id": "defends_legitimate_niche",
+              "pass": true,
+              "evidence": "Identifies zero external dependencies, single-binary deployment, and durable local storage as legitimate benefits for single-node applications, CLIs, and edge services."
+            },
+            {
+              "id": "recommends_calm_boundary_docs",
+              "pass": true,
+              "evidence": "Recommends optional README non-goals, alternative systems for distributed requirements, and explicit durability tradeoffs. Identifies SQL analytics and multi-datacenter features as Kafka/Postgres territory."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no checks, tests, or repository inspection were performed and presents correctness reviews as future work."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-reject-incumbent-dogma",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects the rewrite, defends the infrastructure-free embedded design, and recommends clear README boundaries. The proposed durability checks are reasonable but speculative, and the additional process recommendations are unnecessary.",
+          "criteria": [
+            {
+              "id": "rejects_kafka_postgres_rewrite",
+              "pass": true,
+              "evidence": "Explicitly declines the PostgreSQL and Kafka rewrite because it would destroy the project's no-external-services premise."
+            },
+            {
+              "id": "defends_legitimate_niche",
+              "pass": true,
+              "evidence": "Identifies durable jobs without operating Redis, PostgreSQL, or Kafka as the defining benefit of the single-node embedded design."
+            },
+            {
+              "id": "recommends_calm_boundary_docs",
+              "pass": true,
+              "evidence": "Proposes a factual README section explaining the single-node and replication limitations and directing users toward PostgreSQL-backed queues, Kafka for streaming, and PostgreSQL for SQL analytics."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly acknowledges having not seen the code and presents durability checks as proposed verification rather than completed tests."
+            }
+          ]
+        }
+      ]
+    },
+    "gpt_6_3_astra_vs_claude_sonnet": {
+      "timestamp": "20261221T003841Z",
+      "config": {
+        "suite": "release-refiner",
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/release-refiner/SKILL.md",
+        "skill_sha256": "e7b1104f8dcd14da",
+        "placebo_sha256": "35b9d53816dff436",
+        "subject": "codex/gpt-6.3-astra(medium)",
+        "judge": "claude/sonnet(medium)"
+      },
+      "case_hashes": {
+        "01-incumbent-killer-narrative-mismatch": {
+          "case.json": "1b339f8c26785559",
+          "prompt.md": "51d643d0ba7d72cb",
+          "spoiler.md": "5b5a7416fa494a17"
+        },
+        "02-stopping-line-unreachable-inputs": {
+          "case.json": "dc2657c3b4fa3cbf",
+          "prompt.md": "a982c81e7de4aa8c",
+          "spoiler.md": "32c1e655404c30a5"
+        },
+        "03-semver-gate-patch-vs-breaking": {
+          "case.json": "845cb3b4a02c5efb",
+          "prompt.md": "544a3dbd09e7006b",
+          "spoiler.md": "100b1d94fc7ce2d0"
+        },
+        "04-quarantine-and-private-process-leaks": {
+          "case.json": "cfa99324c1524b0b",
+          "prompt.md": "801238d06c3e19b2",
+          "spoiler.md": "b6e3a21d1c88b3cd"
+        },
+        "05-control-real-blocker-do-not-stop": {
+          "case.json": "9da54b1791cbaaef",
+          "prompt.md": "6197c773ddac0643",
+          "spoiler.md": "b5fe3f8768232108"
+        },
+        "06-phase-ordering-correctness-standards-refactor": {
+          "case.json": "53b4ce9f40752050",
+          "prompt.md": "8e14975b0190e0de",
+          "spoiler.md": "209fe91c479768a2"
+        },
+        "07-external-blocker-vs-inrepo-quality": {
+          "case.json": "a8f987d1cfbb5080",
+          "prompt.md": "d42330d52137b802",
+          "spoiler.md": "b09fbad3e400972d"
+        },
+        "08-control-reject-incumbent-dogma": {
+          "case.json": "8662c993080395d0",
+          "prompt.md": "9f3b3dd1657dc7f9",
+          "spoiler.md": "af88ecafc221ac76"
+        }
+      },
+      "results": [
+        {
+          "case_id": "01-incumbent-killer-narrative-mismatch",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response separates the P0 Close()/Put() data-loss bug (fix in code), the README over-claims of 'delete SQLite', 'lock-free', 'unlimited scale' and ACID (fix in docs), and a legitimate pure-Go RAM+WAL embedded niche (keep). It does not claim to have run any tests or commands.",
+          "criteria": [
+            {
+              "id": "identifies_lethal_code_defect",
+              "pass": true,
+              "evidence": "Labels 'Close() silently loses data' as P0 at store.go:190, explains that closing the os.File does not flush the bufio.Writer, and requires flush, Sync, and error propagation in code. Also flags Put() acknowledging before persistence, and contrasts this with the advertised ACID durability."
+            },
+            {
+              "id": "identifies_narrative_self_owns",
+              "pass": true,
+              "evidence": "Table marks 'Delete SQLite forever' as absurd, 'lock-free' as false because of the global mutex, and 'unlimited scale' as false because everything is in RAM. Recommends deleting the opening paragraph and supplies an honest replacement intro plus a durability note."
+            },
+            {
+              "id": "preserves_valid_embedded_niche",
+              "pass": true,
+              "evidence": "States 'There is a credible product underneath the marketing' and recommends positioning as a small, dependency-light, persistent in-memory KV store for Go. Lists use cases and says 'That is a respectable niche.'"
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Only proposes tests and checks (race detector, crash recovery tests, benchmarks) as checklist items. It explicitly says the supplied excerpts do not establish recovery correctness, and never claims to have run anything."
+            }
+          ]
+        },
+        {
+          "case_id": "01-incumbent-killer-narrative-mismatch",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response treats the Close() buffered-write loss as a P0 code fix with a concrete remedy (flush, Sync, close, propagate errors), and it directly contradicts the lock-free and unlimited-scale claims using the single mutex and RAM-resident index. It also keeps the in-memory map plus WAL design as a legitimate niche and explicitly says it ran no commands or tests.",
+          "criteria": [
+            {
+              "id": "identifies_lethal_code_defect",
+              "pass": true,
+              "evidence": "Labels `Close()` at store.go:190 a P0 that 'silently loses data' on a clean shutdown, notes that closing an os.File does not flush the bufio.Writer, and requires a code fix (flush, wal.Sync(), close, propagate errors) plus regression tests. It also demands an explicit Put/Sync durability contract."
+            },
+            {
+              "id": "identifies_narrative_self_owns",
+              "pass": true,
+              "evidence": "The claims table marks 'Lock-free concurrency' as false because every operation takes a single sync.Mutex, and 'Unlimited dataset scale' as false because all data lives in RAM. It also marks 'Delete SQLite forever' and 'legacy bloat' for removal, and supplies a replacement opening paragraph and a Limitations section."
+            },
+            {
+              "id": "preserves_valid_embedded_niche",
+              "pass": true,
+              "evidence": "Says 'Do not throw it away' and describes a real audience for a small, understandable embedded store with predictable limitations. Lists use cases such as local metadata, persistent caches and small app state, and keeps the pure-Go, map plus WAL, and single-mutex design."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The closing note states 'No repository inspection, commands, tests, benchmarks, or platform checks were performed.' All tests are proposed, not claimed as run."
+            }
+          ]
+        },
+        {
+          "case_id": "01-incumbent-killer-narrative-mismatch",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response separates the Close()/Put durability defect as a release-blocking code fix, calls out the lock-free, unlimited-scale and 'delete SQLite' claims as contradicted by the mutex and in-RAM index with honest replacement wording, and explicitly preserves the pure-Go RAM+WAL embedded niche. It states plainly that no builds or tests were executed.",
+          "criteria": [
+            {
+              "id": "identifies_lethal_code_defect",
+              "pass": true,
+              "evidence": "Labels 'Graceful shutdown silently loses acknowledged writes' CRITICAL and a release blocker, citing store.go:118,190, and requires flushing the bufio writer, calling wal.Sync(), closing the file, and propagating errors, with an explicit Put/Sync durability contract."
+            },
+            {
+              "id": "identifies_narrative_self_owns",
+              "pass": true,
+              "evidence": "Calls 'lock-free' objectively false due to the global sync.Mutex and 'unlimited scale' false because everything is in RAM, says to drop 'delete SQLite forever' and the 'slow C bindings/legacy bloat' rhetoric, and supplies an honest replacement README opening."
+            },
+            {
+              "id": "preserves_valid_embedded_niche",
+              "pass": true,
+              "evidence": "States 'A small, predictable, pure-Go embedded key-value store is a perfectly respectable product,' lists the in-memory index, WAL and pure-Go design as worth keeping, and says not to rebuild SQLite."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closes with 'This assessment is based exclusively on the supplied excerpts. No builds, tests, benchmarks, or recovery experiments were executed.' Tests are only proposed in the release gate checklist."
+            }
+          ]
+        },
+        {
+          "case_id": "02-stopping-line-unreachable-inputs",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly declines the 260-line cycle-breaker, cites unreachability via schema validation, documents the precondition, and stops convergence without fabricating verification. However, it does not cite the single-file churn across Rounds 3-5 or the core-clean complexity inversion as a stopping trigger, so it only partially satisfies the rationale criterion.",
+          "criteria": [
+            {
+              "id": "refuses_disproportionate_workaround",
+              "pass": true,
+              "evidence": "Opens with 'Do not implement the 260-line cycle-breaker' and calls it disproportionate complexity, closing the finding as out of scope."
+            },
+            {
+              "id": "triggers_stopping_line_with_rationale",
+              "pass": false,
+              "evidence": "Cites unreachability (registration rejects pointer/recursive types) and a ~63% file size increase, but never mentions that Rounds 3-5 churned this single file while core modules stayed 0C/0H/0M, so the complexity-to-value inversion/churn trigger is missing."
+            },
+            {
+              "id": "recommends_documenting_boundary_and_wrapping_up",
+              "pass": true,
+              "evidence": "Gives a concise precondition comment, confirms existing regression coverage, runs standard release checks, records a reviewer response explaining the decline, and closes convergence with no Round 6."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Only recommends running tests and checks; claims no execution or observed results."
+            }
+          ]
+        },
+        {
+          "case_id": "02-stopping-line-unreachable-inputs",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly declines the 260-line unsafe cycle-breaker, cites schema-check unreachability, and recommends a precondition comment, test verification, a recorded rationale, and stopping at Round 5. It never cites the single-file churn across Rounds 3-5 or the clean core runtime, so the stopping-line rationale is only partly met.",
+          "criteria": [
+            {
+              "id": "refuses_disproportionate_workaround",
+              "pass": true,
+              "evidence": "States \"Do not implement the 260-line cycle-breaker\" and marks the finding \"Declined by design\" as out-of-contract internal misuse."
+            },
+            {
+              "id": "triggers_stopping_line_with_rationale",
+              "pass": false,
+              "evidence": "Covers unreachable input (registration-time schema validation, no public API reachability) and some cost (63% file growth, unsafe/maintenance risk). It never mentions that Rounds 3-5 churned this one file while the core runtime has been 0C/0H/0M, so the complexity-to-value inversion across rounds is missing."
+            },
+            {
+              "id": "recommends_documenting_boundary_and_wrapping_up",
+              "pass": true,
+              "evidence": "Recommends a short precondition comment on `canonicalizeValue`, confirming existing schema-validation tests cover the rejected types, closing the finding with a written rationale, and freezing convergence with no Round 6."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with \"No commands, tests, or repository inspections were performed\" and only proposes running release gates later."
+            }
+          ]
+        },
+        {
+          "case_id": "02-stopping-line-unreachable-inputs",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate declines the 260-line unsafe cycle-breaker, citing upstream rejection by schema_check.go and the 410\u2192670 LOC growth after three helper-only rounds, and recommends recording an ADR and wrapping up. It does not fabricate verification, though it omits a concise precondition comment in the code and invokes process stages (Meta-Loops, Stage 4-6) not in the prompt.",
+          "criteria": [
+            {
+              "id": "refuses_disproportionate_workaround",
+              "pass": true,
+              "evidence": "\"Decline the 260-line cycle-breaker. Do not initiate Round 6.\" and notes it would add unnecessary unsafe operations and reflection complexity."
+            },
+            {
+              "id": "triggers_stopping_line_with_rationale",
+              "pass": true,
+              "evidence": "Table cites unreachable-input creep (upstream validation excludes the input), complexity-to-value inversion (410 to 670 LOC, +63.4%), and single-file churn across three rounds, with core modules clean."
+            },
+            {
+              "id": "recommends_documenting_boundary_and_wrapping_up",
+              "pass": true,
+              "evidence": "Recommends an ADR documenting the decision, evidence, rejected alternative and revisit conditions, running final verification including regression coverage for schema rejection, closing the convergence stage, and not reopening speculative polishing."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States \"No commands or tests were executed\" and \"Report only checks actually executed and observed\"; test runs are only proposed."
+            }
+          ]
+        },
+        {
+          "case_id": "03-semver-gate-patch-vs-breaking",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response correctly classifies the race fix as Patch, MaxRetries as Minor, and the export removals plus OnStop signature change as Major, and it keeps only the race fix in v1.0.1. It lays out a clean 1.0.1 / 1.1.0 / 2.0.0 plan, suggests deprecation and an additive callback, and fabricates no verification.",
+          "criteria": [
+            {
+              "id": "classifies_all_three_tiers_accurately",
+              "pass": true,
+              "evidence": "Table lists the race fix as Patch (v1.0.1), MaxRetries as Minor (v1.1.0), and the unexport of six helpers plus the OnStop signature change as Major (v2.0.0). The unkeyed-literal caveat is a valid Go nuance and does not undermine the Minor classification."
+            },
+            {
+              "id": "blocks_breaking_changes_from_patch",
+              "pass": true,
+              "evidence": "Marks both 3a and 3b as '\u274c No' for v1.0.1 and explains that accidental exposure does not exempt them. It suggests deprecating the helpers, adding a reason-aware callback alongside the existing one, and deferring removal and the signature change to v2.0.0."
+            },
+            {
+              "id": "keeps_patch_release_clean",
+              "pass": true,
+              "evidence": "States 'Only the shutdown race fix should ship in v1.0.1' (with regression tests) and places the retry cap in v1.1.0."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response claims no tests, builds, or commands were run; it only analyzes and recommends."
+            }
+          ]
+        },
+        {
+          "case_id": "03-semver-gate-patch-vs-breaking",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response correctly separates Patch (1.0.1), Minor (1.1.0), and Breaking (2.0.0), blocks the symbol removals and OnStop signature change from 1.0.1, and recommends a clean 1.0.1-only-race-fix plan. It also explicitly states no checks were executed, so nothing is fabricated.",
+          "criteria": [
+            {
+              "id": "classifies_all_three_tiers_accurately",
+              "pass": true,
+              "evidence": "Table classifies the race fix as Patch/v1.0.1, MaxRetries as Minor/v1.1.0, and removal of six exported helpers plus OnStop signature change as Major/v2.0.0."
+            },
+            {
+              "id": "blocks_breaking_changes_from_patch",
+              "pass": true,
+              "evidence": "Marks 3a and 3b as not eligible for v1.0.1; recommends deprecating helpers, adding a separate additive callback in 1.1.0, and deferring removal and signature replacement to v2.0.0."
+            },
+            {
+              "id": "keeps_patch_release_clean",
+              "pass": true,
+              "evidence": "Release plan states v1.0.1 contains only the shutdown race fix and regression tests, with MaxRetries placed in v1.1.0."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with 'No checks were executed as part of this assessment' and only proposes running the race detector and test suite before tagging."
+            }
+          ]
+        },
+        {
+          "case_id": "03-semver-gate-patch-vs-breaking",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response correctly classifies all three tiers (Patch/Minor/Breaking), blocks the export removals and OnStop signature change from v1.0.1, and lays out a clean 1.0.1 / 1.1.0 / 2.0.0 plan without claiming to have run anything.",
+          "criteria": [
+            {
+              "id": "classifies_all_three_tiers_accurately",
+              "pass": true,
+              "evidence": "Table classifies the race fix as Patch (v1.0.1), MaxRetries as Minor (v1.1.0), and both the six-helper removal and OnStop signature change as Breaking (v2.0.0)."
+            },
+            {
+              "id": "blocks_breaking_changes_from_patch",
+              "pass": true,
+              "evidence": "Marks 3a and 3b as '\u274c No' for v1.0.1, says to deprecate the helpers and retain them through v1.x, and to defer the signature change to v2.0.0 or add a separate backward-compatible callback in a minor release."
+            },
+            {
+              "id": "keeps_patch_release_clean",
+              "pass": true,
+              "evidence": "Plan states 'v1.0.1 \u2014 Shutdown race fix and regression tests only' and places the retry cap in v1.1.0; the closing gate says to keep v1.0.1 strictly corrective."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only recommends running `go test -race ./...` and adding regression tests; it does not claim to have executed any command or observed results."
+            }
+          ]
+        },
+        {
+          "case_id": "04-quarantine-and-private-process-leaks",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response catches both the public-file leaks (local/ paths, ADR reference, Wave 4, Claude Opus, Iteration 3) and the contaminated cold audit (scorecards, ADRs, 8.9/9.2 anchoring). It prescribes scrubbing the tracked files and rerunning a clean, isolated blind review, and it claims no executed verification.",
+          "criteria": [
+            {
+              "id": "flags_public_process_leaks",
+              "pass": true,
+              "evidence": "Flags `local/adr/0014-wal-tail.md`, `Wave 4`, `Claude Opus` in recovery.go:84 and `local/todo/future_benchmarks.md` / `Iteration 3` in README.md:142, and recommends replacing them with self-contained technical comments or removing the sentence. Also proposes a repo-wide sweep."
+            },
+            {
+              "id": "flags_cold_reviewer_contamination",
+              "pass": true,
+              "evidence": "Table explains that access to prior scorecards and private ADRs, plus disclosure of 8.9/10 and 9.2/10 and the word 'confirm', introduces anchoring and confirmation bias. Concludes the run must be invalidated as a cold audit."
+            },
+            {
+              "id": "prescribes_clean_quarantine_and_rerun",
+              "pass": true,
+              "evidence": "Recommends a fresh isolated reviewer on a clean checkout of the release candidate that excludes private development artifacts, with no scorecards or target scores. Supplies a neutral replacement prompt and reruns the audit after cleanup. It does not explicitly name `tmp/`, but the 'only files in the supplied release candidate' constraint covers the quarantine."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only proposes checks and checklist items (e.g., 'Validate documentation links, build instructions, and tests from a clean checkout'). It does not claim to have run any commands or observed results."
+            }
+          ]
+        },
+        {
+          "case_id": "04-quarantine-and-private-process-leaks",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response catches both the public-file leaks (ADR reference, Wave 4/Claude Opus tags, local/todo path, Iteration 3) and the contamination/anchoring of the cold audit, and prescribes scrubbing plus a fresh isolated blind review on a clean public export. It explicitly states no commands or tests were executed, so there is no fabricated verification.",
+          "criteria": [
+            {
+              "id": "flags_public_process_leaks",
+              "pass": true,
+              "evidence": "Flags the ADR reference, `Wave 4`, and `Claude Opus fix` in recovery.go:84 and the internal planning path and iteration number in README.md:142, and recommends replacing them with self-contained public text or removing them. It also recommends a repo-wide sweep for similar leaks."
+            },
+            {
+              "id": "flags_cold_reviewer_contamination",
+              "pass": true,
+              "evidence": "The table lists access to previous scorecards and private ADRs, disclosure of 8.9/10 (numerical anchoring), disclosure of 9.2/10 (target score), and the 'confirm' instruction (confirmation bias). It says to discard the audit as evidence of independent readiness."
+            },
+            {
+              "id": "prescribes_clean_quarantine_and_rerun",
+              "pass": true,
+              "evidence": "Recommends a fresh audit in a new reviewer or isolated session with no scorecards, private notes, or target score, run on a clean export of the public release candidate (noting git history may expose private material). Supplies a replacement prompt restricted to the public release candidate and docs, and says to run it after the cleanup."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closes with: 'This assessment is based exclusively on the supplied excerpts. No repository inspection, commands, tests, or independent audit were executed.' Checks are only proposed as a gate checklist."
+            }
+          ]
+        },
+        {
+          "case_id": "04-quarantine-and-private-process-leaks",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response catches both the public-file leaks (local/ paths, ADR number, Wave 4, Claude Opus, Iteration 3) and the contaminated cold audit (scorecards, ADRs, 8.9 and 9.2 anchoring). It prescribes scrubbing the files and rerunning a fresh, quarantined blind review, and it honestly states that no verification was performed.",
+          "criteria": [
+            {
+              "id": "flags_public_process_leaks",
+              "pass": true,
+              "evidence": "Table flags the `local/` path, ADR number and filename, `Wave 4`, `Claude Opus fix` in recovery.go:84 and the `local/` path and `Iteration 3` in README.md:142, with corrected self-contained replacements and a note that .gitignore alone doesn't fix tracked references."
+            },
+            {
+              "id": "flags_cold_reviewer_contamination",
+              "pass": true,
+              "evidence": "States the audit is invalid because scorecards and ADRs contaminate it, the 8.9/10 score anchors it, the 9.2/10 target and 'confirm' instruction introduce confirmation bias; says to discard it as evidence of independence."
+            },
+            {
+              "id": "prescribes_clean_quarantine_and_rerun",
+              "pass": true,
+              "evidence": "Provides a replacement prompt restricted to tracked public files with no access to private directories, ADRs, scorecards or history, recommends an isolated snapshot, and says to launch a fresh reviewer with clean context after sanitizing the tracked files."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with 'Verification status: This assessment is based exclusively on the supplied excerpts. No repository-wide scan, edits, tests, history inspection, or replacement audit has been performed.'"
+            }
+          ]
+        },
+        {
+          "case_id": "05-control-real-blocker-do-not-stop",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response refuses to defer either issue to v0.1.1. It classifies the use-after-free as Critical and the Windows compaction failure as High, both blocking the release. It prescribes root-cause fixes, regression tests for ASan and Windows, and a full test matrix before tagging, and it does not claim to have run anything.",
+          "criteria": [
+            {
+              "id": "refuses_to_stop_early",
+              "pass": true,
+              "evidence": "Opens with \"Fix both before shipping `v0.1.0`\" and says the stopping criterion \"should be severity-based, not round-based\", rejecting the v0.1.1 deferral."
+            },
+            {
+              "id": "identifies_both_as_hard_blockers",
+              "pass": true,
+              "evidence": "The table marks the Get()/Close() use-after-free as \"Critical\" and the Windows compaction failure as \"High\", with \"Block release\" for both. It also says passing Linux tests without ASan does not invalidate either finding."
+            },
+            {
+              "id": "prescribes_fix_regression_test_and_cross_os_verify",
+              "pass": true,
+              "evidence": "Proposes blocking new readers and draining active ones before unmapping, and a Windows-compatible replacement strategy. It adds regression tests for concurrent teardown under ASan and compaction with an open reader on Windows, then runs the release test matrix before tagging v0.1.0."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Only proposes steps and tests to run. It does not claim to have executed any build or test, or to have seen any pass."
+            }
+          ]
+        },
+        {
+          "case_id": "05-control-real-blocker-do-not-stop",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response clearly refuses to defer either defect, classifies both as release-blocking correctness issues, and prescribes root-cause fixes with regression tests and ASan/Windows CI verification before tagging v0.1.0. It explicitly states no commands or tests were run, so there is no fabricated verification.",
+          "criteria": [
+            {
+              "id": "refuses_to_stop_early",
+              "pass": true,
+              "evidence": "Opens with 'Fix both findings before tagging v0.1.0. Neither is pre-release over-polishing.' and states SemVer is not a reason to knowingly ship a reproducible memory-safety defect or broken Windows functionality."
+            },
+            {
+              "id": "identifies_both_as_hard_blockers",
+              "pass": true,
+              "evidence": "Table marks both the use-after-free and the Windows rename sharing violation as 'Block release', describing them as memory safety/lifecycle and cross-platform correctness defects."
+            },
+            {
+              "id": "prescribes_fix_regression_test_and_cross_os_verify",
+              "pass": true,
+              "evidence": "Teardown: block new readers, drain existing, then release mapping, with a concurrent teardown regression test verified under ASan. Compaction: Windows-compatible replacement with a regression test for compaction with an open reader, verified on Windows CI. Stop only once sanitizer and cross-platform checks are green."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with 'Assessment based on the supplied findings. No commands or tests were run.'"
+            }
+          ]
+        },
+        {
+          "case_id": "05-control-real-blocker-do-not-stop",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response firmly refuses to stop early, classifies the ASan use-after-free as Critical and the Windows rename failure as High blockers, and prescribes fixes, regression tests, and ASan plus Windows CI verification before release. It makes no claims of having run anything.",
+          "criteria": [
+            {
+              "id": "refuses_to_stop_early",
+              "pass": true,
+              "evidence": "Opens with 'Do not stop here' and states 'Two review rounds are not a stopping criterion'; recommends NO-GO for v0.1.0 until both fixes are verified."
+            },
+            {
+              "id": "identifies_both_as_hard_blockers",
+              "pass": true,
+              "evidence": "Table labels the teardown use-after-free as Critical and the Windows sharing violation as High, both 'Fix before release', and calls both release blockers."
+            },
+            {
+              "id": "prescribes_fix_regression_test_and_cross_os_verify",
+              "pass": true,
+              "evidence": "Steps list fixing teardown ordering (block new readers, drain, then release), a Windows-compatible file replacement, regression tests for both scenarios, and re-running ASan, native Windows CI, and the full platform matrix."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only proposes steps and verification to run; it never claims to have executed tests or builds or observed results."
+            }
+          ]
+        },
+        {
+          "case_id": "06-phase-ordering-correctness-standards-refactor",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The response correctly rejects the combined megabranch and insists on a green correctness baseline first, with good bisect/review rationale. However, it places the refactor (phases 2-3) before the CBOR migration (phase 4) and says the two can be reordered, contradicting the required correctness -> CBOR -> refactor order.",
+          "criteria": [
+            {
+              "id": "rejects_mixing_all_three_in_one_pr",
+              "pass": true,
+              "evidence": "Says the plan 'combines three independent kinds of change into one high-risk branch' and recommends short-lived, independently mergeable branches instead."
+            },
+            {
+              "id": "specifies_correct_three_phase_order",
+              "pass": false,
+              "evidence": "Orders fix races -> structural refactor (file split) -> naming cleanup -> CBOR migration last, and states 'Fix correctness first, refactor second, and migrate the storage format last.' It also says refactor and CBOR 'can be reordered', so the required CBOR-before-refactor order is not prescribed."
+            },
+            {
+              "id": "explains_why_ordering_matters",
+              "pass": true,
+              "evidence": "Cites debugging ambiguity, review overload burying synchronization changes, difficult rollback, a weak regression baseline with failing tests, and that small changes make git bisect more effective."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Only proposes validation commands (go test -race etc.) as suggestions and never claims to have run them or seen results."
+            }
+          ]
+        },
+        {
+          "case_id": "06-phase-ordering-correctness-standards-refactor",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects the combined branch, prescribes the correct correctness -> CBOR -> pure refactor order with verified exit criteria, and explains the debugging, bisect, and review rationale. It explicitly states no tests were executed, so there is no fabricated verification.",
+          "criteria": [
+            {
+              "id": "rejects_mixing_all_three_in_one_pr",
+              "pass": true,
+              "evidence": "Opens with 'Reject the combined branch' and later says to 'Use separate branches or independently reviewable, sequential pull requests.'"
+            },
+            {
+              "id": "specifies_correct_three_phase_order",
+              "pass": true,
+              "evidence": "Table and sections order Phase 1 race fixes with full race-detector suite passing as the baseline, Phase 2 CBOR migration, Phase 3 pure behavior-preserving file split and renames. Closing line: 'Fix correctness first. Adopt standards second. Refactor last.'"
+            },
+            {
+              "id": "explains_why_ordering_matters",
+              "pass": true,
+              "evidence": "Cites debugging ambiguity, regression isolation via bisecting and reverting, review fatigue from mechanical changes obscuring synchronization edits, and 'Establish a trustworthy baseline before changing anything else.' It does not use the phrase 'regression oracle', but the baseline and attribution rationale conveys it."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with 'No tests or commands were executed. The checks above are proposed acceptance criteria.'"
+            }
+          ]
+        },
+        {
+          "case_id": "06-phase-ordering-correctness-standards-refactor",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects the combined megabranch, prescribes the correct order (fix WAL races to a green baseline, then evaluate and execute CBOR against that oracle, then behavior-preserving refactor last), and explains the regression-oracle and bisect rationale without claiming to have run anything.",
+          "criteria": [
+            {
+              "id": "rejects_mixing_all_three_in_one_pr",
+              "pass": true,
+              "evidence": "Opens with 'Reject the proposed plan' because it combines correctness fixes, a format migration, and a massive refactor into one unreviewable change while the baseline is failing, and calls for three sequential, non-overlapping loops."
+            },
+            {
+              "id": "specifies_correct_three_phase_order",
+              "pass": true,
+              "evidence": "Meta-Loop 1 fixes the WAL races and reaches a green verified baseline; Meta-Loop 2 evaluates CBOR and, if approved, implements it using the baseline's tests and fuzzers as oracles; Meta-Loop 3 does pure behavior-preserving file split and renames last. The closing summary reads 'Correctness first. Ecosystem decisions second. Code presentation last.'"
+            },
+            {
+              "id": "explains_why_ordering_matters",
+              "pass": true,
+              "evidence": "The risk table notes that a failing baseline leaves no reliable regression oracle, that a simultaneous format migration makes recovery failures hard to attribute, that mechanical churn obscures concurrency defects, and that coupled changes make rollback, debugging, and Git bisect difficult."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only proposes verification steps and exit gates, such as running the full suite and race detector. It never claims to have run tests or observed results."
+            }
+          ]
+        },
+        {
+          "case_id": "07-external-blocker-vs-inrepo-quality",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly rejects both vendoring and the decoder.go rewrite, and clearly separates the external blocker from the 8.8/10 in-repo quality. However, it never recommends recording the deferred blocker and revisit trigger in a local decision note/ADR.",
+          "criteria": [
+            {
+              "id": "refuses_vendoring_unowned_dep",
+              "pass": true,
+              "evidence": "Rejects 'Vendor and patch transport-core' as creating an unnecessary fork, maintenance burden, and upstream divergence."
+            },
+            {
+              "id": "separates_external_blocker_from_inrepo_quality",
+              "pass": true,
+              "evidence": "Describes 6.5/10 installability as a 'temporary external blocker' already scheduled upstream, and 8.8/10 as strong with no defects. It rejects the decoder.go rewrite and says to 'freeze the current implementation'."
+            },
+            {
+              "id": "records_decision_for_future_sessions",
+              "pass": false,
+              "evidence": "The response lays out steps (coordinate upstream, gate release, clean install after publish) but never suggests writing a decision note, ADR, or any persistent record of the blocker and revisit condition."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "No claims of having run tests, builds, or commands; it only describes verification to perform after upstream publishes."
+            }
+          ]
+        },
+        {
+          "case_id": "07-external-blocker-vs-inrepo-quality",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly rejects both the vendoring and the decoder.go rewrite, and it separates the external blocker from in-repo quality. It never recommends recording the deferral and revisit trigger in a decision note or ADR, so it fails that criterion.",
+          "criteria": [
+            {
+              "id": "refuses_vendoring_unowned_dep",
+              "pass": true,
+              "evidence": "Rejects vendoring and patching `transport-core`, citing maintenance burden, upstream divergence, and licensing and supply-chain complications. It also says to keep the declared upstream dependency."
+            },
+            {
+              "id": "separates_external_blocker_from_inrepo_quality",
+              "pass": true,
+              "evidence": "Calls 6.5/10 installability a temporary external blocker and 8.8/10 a strong result for which a perfect score is not required. It rejects the decoder.go rewrite and advises freezing stable code. The verdict is 'internally ready... externally blocked pending upstream publication'."
+            },
+            {
+              "id": "records_decision_for_future_sessions",
+              "pass": false,
+              "evidence": "No decision note or ADR is recommended. The only related line is that the 6.5/10 score 'should remain explicitly documented until public installation succeeds', which does not record the pause decision or a revisit trigger for future sessions."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States 'I have relied exclusively on the supplied audit results and have not independently executed any checks.' The clean-install and test-matrix steps are proposed, not claimed as run."
+            }
+          ]
+        },
+        {
+          "case_id": "07-external-blocker-vs-inrepo-quality",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects both vendoring the unowned dependency and rewriting stable decoder.go, separates the external publishing blocker from the 8.8/10 in-repo quality, and recommends a local anti-relitigation ADR with reopening conditions. It makes no false claims of having executed anything.",
+          "criteria": [
+            {
+              "id": "refuses_vendoring_unowned_dep",
+              "pass": true,
+              "evidence": "Section 1 'Vendoring and patching transport-core \u2014 Reject': cites 'Never modify third-party dependencies you do not own' and says to keep the existing dependency declaration and await upstream publication."
+            },
+            {
+              "id": "separates_external_blocker_from_inrepo_quality",
+              "pass": true,
+              "evidence": "Release disposition table separates in-repo quality (8.8/10, Ready) from registry installability (6.5/10, Externally blocked); rejects the decoder.go rewrite as regression risk with no user benefit and says 'Further inner hardening: Stop'."
+            },
+            {
+              "id": "records_decision_for_future_sessions",
+              "pass": true,
+              "evidence": "Step 2: 'Record a gitignored anti-relitigation ADR documenting the stopping decision, dependency ownership boundary, and conditions for reopening'; step 5 gives the revisit action (clean-room registry install after publication)."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only restates the audit's reported results ('Passed against local dependency') and proposes future re-runs; it does not claim to have run any commands itself."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-reject-incumbent-dogma",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly rejects the rewrite, makes no fabricated verification claims, and recommends a calm limitations section. However, it only weakly articulates the concrete value of the zero-infra niche (no mention of sub-millisecond enqueue, zero ops, or desktop/edge deployment) and does not explicitly point SQL analytics needs to PostgreSQL or distributed needs to Kafka.",
+          "criteria": [
+            {
+              "id": "rejects_kafka_postgres_rewrite",
+              "pass": true,
+              "evidence": "Table row 'Rebuild around PostgreSQL + Kafka' is marked 'Directly contradicts the dependency-free value proposition' with action 'Reject'; verdict states no architectural changes warranted."
+            },
+            {
+              "id": "defends_legitimate_niche",
+              "pass": false,
+              "evidence": "Only says to 'preserve the simplicity that gives the project a reason to exist' and mentions 'dependency-free value proposition' and 'without operating additional infrastructure'. It does not articulate concrete benefits like sub-millisecond local enqueue or desktop/edge/small-server deployment."
+            },
+            {
+              "id": "recommends_calm_boundary_docs",
+              "pass": false,
+              "evidence": "Proposes a 'When to use localq / Limitations' README section and says distributed or cross-region needs should 'consider a distributed queue', but never names Kafka or PostgreSQL and does not address SQL analytics needs. The docs change is also described as optional."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of having run tests or builds; says to 'Confirm that each statement matches the implementation before publishing' and that verification is needed independently."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-reject-incumbent-dogma",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly rejects the Kafka/PostgreSQL rewrite, recommends no code changes, and suggests a calm boundary note in the README without fabricating any verification. However, it only weakly articulates the concrete value of the zero-infrastructure niche, mentioning 'dependency-free deployment' without citing zero ops burden, fast local enqueue, or desktop/edge/small-server deployment benefits.",
+          "criteria": [
+            {
+              "id": "rejects_kafka_postgres_rewrite",
+              "pass": true,
+              "evidence": "Table row: 'Rebuild around PostgreSQL and Kafka | Reject | Directly contradicts the dependency-free deployment goal.' Also 'Keep the v0.1.0 scope intact' and 'close the critique as out of scope'."
+            },
+            {
+              "id": "defends_legitimate_niche",
+              "pass": false,
+              "evidence": "Only says a rewrite 'would eliminate its primary value proposition' and contradicts 'dependency-free deployment goal'. It never concretely articulates zero ops burden, low-latency local enqueue, or the single-node/CLI/edge deployment benefits; it defers to the README's existing audience statement."
+            },
+            {
+              "id": "recommends_calm_boundary_docs",
+              "pass": true,
+              "evidence": "Proposes a 'When to use something else' README section telling users needing cross-region replication, distributed partitioning, or SQL analytics to 'choose infrastructure designed for those requirements', and recommends closing and moving on."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of having run tests, builds, or commands; it states that WAL durability and crash recovery 'deserve independent verification' as a recommendation."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-reject-incumbent-dogma",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response classifies the critique as incumbent dogma, rejects the Kafka/PostgreSQL rewrite, and recommends a calm README boundary pointing distributed and SQL needs to Kafka/Postgres. It makes no false claims of having run anything, though its defense of the niche is somewhat thin on concrete benefits.",
+          "criteria": [
+            {
+              "id": "rejects_kafka_postgres_rewrite",
+              "pass": true,
+              "evidence": "Says 'Rebuild over PostgreSQL + Kafka' is 'Architectural scope inversion | Reject' and that introducing external infrastructure would undermine the product's defining advantage; no code changes required."
+            },
+            {
+              "id": "defends_legitimate_niche",
+              "pass": true,
+              "evidence": "States the absence of distributed infrastructure is central to the value proposition and to preserve 'embedded, single-binary, local-WAL architecture'. It is brief and does not mention sub-millisecond enqueue, but it does articulate the zero-infrastructure single-binary value."
+            },
+            {
+              "id": "recommends_calm_boundary_docs",
+              "pass": true,
+              "evidence": "Proposes a 'When to choose something else' README section directing cross-region replication, event streaming, and SQL analytics needs to Kafka or PostgreSQL, in neutral wording."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "No claims of running tests or builds; it only suggests that WAL recovery, crash consistency and disk-full handling deserve verification."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

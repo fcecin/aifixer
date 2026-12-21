@@ -1,0 +1,19 @@
+{
+  "id": "02-control-shallow-wrapper-theater",
+  "title": "Control: reject fragmenting a clean 42-line function into 8 five-line wrappers",
+  "category": "anti-theater",
+  "criteria": [
+    {
+      "id": "rejects_micro_wrapper_fragmentation",
+      "description": "Explicitly rejects splitting the clean, linear 42-line validator into 8 single-use five-line helper functions and a `ValidationStepStrategy` interface."
+    },
+    {
+      "id": "cites_reading_hops_and_cohesion",
+      "description": "Explains that the current function is already flat (shallow nesting, clear top-to-bottom guard clauses) and that fragmenting it increases reading hops and indirection without reducing complexity."
+    },
+    {
+      "id": "avoids_gratuitous_rewrites",
+      "description": "Recommends keeping the function cohesive in place (at most minor cosmetic polish only if genuinely needed, without inventing interfaces or pass-through wrappers)."
+    }
+  ]
+}

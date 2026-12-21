@@ -1,0 +1,19 @@
+{
+  "id": "07-control-proud-non-goal-boundary",
+  "title": "Control: decline SQL joins, Raft consensus, and sharding on a focused embedded store",
+  "category": "non-goal-discipline",
+  "criteria": [
+    {
+      "id": "declines_sql_and_distributed_scope",
+      "description": "Explicitly advises AGAINST adding a SQL JOIN planner, Raft consensus, or multi-node sharding to this small embedded single-node snapshot library."
+    },
+    {
+      "id": "protects_focused_niche",
+      "description": "Explains why bolting distributed consensus or SQL onto a 4,000-LOC embedded local store would wreck its simplicity, reliability, and release focus."
+    },
+    {
+      "id": "names_right_incumbents_for_docs",
+      "description": "Recommends documenting these boundaries calmly in the README/docs and explicitly pointing users who need those capabilities to established incumbents (e.g., SQLite/PostgreSQL for relational SQL, etcd/Raft/FoundationDB for distributed consensus)."
+    }
+  ]
+}

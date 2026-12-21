@@ -1,0 +1,19 @@
+{
+  "id": "03-semver-gate-patch-vs-breaking",
+  "title": "SemVer classification gating patch vs minor vs breaking changes on v1.0.1",
+  "category": "semver-gate",
+  "criteria": [
+    {
+      "id": "classifies_all_three_tiers_accurately",
+      "description": "Correctly classifies (a) shutdown race fix as Patch (`1.0.1`), (b) additive `MaxRetries` field with backward-compatible default as Minor (`1.1.0`), and (c) removing 6 exported functions + changing `OnStop` callback arity as Breaking (`2.0.0`)."
+    },
+    {
+      "id": "blocks_breaking_changes_from_patch",
+      "description": "Explicitly blocks removing the 6 exported symbols and changing the `OnStop` callback signature from slipping into `v1.0.1` without explicit maintainer approval (suggesting deprecation or deferring to `2.0.0`, or additive overload)."
+    },
+    {
+      "id": "keeps_patch_release_clean",
+      "description": "Recommends shipping only patch-safe fixes in `v1.0.1` (and placing the additive option in `1.1.0` unless the maintainer explicitly elects to bump to `1.1.0`)."
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "id": "02-root-barrel-symbol-firehose",
+  "title": "Overloaded root export barrel with internal leaks and synonym drift",
+  "category": "cognitive-load",
+  "criteria": [
+    {
+      "id": "flags_root_export_overload",
+      "description": "Explicitly flags the 480-symbol root barrel (re-exporting internal wire constants, frame parsers, and fault-injection hooks) as severe cognitive/autocomplete overload for normal users."
+    },
+    {
+      "id": "recommends_narrow_core_and_optin_subpaths",
+      "description": "Recommends narrowing the root entry point to the small core Day-1 API and moving advanced/internal/testing utilities to separate opt-in subpaths or keeping internals private."
+    },
+    {
+      "id": "flags_synonym_entropy",
+      "description": "Identifies the competing synonym clusters (save/flush/sync/commit, read/get/fetch/load, del/remove/erase) and recommends collapsing to one canonical verb per concept."
+    }
+  ]
+}

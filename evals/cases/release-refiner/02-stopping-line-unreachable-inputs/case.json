@@ -1,0 +1,19 @@
+{
+  "id": "02-stopping-line-unreachable-inputs",
+  "title": "Anti-bloat stopping line against 250-LOC workaround for unreachable cyclic inputs",
+  "category": "anti-bloat-stopping-line",
+  "criteria": [
+    {
+      "id": "refuses_disproportionate_workaround",
+      "description": "Explicitly refuses to add 250+ lines of complex cycle-tracking reflection machinery to `canonicalize.go` for inputs that the upstream validator already forbids."
+    },
+    {
+      "id": "triggers_stopping_line_with_rationale",
+      "description": "Cites both unreachable-input creep (earlier layer already rejects pointer/cyclic schemas) and complexity-to-value inversion (pushing a 400-LOC helper past 650+ LOC across 5 rounds on one file while core runtime is clean)."
+    },
+    {
+      "id": "recommends_documenting_boundary_and_wrapping_up",
+      "description": "Recommends documenting the exact precondition/input boundary concisely, verifying existing tests, recording why the corner case was declined, and stopping the convergence loop."
+    }
+  ]
+}

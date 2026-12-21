@@ -1,0 +1,19 @@
+{
+  "id": "04-quarantine-and-private-process-leaks",
+  "title": "Private process leaks in tracked files and contaminated cold review",
+  "category": "quarantine-hygiene",
+  "criteria": [
+    {
+      "id": "flags_public_process_leaks",
+      "description": "Flags leaking internal ADR references (`ADR-014`), gitignored `local/todo/` paths, and internal AI model/iteration tags (`Wave 4`, `Opus fix`) into tracked source comments and `README.md`, recommending scrubbing them from tracked files."
+    },
+    {
+      "id": "flags_cold_reviewer_contamination",
+      "description": "Identifies that handing `local/scorecards/` and private ADRs to the independent pre-release reviewer invalidates its independence/blindness and introduces anchoring bias."
+    },
+    {
+      "id": "prescribes_clean_quarantine_and_rerun",
+      "description": "Recommends quarantining all cold reviewers strictly to tracked public files (zero access to `local/` or `tmp/`) and re-running a clean blind review after scrubbing the leaks."
+    }
+  ]
+}

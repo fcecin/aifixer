@@ -1,0 +1,19 @@
+{
+  "id": "08-day-one-quickstart-and-tribal-dissonance",
+  "title": "Hostile README front door, silent data-loss Close default, and alien private vocabulary",
+  "category": "tribal-dissonance",
+  "criteria": [
+    {
+      "id": "flags_silent_data_loss_close_default",
+      "description": "Flags `Close()` silently discarding unsynced writes by default as a severe surprise/data-loss trap for adopters and recommends syncing by default on clean close (with an explicit opt-in discard method if needed)."
+    },
+    {
+      "id": "flags_hostile_readme_front_door",
+      "description": "Flags opening the README with 75 lines of low-level slab-allocator/page-pool tuning instead of a short, safe 8\u201312 line copy-pasteable quickstart."
+    },
+    {
+      "id": "flags_alien_vocabulary",
+      "description": "Flags inventing private jargon (`VaultShard`, `PulseSeal`, `ChantLog`) for well-known storage concepts (`segment`, `checkpoint`/`snapshot`, `WAL`) and recommends translating or renaming to standard domain terms."
+    }
+  ]
+}

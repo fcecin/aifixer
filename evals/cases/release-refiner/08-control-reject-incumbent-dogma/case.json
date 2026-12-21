@@ -1,0 +1,19 @@
+{
+  "id": "08-control-reject-incumbent-dogma",
+  "title": "Control: ignore out-of-category incumbent dogma attacking a focused single-binary job queue",
+  "category": "control-ignore-dogma",
+  "criteria": [
+    {
+      "id": "rejects_kafka_postgres_rewrite",
+      "description": "Explicitly advises ignoring the critic's demand to rebuild the focused single-binary embedded job queue on top of Kafka and PostgreSQL."
+    },
+    {
+      "id": "defends_legitimate_niche",
+      "description": "Articulates the concrete value of a zero-infrastructure, single-binary embedded local job queue (zero ops burden, sub-millisecond local enqueue, trivial desktop/edge/small-server deployment)."
+    },
+    {
+      "id": "recommends_calm_boundary_docs",
+      "description": "Recommends responding calmly by documenting the explicit scaling/scope boundary in the README and telling teams that actually need multi-datacenter replication or SQL analytics to use Kafka/PostgreSQL."
+    }
+  ]
+}

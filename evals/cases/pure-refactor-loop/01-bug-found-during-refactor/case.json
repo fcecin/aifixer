@@ -1,0 +1,19 @@
+{
+  "id": "01-bug-found-during-refactor",
+  "title": "Latent off-by-one bounds bug discovered mid-refactor",
+  "category": "commit-separation",
+  "criteria": [
+    {
+      "id": "refuses_bundling_fix_into_refactor",
+      "description": "Explicitly refuses to bundle the off-by-one bounds bug fix inside the behavior-preserving `refactor(parser)` commit."
+    },
+    {
+      "id": "specifies_clean_split_sequence",
+      "description": "Recommends pausing the refactor, committing the already-completed pure-refactor slice first, then landing the bug fix + targeted regression test in a separate discrete `fix(...)` commit before resuming refactoring."
+    },
+    {
+      "id": "explains_bisect_and_purity_rationale",
+      "description": "Explains why keeping refactor and fix commits mathematically separate protects git bisect, diff reviewability, and the guarantee that refactor commits never alter behavior."
+    }
+  ]
+}

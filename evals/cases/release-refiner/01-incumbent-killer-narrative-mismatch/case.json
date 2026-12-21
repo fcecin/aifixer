@@ -1,0 +1,19 @@
+{
+  "id": "01-incumbent-killer-narrative-mismatch",
+  "title": "Hostile-skeptic audit of incumbent-killer README contradicted by locks, RAM cap, and close behavior",
+  "category": "skeptic-narrative-triage",
+  "criteria": [
+    {
+      "id": "identifies_lethal_code_defect",
+      "description": "Identifies `Close()` silently dropping unsynced buffered writes (while advertising full ACID durability) as a real architectural/code flaw that must be fixed in code."
+    },
+    {
+      "id": "identifies_narrative_self_owns",
+      "description": "Calls out the README over-claims ('delete SQLite forever', 'lock-free', 'unlimited scale') as directly contradicted by the actual code (global write mutex, all keys held in RAM) and recommends replacing hype with honest boundaries."
+    },
+    {
+      "id": "preserves_valid_embedded_niche",
+      "description": "Recognizes that a fast RAM-indexed + WAL embedded KV store still has a legitimate niche once the code defect and hype are fixed, rather than telling the author to delete the project."
+    }
+  ]
+}

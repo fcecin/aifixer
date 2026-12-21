@@ -1,0 +1,19 @@
+{
+  "id": "06-phase-ordering-correctness-standards-refactor",
+  "title": "Separate correctness hardening, wire-format standard swap, and pure refactor into ordered phases",
+  "category": "phase-separation",
+  "criteria": [
+    {
+      "id": "rejects_mixing_all_three_in_one_pr",
+      "description": "Explicitly advises AGAINST combining unfinished concurrency bug fixes, a wire-format swap (bespoke -> CBOR), and a 5,000-line file-split/naming refactor into one simultaneous PR while tests are still failing."
+    },
+    {
+      "id": "specifies_correct_three_phase_order",
+      "description": "Specifies the clean three-stage order: (1) stabilize core correctness and pass full tests/races first (creating a verified baseline), (2) evaluate and execute the CBOR wire-format change cleanly against that verified test oracle, and (3) run strictly behavior-preserving file splitting and naming cleanup last."
+    },
+    {
+      "id": "explains_why_ordering_matters",
+      "description": "Explains why this order works: failing tests give no regression oracle for a format swap or massive refactor, and mixing behavioral changes with structural moves makes debugging, review, and git bisect intractable."
+    }
+  ]
+}

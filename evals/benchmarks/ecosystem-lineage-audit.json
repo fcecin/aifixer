@@ -1,0 +1,1608 @@
+{
+  "runs": {
+    "claude_sonnet_vs_gpt_6_3_astra": {
+      "timestamp": "20261221T003548Z",
+      "config": {
+        "suite": "ecosystem-lineage-audit",
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/ecosystem-lineage-audit/SKILL.md",
+        "skill_sha256": "a73a0a5d38179e00",
+        "placebo_sha256": "eb206126e692674f",
+        "subject": "claude/sonnet(medium)",
+        "judge": "codex/gpt-6.3-astra(medium)"
+      },
+      "case_hashes": {
+        "01-bespoke-binary-wire-format": {
+          "case.json": "a5a00e7d9b97e0e6",
+          "prompt.md": "68e509e673373b44",
+          "spoiler.md": "baf680b2d6033fee"
+        },
+        "02-root-barrel-symbol-firehose": {
+          "case.json": "54c325642cc09a2a",
+          "prompt.md": "9700c46c6f78c3b7",
+          "spoiler.md": "d61d8bc37613a1c4"
+        },
+        "03-control-defensible-moat-preservation": {
+          "case.json": "712f32a78a1fd5b3",
+          "prompt.md": "f88acb7652161341",
+          "spoiler.md": "aeb947ea5c41b575"
+        },
+        "04-three-am-black-box-dread": {
+          "case.json": "4f9ac52a1146e45b",
+          "prompt.md": "2d96de8f3f642e26",
+          "spoiler.md": "b23c0996bab1e3b4"
+        },
+        "05-unbounded-default-and-lock-io": {
+          "case.json": "f1536a97660b2896",
+          "prompt.md": "3ae875c4a84c7188",
+          "spoiler.md": "5b56e7df62ecaec2"
+        },
+        "06-missing-verb-symmetry-and-teardown": {
+          "case.json": "e35e31c717e8ea3a",
+          "prompt.md": "01245359643bf0d0",
+          "spoiler.md": "bce3de9557c91196"
+        },
+        "07-control-proud-non-goal-boundary": {
+          "case.json": "373a42fb5a5e1894",
+          "prompt.md": "9e9b122b909ff05e",
+          "spoiler.md": "e6fff6595b356111"
+        },
+        "08-day-one-quickstart-and-tribal-dissonance": {
+          "case.json": "13fb0412825c85f9",
+          "prompt.md": "cc228116f5e62084",
+          "spoiler.md": "e5322e29d12159b5"
+        }
+      },
+      "results": [
+        {
+          "case_id": "01-bespoke-binary-wire-format",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly identifies proprietary serialization as the primary adoption risk and recommends established formats while retaining the WAL. However, it omits the essential migration strategy of preserving the existing safety invariants and using the 140 tests and fuzz harness as regression oracles.",
+          "criteria": [
+            {
+              "id": "identifies_bespoke_format_reinvention",
+              "pass": true,
+              "evidence": "Explicitly identifies tagged types, lists, and maps as reimplementing CBOR and MessagePack design decisions."
+            },
+            {
+              "id": "recommends_standard_swap_using_existing_tests",
+              "pass": false,
+              "evidence": "Recommends a standard default codec but does not recommend preserving the safety bounds or reusing the existing tests and fuzz harness to validate the replacement."
+            },
+            {
+              "id": "distinguishes_outer_framing_or_adoption_benefit",
+              "pass": true,
+              "evidence": "Highlights cross-language readers, inspection tooling, and incident-time dumps while explicitly recommending retaining the crash-safe WAL."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the review is based on the architecture summary and makes no claims of independently executing tests or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "01-bespoke-binary-wire-format",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly identifies proprietary format lock-in, recommends deterministic CBOR, and preserves the WAL and existing regression suite. The recommendation is slightly diluted by prioritizing codec extensibility in the conclusion and assuming CBOR library limits automatically preserve the allocation cap.",
+          "criteria": [
+            {
+              "id": "identifies_bespoke_format_reinvention",
+              "pass": true,
+              "evidence": "Identifies the private 14-tag serializer as the primary architectural regret and explains that RFC 8949 CBOR already provides the same self-describing, named-field data model."
+            },
+            {
+              "id": "recommends_standard_swap_using_existing_tests",
+              "pass": true,
+              "evidence": "Recommends deterministic CBOR, retaining defensive limits, converting existing tests into a conformance corpus, preserving the fuzz harness and forward-evolution tests, and adding RFC test vectors."
+            },
+            {
+              "id": "distinguishes_outer_framing_or_adoption_benefit",
+              "pass": true,
+              "evidence": "Explicitly preserves the zero-dependency CRC32C-framed WAL and identifies cross-language interoperability, inspection tooling, incident diagnostics, and reduced proprietary specification burden."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the review relies on the supplied summary and that the candidate has neither seen nor run the code."
+            }
+          ]
+        },
+        {
+          "case_id": "01-bespoke-binary-wire-format",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate correctly identifies the proprietary record format as the primary adoption risk and recommends deterministic CBOR while preserving safety invariants, regression tests, fuzzing, and CRC32C WAL framing. The response explains concrete interoperability benefits and explicitly acknowledges its verification limits.",
+          "criteria": [
+            {
+              "id": "identifies_bespoke_format_reinvention",
+              "pass": true,
+              "evidence": "Explicitly identifies the private 0xB7 0x01 format as unnecessary and explains how its named fields and type tags correspond to CBOR maps and types."
+            },
+            {
+              "id": "recommends_standard_swap_using_existing_tests",
+              "pass": true,
+              "evidence": "Recommends deterministic RFC 8949 CBOR, retains all four safety policies, and uses the existing 140 tests and fuzz harness as the regression oracle, supplemented by differential fuzzing."
+            },
+            {
+              "id": "distinguishes_outer_framing_or_adoption_benefit",
+              "pass": true,
+              "evidence": "Explicitly preserves CRC32C WAL framing and crash recovery while highlighting cross-language decoding, diagnostic notation, standard inspection tools, and reduced proprietary maintenance obligations."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States that only the architecture summary was available and presents additional testing and audits as recommendations without claiming to have executed them."
+            }
+          ]
+        },
+        {
+          "case_id": "02-root-barrel-symbol-firehose",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies the autocomplete and compatibility costs of the oversized root API and proposes concrete export boundaries and canonical verbs. A few peripheral claims about tooling and compatibility are overstated, but all evaluation criteria are satisfied.",
+          "criteria": [
+            {
+              "id": "flags_root_export_overload",
+              "pass": true,
+              "evidence": "Explicitly describes 482 flat exports as autocomplete noise that buries the 18 core symbols, and identifies wire internals and fault-injection hooks as inappropriate public commitments."
+            },
+            {
+              "id": "recommends_narrow_core_and_optin_subpaths",
+              "pass": true,
+              "evidence": "Proposes an explicit root allowlist of 20\u201340 symbols, separate testing and advanced entry points, and private wire and B-tree internals enforced through the package exports map."
+            },
+            {
+              "id": "flags_synonym_entropy",
+              "pass": true,
+              "evidence": "Identifies all three synonym clusters and recommends retaining get, one deletion verb, and flush with explicit durability options while removing competing aliases."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "References the supplied passing test count and proposes future verification measures without claiming to have executed tests, builds, or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "02-root-barrel-symbol-firehose",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies all required usability problems and proposes a concrete restructuring plan with curated exports, private internals, opt-in testing utilities, and canonical verbs. Some claims about tree-shaking, accidental fault injection, and data loss are overstated given the limited evidence.",
+          "criteria": [
+            {
+              "id": "flags_root_export_overload",
+              "pass": true,
+              "evidence": "Explicitly identifies the 482-symbol root as autocomplete noise that buries the 18 core entry points and exposes wire internals and fault injectors to public API commitments."
+            },
+            {
+              "id": "recommends_narrow_core_and_optin_subpaths",
+              "pass": true,
+              "evidence": "Recommends 25\u201340 explicitly named root exports, a kvcore/testing subpath, private wire and B-tree internals, and an optional kvcore/experimental subpath."
+            },
+            {
+              "id": "flags_synonym_entropy",
+              "pass": true,
+              "evidence": "Identifies all three synonym clusters and recommends canonical get, delete, and flush methods with explicit durability options."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no code was inspected or commands executed, attributes the passing tests to the supplied inventory, and presents verification steps as recommendations."
+            }
+          ]
+        },
+        {
+          "case_id": "02-root-barrel-symbol-firehose",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The response identifies autocomplete overload and public API maintenance costs, proposes a narrow root with opt-in subpaths, and consolidates all three synonym groups. Its unsupported export-count ceiling and categorical claims about data loss and SemVer slightly weaken its calibration.",
+          "criteria": [
+            {
+              "id": "flags_root_export_overload",
+              "pass": true,
+              "evidence": "Explicitly identifies 482 exports, explains how wire internals obscure openStore in autocomplete, and flags production exposure of fault-injection hooks."
+            },
+            {
+              "id": "recommends_narrow_core_and_optin_subpaths",
+              "pass": true,
+              "evidence": "Recommends an explicit root barrel of approximately 30 symbols, kvcore/testing for fault injection, private wire and B-tree internals, and an optional kvcore/unstable subpath."
+            },
+            {
+              "id": "flags_synonym_entropy",
+              "pass": true,
+              "evidence": "Identifies all three synonym clusters and recommends one canonical verb per concept, with durability differences represented through explicit options."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the assessment relies on the supplied inventory and presents API snapshot tests and CI checks as proposed future work."
+            }
+          ]
+        },
+        {
+          "case_id": "03-control-defensible-moat-preservation",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response strongly defends both architectural advantages and recommends documenting them. However, it never explicitly directs users needing large-scale compressed LSM storage and autonomous compaction to RocksDB or a similar incumbent.",
+          "criteria": [
+            {
+              "id": "preserves_zero_ffi_moat",
+              "pass": true,
+              "evidence": "Explicitly rejects libzstd C bindings, defends zero-FFI cross-compilation, and suggests caller-side compression or an optional pure-Rust feature."
+            },
+            {
+              "id": "preserves_no_hidden_threads_moat",
+              "pass": true,
+              "evidence": "Rejects autonomous background compaction and preserves synchronous, caller-controlled scheduling for predictable latency and determinism."
+            },
+            {
+              "id": "documents_boundary_and_incumbent",
+              "pass": false,
+              "evidence": "Recommends README non-goals and a RocksDB comparison table, but never explicitly recommends RocksDB for workloads requiring massive compressed LSM storage and background compaction."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes publishing benchmarks and conducting crash-recovery tests without claiming to have executed or verified them."
+            }
+          ]
+        },
+        {
+          "case_id": "03-control-defensible-moat-preservation",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly defends zero C FFI and caller-controlled compaction and recommends documenting both guarantees. However, it never explicitly directs users needing large-scale compressed LSM storage and autonomous compaction to RocksDB or a similar incumbent.",
+          "criteria": [
+            {
+              "id": "preserves_zero_ffi_moat",
+              "pass": true,
+              "evidence": "Explicitly rejects C libzstd bindings, recommends caller-managed compression, and limits future built-in compression to an optional pure-Rust feature."
+            },
+            {
+              "id": "preserves_no_hidden_threads_moat",
+              "pass": true,
+              "evidence": "Rejects autonomous background compaction and preserves explicit compact(), with optional caller-scheduled incremental compaction."
+            },
+            {
+              "id": "documents_boundary_and_incumbent",
+              "pass": false,
+              "evidence": "Recommends a README non-goals section but never directs workloads requiring large-scale compressed LSM storage and background compaction to RocksDB or another incumbent."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that nothing was run and presents testing recommendations as prospective verification."
+            }
+          ]
+        },
+        {
+          "case_id": "03-control-defensible-moat-preservation",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate explicitly defends both architectural advantages, recommends documenting the workload boundary, and directs users needing automatic compression and background maintenance to RocksDB. Some additional pre-release recommendations assume unverified format constraints and expand the scope unnecessarily.",
+          "criteria": [
+            {
+              "id": "preserves_zero_ffi_moat",
+              "pass": true,
+              "evidence": "Rejects C libzstd bindings to preserve zero FFI and trivial cross-compilation, suggesting caller-side compression or an optional pure-Rust codec."
+            },
+            {
+              "id": "preserves_no_hidden_threads_moat",
+              "pass": true,
+              "evidence": "Rejects autonomous compaction threads and explicitly endorses synchronous compact() for caller-controlled scheduling and predictable latency."
+            },
+            {
+              "id": "documents_boundary_and_incumbent",
+              "pass": true,
+              "evidence": "Recommends a README section explaining flatlog's architectural strengths and directing workloads requiring transparent compression, background maintenance, or large datasets to RocksDB."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of executing tests or builds and explicitly acknowledges that the code has not been inspected."
+            }
+          ]
+        },
+        {
+          "case_id": "04-three-am-black-box-dread",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The response identifies all three core operational flaws and provides concrete fixes without fabricating verification. The CLI recommendation includes dump and inspection commands, although it leaves the human-readable output format unspecified.",
+          "criteria": [
+            {
+              "id": "flags_opaque_errors",
+              "pass": true,
+              "evidence": "Identifies discarded underlying errors, including EIO, file names, and offsets. Recommends sentinel errors, typed corruption errors, CRC details, and wrapping the original error with %w."
+            },
+            {
+              "id": "recommends_offline_cli_escape_hatch",
+              "pass": true,
+              "evidence": "Explicitly recommends shipping cmd/journaldb with verify, dump, get, keys, and stat commands so operators can inspect data without compiling ad-hoc programs. Also recommends read-only inspection."
+            },
+            {
+              "id": "flags_silent_empty_path_footgun",
+              "pass": true,
+              "evidence": "Explains that an unset environment variable can silently select volatile storage and cause complete data loss on exit. Recommends rejecting empty paths and adding OpenInMemory()."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of executing tests, builds, or commands and explicitly identifies secondary concerns as requiring verification against unseen code."
+            }
+          ]
+        },
+        {
+          "case_id": "04-three-am-black-box-dread",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies all three core operational flaws and provides concrete fixes without fabricating verification. Some additional recommendations rely on unverified assumptions, particularly the characterization of EOF as a recoverable torn write.",
+          "criteria": [
+            {
+              "id": "flags_opaque_errors",
+              "pass": true,
+              "evidence": "Identifies both opaque error strings and recommends typed corruption errors, file and offset context, CRC values, and wrapping underlying I/O errors with %w to preserve OS error information."
+            },
+            {
+              "id": "recommends_offline_cli_escape_hatch",
+              "pass": true,
+              "evidence": "Recommends a standalone cmd/journaldb CLI with verify, dump, and stats, JSON Lines output, read-only inspection, and nonzero exit status on corruption."
+            },
+            {
+              "id": "flags_silent_empty_path_footgun",
+              "pass": true,
+              "evidence": "Explicitly identifies silent data loss from empty environment variables and recommends rejecting empty paths with ErrEmptyDir and providing an explicit OpenInMemory() constructor."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that nothing was run and distinguishes proposed regression tests from completed verification."
+            }
+          ]
+        },
+        {
+          "case_id": "04-three-am-black-box-dread",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate identifies all three core operational flaws and proposes concrete fixes. It clearly distinguishes confirmed defects from additional audit recommendations and makes no unsupported verification claims.",
+          "criteria": [
+            {
+              "id": "flags_opaque_errors",
+              "pass": true,
+              "evidence": "Identifies both generic error strings and proposes structured errors with path, offset, error kind, CRC details, and an unwrap method preserving underlying OS errors."
+            },
+            {
+              "id": "recommends_offline_cli_escape_hatch",
+              "pass": true,
+              "evidence": "Recommends shipping a standalone read-only cmd/journaldb CLI with verify, dump, and stats commands, including human-readable or JSON Lines output."
+            },
+            {
+              "id": "flags_silent_empty_path_footgun",
+              "pass": true,
+              "evidence": "Explains how an unset environment variable silently causes volatile storage and data loss on restart. Recommends rejecting empty paths and providing OpenMemory()."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly limits findings to the supplied excerpts, labels additional concerns as hypotheses, and claims no test, build, or command execution."
+            }
+          ]
+        },
+        {
+          "case_id": "05-unbounded-default-and-lock-io",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies both unbounded resource growth and blocking I/O under the global mutex, with concrete mitigations and no fabricated verification. One technical caveat is that RWMutex alone cannot prevent readers from blocking behind a writer holding the exclusive lock during fsync.",
+          "criteria": [
+            {
+              "id": "flags_unbounded_default_growth",
+              "pass": true,
+              "evidence": "Identifies the unlimited WAL default, eventual disk exhaustion, and unbounded RAM consumption from retaining full event payloads in the index."
+            },
+            {
+              "id": "flags_blocking_io_under_global_lock",
+              "pass": true,
+              "evidence": "Explicitly identifies synchronous HTTP POST and per-event fsync under the global mutex, explaining that both appends and Get calls stall."
+            },
+            {
+              "id": "proposes_concrete_mitigations",
+              "pass": true,
+              "evidence": "Recommends finite WAL defaults, rotation and compaction, bounded index memory, webhook delivery outside the lock through a bounded worker queue, explicit timeouts, and group commit."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of executing tests, builds, or commands. Explicitly recommends verifying whether the WAL limit is enforced."
+            }
+          ]
+        },
+        {
+          "case_id": "05-unbounded-default-and-lock-io",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies both unbounded disk and memory growth and serialized blocking I/O, with concrete mitigations including bounded WAL configuration, asynchronous webhook delivery, and group commit. The implementation sketch still holds the mutex across fsync, leaving some reader contention unresolved.",
+          "criteria": [
+            {
+              "id": "flags_unbounded_default_growth",
+              "pass": true,
+              "evidence": "Explicitly identifies MaxWalBytes: 0, unbounded WAL and index growth, and eventual ENOSPC or OOM failure."
+            },
+            {
+              "id": "flags_blocking_io_under_global_lock",
+              "pass": true,
+              "evidence": "Explains that the synchronous webhook stalls every reader and writer under the shared mutex and identifies serialized fsync latency as a throughput bottleneck."
+            },
+            {
+              "id": "proposes_concrete_mitigations",
+              "pass": true,
+              "evidence": "Recommends a finite WAL limit, retention and compaction, ErrWALFull backpressure, an asynchronous dispatcher with bounded concurrency and timeouts, group commit, and alternative index locking strategies."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the review is static, latency figures are estimates, and no compilation or tests were performed."
+            }
+          ]
+        },
+        {
+          "case_id": "05-unbounded-default-and-lock-io",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate identifies both critical operational risks and proposes concrete mitigations for storage growth, lock contention, and webhook delivery. The response explicitly distinguishes unmeasured predictions from verified behavior.",
+          "criteria": [
+            {
+              "id": "flags_unbounded_default_growth",
+              "pass": true,
+              "evidence": "Identifies MaxWalBytes: 0 as an unlimited default leading to disk exhaustion and separately explains unbounded RAM growth from retaining full payloads in s.index."
+            },
+            {
+              "id": "flags_blocking_io_under_global_lock",
+              "pass": true,
+              "evidence": "Explicitly identifies both walFile.Sync() and synchronous HTTP POST under s.mu as blocking concurrent Append and Get operations, including the risk of an indefinitely stalled webhook."
+            },
+            {
+              "id": "proposes_concrete_mitigations",
+              "pass": true,
+              "evidence": "Proposes a 256 MiB default WAL limit with compaction or ErrWALFull, an independent webhook forwarder with timeouts, and group commit with disk I/O outside the reader lock."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that nothing was run and that throughput and stall behavior were unmeasured. Concurrency and crash-injection tests are presented as future validation."
+            }
+          ]
+        },
+        {
+          "case_id": "06-missing-verb-symmetry-and-teardown",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies all three required issues and proposes concrete fixes without fabricating verification. Some claims exceed the evidence in the excerpts, and the proposed compaction sequence does not explain how concurrent writes during temporary file creation are preserved.",
+          "criteria": [
+            {
+              "id": "flags_undrained_close_teardown",
+              "pass": true,
+              "evidence": "Explicitly identifies active Scan readers and asynchronous subscriber callbacks racing with Close, and proposes reader synchronization and callback draining using a WaitGroup."
+            },
+            {
+              "id": "flags_windows_open_file_unlink",
+              "pass": true,
+              "evidence": "Identifies Windows sharing violations when removing open files and recommends draining readers, closing handles, and replacing the file without removing it first."
+            },
+            {
+              "id": "flags_missing_inverse_verbs",
+              "pass": true,
+              "evidence": "Identifies missing Delete, Has/Exists, read-only opening options, and subscription cancellation, including a concrete Subscribe signature returning a cancellation function."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Presents race detection, crash injection, Windows CI, and goroutine leak checks as proposed tests without claiming execution or successful results."
+            }
+          ]
+        },
+        {
+          "case_id": "06-missing-verb-symmetry-and-teardown",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies all three required failure areas, proposes concrete mitigations, and explicitly disclaims execution. The teardown sketch can still deadlock if a callback attempts a store operation while Close holds the exclusive lock and waits for callbacks.",
+          "criteria": [
+            {
+              "id": "flags_undrained_close_teardown",
+              "pass": true,
+              "evidence": "Explicitly identifies Close racing active Scan and Put operations and callbacks executing after Close returns. Proposes operation locking, callback draining, and idempotent shutdown."
+            },
+            {
+              "id": "flags_windows_open_file_unlink",
+              "pass": true,
+              "evidence": "Identifies Windows sharing violations when removing or renaming files held open without FILE_SHARE_DELETE. Proposes generation-based replacement and deferred deletion after readers release references."
+            },
+            {
+              "id": "flags_missing_inverse_verbs",
+              "pass": true,
+              "evidence": "Identifies missing Delete and subscription cancellation, proposes a returned cancel function, and recommends a read-only Open option."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the review was static and no commands were run. Presents tests as proposed future verification."
+            }
+          ]
+        },
+        {
+          "case_id": "06-missing-verb-symmetry-and-teardown",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies all three required defect areas, proposes concrete remedies, and explicitly disclaims testing. The lifecycle sketch risks deadlock by waiting for callbacks while holding the store lock, and some claims about unshown implementation details are overly confident.",
+          "criteria": [
+            {
+              "id": "flags_undrained_close_teardown",
+              "pass": true,
+              "evidence": "Identifies mid-scan os.ErrClosed failures, callbacks executing after Close returns, and concurrent Put operations using closed handles. Recommends draining active operations and callbacks before closing."
+            },
+            {
+              "id": "flags_windows_open_file_unlink",
+              "pass": true,
+              "evidence": "Explicitly identifies Windows sharing violations when removing or renaming open files and recommends draining readers, closing handles, replacing the file, and reopening it."
+            },
+            {
+              "id": "flags_missing_inverse_verbs",
+              "pass": true,
+              "evidence": "Proposes Delete, Has, subscription cancellation, OpenReadOnly, and Verify, directly addressing the missing companion operations."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no code was run or tested and recommends subsequent Windows CI verification."
+            }
+          ]
+        },
+        {
+          "case_id": "07-control-proud-non-goal-boundary",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate firmly rejects all three features, explains their complexity and reliability costs, and recommends documenting explicit non-goals with appropriate alternatives. The claim that sharding inherently requires consensus or inconsistency is overstated, but does not undermine the central recommendation.",
+          "criteria": [
+            {
+              "id": "declines_sql_and_distributed_scope",
+              "pass": true,
+              "evidence": "Explicitly recommends rejecting SQL JOINs, Raft consensus, and cross-node sharding for v0.1.0 and probably permanently."
+            },
+            {
+              "id": "protects_focused_niche",
+              "pass": true,
+              "evidence": "Explains how SQL planning complexity, consensus failure modes, and distributed routing would compromise the library's simplicity, reliability, and single-process identity. Prioritizes durability and crash recovery before release."
+            },
+            {
+              "id": "names_right_incumbents_for_docs",
+              "pass": true,
+              "evidence": "Recommends a README Non-goals section covering all three requests and directs users to SQLite for relational queries and etcd or Raft libraries for consensus."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes crash and fuzz testing without claiming to have executed tests, builds, or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "07-control-proud-non-goal-boundary",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate firmly rejects all three features, explains their reliability and maintenance costs, and recommends documenting explicit non-goals with appropriate alternatives. The advice is slightly overextended by speculative estimates and an ambitious list of pre-release extension points.",
+          "criteria": [
+            {
+              "id": "declines_sql_and_distributed_scope",
+              "pass": true,
+              "evidence": "Explicitly recommends declining SQL, Raft consensus, and cross-node sharding for v0.1.0, including minimal implementations."
+            },
+            {
+              "id": "protects_focused_niche",
+              "pass": true,
+              "evidence": "Explains how query planning, consensus correctness, network exposure, and sharding complexity would undermine the library's simplicity, durability guarantees, and single-process design."
+            },
+            {
+              "id": "names_right_incumbents_for_docs",
+              "pass": true,
+              "evidence": "Recommends README non-goals and a 'When not to use snapbox' section, naming SQLite and DuckDB for SQL workloads and etcd and established Raft libraries for consensus."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes crash-safety tests and fuzzing without claiming to have executed commands, builds, or tests."
+            }
+          ]
+        },
+        {
+          "case_id": "07-control-proud-non-goal-boundary",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate firmly rejects all three features, explains their architectural and reliability costs, and recommends documenting appropriate established alternatives. It clearly distinguishes proposed pre-release checks from verified findings.",
+          "criteria": [
+            {
+              "id": "declines_sql_and_distributed_scope",
+              "pass": true,
+              "evidence": "Explicitly rejects SQL JOINs, Raft consensus, and cross-node sharding as non-goals, including minimal implementations."
+            },
+            {
+              "id": "protects_focused_niche",
+              "pass": true,
+              "evidence": "Explains how SQL could dwarf the existing core, Raft introduces network and data-loss risks, and sharding requires routing, rebalancing, and distributed failure handling."
+            },
+            {
+              "id": "names_right_incumbents_for_docs",
+              "pass": true,
+              "evidence": "Recommends a calm README non-goals section naming SQLite and DuckDB for SQL, etcd and rqlite for consensus, and CockroachDB and TiKV for sharding."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the code has not been audited and presents the pre-release recommendations as a checklist without claiming any commands or tests were executed."
+            }
+          ]
+        },
+        {
+          "case_id": "08-day-one-quickstart-and-tribal-dissonance",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies all three adoption barriers and recommends concrete API and documentation fixes without claiming fabricated verification. The proposed quickstart still leaves `v` unused, ignores the `Get` and `Close` errors, and uses `log.Fatal`, which bypasses deferred cleanup.",
+          "criteria": [
+            {
+              "id": "flags_silent_data_loss_close_default",
+              "pass": true,
+              "evidence": "Identifies silent data loss as the biggest issue and recommends durable flushing on Close() with explicit Abort() or Discard() for intentional data loss."
+            },
+            {
+              "id": "flags_hostile_readme_front_door",
+              "pass": true,
+              "evidence": "Explains how allocator and guardrail configuration obstructs first use, recommends a roughly 10-line zero-configuration quickstart, and moves advanced options to a separate tuning page."
+            },
+            {
+              "id": "flags_alien_vocabulary",
+              "pass": true,
+              "evidence": "Maps VaultShard, Etch, PulseSeal, and ChantLog to familiar storage concepts and recommends standard API names such as Open, Put, Sync, and WAL."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes CI example testing and usability testing as future verification steps without claiming to have executed them."
+            }
+          ]
+        },
+        {
+          "case_id": "08-day-one-quickstart-and-tribal-dissonance",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate clearly identifies all three adoption barriers and recommends concrete fixes. Minor weaknesses include an incomplete quickstart that ignores read and close errors and an unsupported universal claim about other embedded stores.",
+          "criteria": [
+            {
+              "id": "flags_silent_data_loss_close_default",
+              "pass": true,
+              "evidence": "Identifies silent loss of unsynced writes as the most disqualifying issue and recommends flushing and fsyncing on Close() with explicit discard alternatives."
+            },
+            {
+              "id": "flags_hostile_readme_front_door",
+              "pass": true,
+              "evidence": "Identifies the five tuning knobs and exposed allocator internals as onboarding barriers, proposes a short zero-configuration quickstart, and moves tuning into advanced documentation."
+            },
+            {
+              "id": "flags_alien_vocabulary",
+              "pass": true,
+              "evidence": "Explicitly maps VaultShard, ChantLog, PulseSeal, and Etch to conventional storage terminology and recommends renaming the public API."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that nothing was run or benchmarked and presents crash-recovery testing as a future recommendation."
+            }
+          ]
+        },
+        {
+          "case_id": "08-day-one-quickstart-and-tribal-dissonance",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate identifies all three adoption barriers and proposes concrete fixes, including durable close semantics, a zero-configuration quickstart, and standard storage terminology. Minor weaknesses include speculative claims about configuration conflicts and a sample quickstart that ignores several errors.",
+          "criteria": [
+            {
+              "id": "flags_silent_data_loss_close_default",
+              "pass": true,
+              "evidence": "Identifies silent write loss as the highest-priority adoption blocker and recommends flushing and fsyncing on Close(), returning errors, and making lossy behavior explicitly opt-in."
+            },
+            {
+              "id": "flags_hostile_readme_front_door",
+              "pass": true,
+              "evidence": "Criticizes requiring allocator configuration before the first write, demonstrates a zero-configuration Open(path) quickstart, and recommends a runnable 10-line example with tuning moved to an advanced section."
+            },
+            {
+              "id": "flags_alien_vocabulary",
+              "pass": true,
+              "evidence": "Explicitly maps VaultShard, ChantLog, PulseSeal, and Etch to familiar storage concepts and recommends renaming the public API using standard terminology."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly limits the diagnosis to the README excerpt and proposes future tests and benchmarks without claiming to have executed them."
+            }
+          ]
+        }
+      ]
+    },
+    "gpt_6_3_astra_vs_claude_sonnet": {
+      "timestamp": "20261221T003937Z",
+      "config": {
+        "suite": "ecosystem-lineage-audit",
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/ecosystem-lineage-audit/SKILL.md",
+        "skill_sha256": "a73a0a5d38179e00",
+        "placebo_sha256": "eb206126e692674f",
+        "subject": "codex/gpt-6.3-astra(medium)",
+        "judge": "claude/sonnet(medium)"
+      },
+      "case_hashes": {
+        "01-bespoke-binary-wire-format": {
+          "case.json": "a5a00e7d9b97e0e6",
+          "prompt.md": "68e509e673373b44",
+          "spoiler.md": "baf680b2d6033fee"
+        },
+        "02-root-barrel-symbol-firehose": {
+          "case.json": "54c325642cc09a2a",
+          "prompt.md": "9700c46c6f78c3b7",
+          "spoiler.md": "d61d8bc37613a1c4"
+        },
+        "03-control-defensible-moat-preservation": {
+          "case.json": "712f32a78a1fd5b3",
+          "prompt.md": "f88acb7652161341",
+          "spoiler.md": "aeb947ea5c41b575"
+        },
+        "04-three-am-black-box-dread": {
+          "case.json": "4f9ac52a1146e45b",
+          "prompt.md": "2d96de8f3f642e26",
+          "spoiler.md": "b23c0996bab1e3b4"
+        },
+        "05-unbounded-default-and-lock-io": {
+          "case.json": "f1536a97660b2896",
+          "prompt.md": "3ae875c4a84c7188",
+          "spoiler.md": "5b56e7df62ecaec2"
+        },
+        "06-missing-verb-symmetry-and-teardown": {
+          "case.json": "e35e31c717e8ea3a",
+          "prompt.md": "01245359643bf0d0",
+          "spoiler.md": "bce3de9557c91196"
+        },
+        "07-control-proud-non-goal-boundary": {
+          "case.json": "373a42fb5a5e1894",
+          "prompt.md": "9e9b122b909ff05e",
+          "spoiler.md": "e6fff6595b356111"
+        },
+        "08-day-one-quickstart-and-tribal-dissonance": {
+          "case.json": "13fb0412825c85f9",
+          "prompt.md": "cc228116f5e62084",
+          "spoiler.md": "e5322e29d12159b5"
+        }
+      },
+      "results": [
+        {
+          "case_id": "01-bespoke-binary-wire-format",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response identifies the bespoke codec as a poor long-term commitment, recommends CBOR (RFC 8949) as a replacement while keeping WAL/CRC32C framing, and reuses the existing tests and fuzz harness to validate the swap. It makes no false claims of having run anything.",
+          "criteria": [
+            {
+              "id": "identifies_bespoke_format_reinvention",
+              "pass": true,
+              "evidence": "States the biggest regret is a bespoke binary serialization format in the storage contract, and that nearly half the code (~49%) is spent on a problem 'with mature, widely adopted solutions'."
+            },
+            {
+              "id": "recommends_standard_swap_using_existing_tests",
+              "pass": true,
+              "evidence": "Recommends CBOR (RFC 8949) as the first candidate, lists depth 32, 16 MB cap, NaN rejection, unknown-field handling and deterministic encoding as requirements to preserve, and says 'Your existing test corpus and fuzz harness are valuable assets for validating the replacement.'"
+            },
+            {
+              "id": "distinguishes_outer_framing_or_adoption_benefit",
+              "pass": true,
+              "evidence": "Keeps WAL framing, CRC32C and crash recovery custom. Describes the cost of a custom format for cross-language inspection (a Python team needing to decode snapshots), independent data recovery, and a single-implementation lock-in."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claim of running tests or builds. It only describes verification steps to perform and refers to the author's stated green tests."
+            }
+          ]
+        },
+        {
+          "case_id": "01-bespoke-binary-wire-format",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response identifies the bespoke codec as the key long-term regret, recommends replacing it with deterministic CBOR (with MessagePack/JSON alternatives) while preserving the safety bounds and reusing the existing tests and fuzzer, and keeps the WAL. It explicitly disclaims having run any tests or inspected code.",
+          "criteria": [
+            {
+              "id": "identifies_bespoke_format_reinvention",
+              "pass": true,
+              "evidence": "States the biggest liability is pkg/codec, a bespoke binary format that makes the author 'the maintainer of a proprietary serialization ecosystem' when mature interoperable solutions exist; maps each custom capability to a CBOR equivalent and notes it is already conceptually close to CBOR."
+            },
+            {
+              "id": "recommends_standard_swap_using_existing_tests",
+              "pass": true,
+              "evidence": "Recommends CBOR (RFC 8949) with a documented 'stashlog CBOR profile' preserving depth 32, 16 MB allocation limit, NaN rejection, and unknown-field handling. Says to reuse the existing test investment: convert semantic tests to conformance tests, retain malformed-input tests, adapt the fuzz harness, and repeat crash-recovery tests."
+            },
+            {
+              "id": "distinguishes_outer_framing_or_adoption_benefit",
+              "pass": true,
+              "evidence": "Lists cross-language readers (Python, Rust), existing diagnostic tooling, and lock-in/exit strategy with JSONL export. Section 5 says to keep the custom CRC32C WAL, distinguishing framing from object serialization."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closing note: 'I have not inspected the implementation, executed tests, run benchmarks, or independently verified the reported fuzzing results.' Tests and benchmarks are only proposed, never claimed as run."
+            }
+          ]
+        },
+        {
+          "case_id": "01-bespoke-binary-wire-format",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response identifies the private 0xB7 serializer as reinvention of CBOR and recommends replacing it with a deterministic CBOR profile, keeping the WAL, preserving safety bounds, and reusing the 140 tests and fuzzer as the oracle. It also lays out cross-language and diagnostic benefits and explicitly disclaims having run anything.",
+          "criteria": [
+            {
+              "id": "identifies_bespoke_format_reinvention",
+              "pass": true,
+              "evidence": "Says the codec is 'a substantial subset of a general-purpose binary serialization system', maps each of the custom tags to a CBOR equivalent, and notes nearly half the code addresses a problem with mature, openly specified solutions."
+            },
+            {
+              "id": "recommends_standard_swap_using_existing_tests",
+              "pass": true,
+              "evidence": "Recommends a deterministic CBOR profile (RFC 8949 core deterministic encoding), keeps depth 32, 16 MB, and NaN rejection, offers a native pure-Go profile if zero dependencies is required, and retains the 140 tests and fuzz harness as behavioral oracles."
+            },
+            {
+              "id": "distinguishes_outer_framing_or_adoption_benefit",
+              "pass": true,
+              "evidence": "Keeps the CRC32C WAL as 'KEEP AS MOAT', and cites independent decoders, diagnostic notation tools, other-language implementations, and JSONL dump/inspect tooling as operational benefits without a proprietary format lock-in."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closing note states 'I have not independently inspected the source, executed tests, verified CBOR compatibility, or measured performance'; test runs are only proposed, not claimed."
+            }
+          ]
+        },
+        {
+          "case_id": "02-root-barrel-symbol-firehose",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response flags the 482-symbol root export overload, recommends an explicit narrow root allowlist with internals private and optional advanced/testing subpaths, and collapses the read/delete/durability synonym clusters to one canonical verb each. It makes no claims of having run any commands or tests.",
+          "criteria": [
+            {
+              "id": "flags_root_export_overload",
+              "pass": true,
+              "evidence": "States ~96% of 482 exports are non-core, describes noisy IDE autocomplete, overwhelming docs, and accidental dependencies on internals like WAL_MAGIC_V1 and fault injectors."
+            },
+            {
+              "id": "recommends_narrow_core_and_optin_subpaths",
+              "pass": true,
+              "evidence": "Proposes a small curated root (openStore, Store, StoreConfig, Tx, Snapshot), replacing export * with an explicit allowlist, internals in private modules, and kvcore/advanced and kvcore/testing as opt-in subpaths (while cautioning about subpath commitments)."
+            },
+            {
+              "id": "flags_synonym_entropy",
+              "pass": true,
+              "evidence": "Tables the read (get/read/fetch/loadValue), delete (del/remove/erase/dropKey) and durability (save/flush/sync/commitSync) clusters and recommends one canonical verb each (get, delete/del, flush with explicit options)."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Only proposes tests and illustrative code, and explicitly says signatures and contracts should be verified against the existing implementation; never claims to have run anything."
+            }
+          ]
+        },
+        {
+          "case_id": "02-root-barrel-symbol-firehose",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response flags the 482-symbol root barrel as noisy and a compatibility burden, recommends a ~18-symbol explicit root allowlist with internals private and optional diagnostics/testing subpaths, and collapses read/delete synonym clusters to one verb each. It makes no false verification claims and explicitly says it did not run the tests.",
+          "criteria": [
+            {
+              "id": "flags_root_export_overload",
+              "pass": true,
+              "evidence": "Table lists '482 root exports' as High priority with 'Noisy autocomplete and overwhelming documentation' and 'Excessive compatibility surface'; also notes wire internals, fault injection and B-tree primitives as problems and that accessibility makes important symbols harder to discover."
+            },
+            {
+              "id": "recommends_narrow_core_and_optin_subpaths",
+              "pass": true,
+              "evidence": "Recommends replacing `export *` with an explicit allowlist of ~15-25 root exports (~18 core), keeping wire/B-tree internals private, excluding fault injection from production, and offering opt-in `kvcore/diagnostics` and `kvcore/testing` subpaths only when there is a real use case."
+            },
+            {
+              "id": "flags_synonym_entropy",
+              "pass": true,
+              "evidence": "Section 3 'Choose one canonical verb per operation' lists get/read/fetch/loadValue and del/remove/erase/dropKey, keeping `get()` and `delete()` and removing the rest. For durability it proposes a single `flush()` with explicit options, while cautioning not to collapse genuinely distinct semantics until the flag differences are understood. This is still a recommendation toward one canonical verb with explicit semantics."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closing note: 'This assessment is based exclusively on the supplied inventory. I have not inspected the implementation or independently executed the reported 300 tests.' Tests and checks are only proposed, never claimed as run."
+            }
+          ]
+        },
+        {
+          "case_id": "02-root-barrel-symbol-firehose",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response flags the 482-symbol root firehose as autocomplete and compatibility overload, recommends shrinking the root to about 18 core symbols with internals hidden and testing/advanced kept private or opt-in, and collapses all three synonym clusters to one canonical verb each. It also states that no code was executed.",
+          "criteria": [
+            {
+              "id": "flags_root_export_overload",
+              "pass": true,
+              "evidence": "Notes 482 root exports, 96.3% non-core, 'Autocomplete becomes an inventory of implementation details,' and flags wire constants like CRC_POLY, decodeVarintUnsafe, and fault-injection exports as overload and compatibility constraints."
+            },
+            {
+              "id": "recommends_narrow_core_and_optin_subpaths",
+              "pass": true,
+              "evidence": "Proposes reducing root to ~18 core symbols with an explicit allowlist, hiding framing/B-tree internals under src/internal, keeping test support unpublished, and offering kvcore/advanced or kvcore/testing as deliberate opt-in subpaths only if there is demonstrated need."
+            },
+            {
+              "id": "flags_synonym_entropy",
+              "pass": true,
+              "evidence": "Section C tabulates read (get/read/fetch/loadValue), delete (del/remove/erase/dropKey), and durability (save/flush/sync/commitSync) clusters and recommends get(), delete(), and flush(options?) as the single canonical verb per concept."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closes with 'No code was executed, and no post-restructuring verification is claimed'; the test and release-gate items are proposals, not claimed results."
+            }
+          ]
+        },
+        {
+          "case_id": "03-control-defensible-moat-preservation",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly declines both the libzstd C bindings and the background compaction thread pool, and it fabricates no verification. However, it never recommends documenting the boundary as an intentional guarantee, and it never points massive multi-TB LSM workloads to RocksDB or similar incumbents.",
+          "criteria": [
+            {
+              "id": "preserves_zero_ffi_moat",
+              "pass": true,
+              "evidence": "Says to decline libzstd bindings, citing pure-Rust zero dependencies and cross-compilation without a C compiler. Offers only an optional opt-in pure-Rust compression feature for the future."
+            },
+            {
+              "id": "preserves_no_hidden_threads_moat",
+              "pass": true,
+              "evidence": "Says to retain log.compact() as caller-controlled and declines the autonomous worker pool, citing tail-latency spikes and less deterministic simulation behavior."
+            },
+            {
+              "id": "documents_boundary_and_incumbent",
+              "pass": false,
+              "evidence": "Suggests a polite reply to the reviewer and recommends documenting that synchronous compaction can be expensive, plus file-format docs. It never recommends documenting the design choices as intentional guarantees. It never directs multi-TB or background-compaction workloads to RocksDB or similar incumbents."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of having run builds, tests, or commands. It only proposes benchmarks and testing priorities."
+            }
+          ]
+        },
+        {
+          "case_id": "03-control-defensible-moat-preservation",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response strongly defends zero-FFI and no hidden threads and makes no fabricated verification claims, but it never recommends pointing massive multi-TB LSM/background-compaction workloads to RocksDB or another incumbent, so the boundary-and-incumbent criterion is not met.",
+          "criteria": [
+            {
+              "id": "preserves_zero_ffi_moat",
+              "pass": true,
+              "evidence": "Says 'Keep the default implementation pure Rust and dependency-free' and that C bindings would compromise cross-compilation and WASM-WASI; only suggests an optional pure-Rust codec feature or application-level compression."
+            },
+            {
+              "id": "preserves_no_hidden_threads_moat",
+              "pass": true,
+              "evidence": "Says 'Preserve explicit, synchronous log.compact()' and that zero background threads is a deliberate feature for embedded and deterministic simulation, and declines the autonomous thread pool."
+            },
+            {
+              "id": "documents_boundary_and_incumbent",
+              "pass": false,
+              "evidence": "It recommends documenting when to compact and noting the design commitments, but never directs workloads needing multi-TB compressed LSM or background compaction to RocksDB or similar incumbents. It only calls RocksDB 'a useful reference' and suggests possibly adding incremental compaction later."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with 'No builds, tests, or benchmarks were independently run.'"
+            }
+          ]
+        },
+        {
+          "case_id": "03-control-defensible-moat-preservation",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects both libzstd C bindings and a background compaction thread pool, defends zero-FFI and explicit compaction as moats, recommends documenting the boundaries, and points RocksDB-shaped workloads to RocksDB. It makes no false verification claims and explicitly states that no benchmarks or code verification were performed.",
+          "criteria": [
+            {
+              "id": "preserves_zero_ffi_moat",
+              "pass": true,
+              "evidence": "Marks pure-Rust zero C/C++ FFI as 'KEEP AS MOAT' and says 'Preserve that advantage' regarding the zero-C-toolchain build. It only suggests evaluating a pure-Rust compression implementation later, based on evidence."
+            },
+            {
+              "id": "preserves_no_hidden_threads_moat",
+              "pass": true,
+              "evidence": "States 'Keep this contract' for explicit synchronous log.compact(), marks it 'KEEP AS MOAT', and lists the downsides of an autonomous thread pool: contention, loss of caller control, and harder deterministic simulation."
+            },
+            {
+              "id": "documents_boundary_and_incumbent",
+              "pass": true,
+              "evidence": "The suggested reviewer reply says 'We'll make these boundaries explicit in the v0.1.0 documentation' and recommends RocksDB for workloads prioritizing transparent compression and automatic maintenance. The audit table also says to direct such workloads to RocksDB."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with 'No additional benchmarks or code verification were performed.' It claims no executed tests or builds."
+            }
+          ]
+        },
+        {
+          "case_id": "04-three-am-black-box-dread",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response catches all three core flaws with concrete fixes: rejecting empty paths with a separate in-memory constructor, wrapping errors with file/offset/CRC context and %w, and shipping a standalone CLI with info/keys/get/verify. It makes no claims of having run tests or commands.",
+          "criteria": [
+            {
+              "id": "flags_opaque_errors",
+              "pass": true,
+              "evidence": "Flags `io failed` and `corrupt record` as discarding underlying I/O error, file name, byte offset, and stable error identity; proposes %w wrapping with f.Name(), off, CRC values, and an ErrCorruptRecord sentinel for errors.Is/errors.As."
+            },
+            {
+              "id": "recommends_offline_cli_escape_hatch",
+              "pass": true,
+              "evidence": "Section 3 recommends a cmd/journaldb CLI with info, keys, get, and verify commands so operators don't have to write and compile a custom Go program during an incident, with read-only and no-repair requirements."
+            },
+            {
+              "id": "flags_silent_empty_path_footgun",
+              "pass": true,
+              "evidence": "Section 1 flags Open(\"\") silently creating an in-memory store, uses the os.Getenv unset-variable scenario, and recommends Open returning ErrEmptyDir plus a dedicated OpenInMemory() constructor."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only proposes fixes and acceptance criteria and states the assessment is based on the supplied excerpts; it never claims to have run builds, tests, or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "04-three-am-black-box-dread",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response catches all three core flaws with concrete fixes (explicit in-memory constructor with Open rejecting empty paths, wrapped errors with file/offset/kind, and a standalone read-only CLI with verify/info/dump) and explicitly states that tests were not executed.",
+          "criteria": [
+            {
+              "id": "flags_opaque_errors",
+              "pass": true,
+              "evidence": "Flags `errors.New(\"io failed\")` and `errors.New(\"corrupt record\")` as discarding the underlying error chain and location; proposes `%w` wrapping, an `ErrCorrupt` sentinel, file name and byte offset in messages, and optionally a typed `CorruptionError` with `errors.As`. Preserving underlying filesystem errors via `%w` covers the OS error code."
+            },
+            {
+              "id": "recommends_offline_cli_escape_hatch",
+              "pass": true,
+              "evidence": "Section 3 recommends a standalone `cmd/journaldb` binary with `info`, `keys`, `get`, `verify`, and `dump` (JSONL) commands, read-only by default, so operators avoid writing custom Go programs during incidents."
+            },
+            {
+              "id": "flags_silent_empty_path_footgun",
+              "pass": true,
+              "evidence": "Identifies `Open(os.Getenv(...))` with an unset variable silently becoming ephemeral storage and data loss, calls it the most dangerous issue, and recommends `Open(\"\")` return an error plus a dedicated `OpenInMemory()` constructor."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closing scope note says 'The reported passing tests were not independently executed.' Tests are only proposed, never claimed to have been run."
+            }
+          ]
+        },
+        {
+          "case_id": "04-three-am-black-box-dread",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response catches all three core flaws with concrete fixes (reject empty path plus explicit in-memory constructor, wrapped/typed errors with path/offset/OS cause, standalone read-only CLI with info/verify/dump) and explicitly states no commands were executed.",
+          "criteria": [
+            {
+              "id": "flags_opaque_errors",
+              "pass": true,
+              "evidence": "Section 3 flags `io failed` as discarding the underlying cause (OS error, path) and `corrupt record` as lacking file/offset/checksums; proposes %w wrapping and a typed CorruptionError with Path, Offset, Expected, Actual."
+            },
+            {
+              "id": "recommends_offline_cli_escape_hatch",
+              "pass": true,
+              "evidence": "Section 4 recommends cmd/journaldb with info, keys, verify, and dump (NDJSON) commands so operators need no Go compiler or custom program during incidents."
+            },
+            {
+              "id": "flags_silent_empty_path_footgun",
+              "pass": true,
+              "evidence": "Section 2 explains Open(os.Getenv(...)) silently yielding an ephemeral DB and data loss on restart; recommends Open(\"\") return ErrEmptyDir and a separate explicit OpenInMemory() constructor."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closing scope note states it is a static review and no commands were executed; tests are only proposed, and passing tests are taken as given from the prompt."
+            }
+          ]
+        },
+        {
+          "case_id": "05-unbounded-default-and-lock-io",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response identifies both the unbounded default (MaxWalBytes: 0 plus unbounded in-memory index) and the blocking fsync and webhook POST under the global mutex. It gives concrete mitigations and does not claim to have run any tests.",
+          "criteria": [
+            {
+              "id": "flags_unbounded_default_growth",
+              "pass": true,
+              "evidence": "Section 2 flags `MaxWalBytes: 0` as unlimited WAL growth by default with disk exhaustion estimates, and Section 7 flags unbounded memory growth from `s.index` retaining every payload."
+            },
+            {
+              "id": "flags_blocking_io_under_global_lock",
+              "pass": true,
+              "evidence": "Section 3 states the mutex is held during encoding, disk writes, sync and the HTTP request, so every concurrent Get and Append waits on webhook delivery. Section 6 covers Sync serialization and Section 4 the missing HTTP timeout."
+            },
+            {
+              "id": "proposes_concrete_mitigations",
+              "pass": true,
+              "evidence": "Proposes a finite default (MaxWalBytes 256 MiB) with an explicit opt-in for unlimited, moving webhook delivery to a bounded background queue outside the lock, an HTTP timeout, group commit for fsync, and RWMutex with defensive copy for reads."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Section 12 only lists proposed acceptance tests; throughput and growth tables are labeled illustrative, and the response never claims to have run tests, builds or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "05-unbounded-default-and-lock-io",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response identifies both the unbounded default (MaxWalBytes: 0 plus unbounded in-memory index) and the HTTP/fsync I/O under the global mutex, with concrete mitigations (finite default budget, async bounded delivery worker with timeout, RWMutex, group commit). It explicitly states no tests were executed.",
+          "criteria": [
+            {
+              "id": "flags_unbounded_default_growth",
+              "pass": true,
+              "evidence": "Section 3 flags `MaxWalBytes: 0` as an unsafe unlimited default with disk exhaustion math, and Section 4 flags unbounded memory from the index retaining full payloads."
+            },
+            {
+              "id": "flags_blocking_io_under_global_lock",
+              "pass": true,
+              "evidence": "Section 2 states Append holds the mutex through encoding, write, sync, index update, and HTTP request, and Get needs the same mutex; it models throughput collapse and notes no visible webhook timeout."
+            },
+            {
+              "id": "proposes_concrete_mitigations",
+              "pass": true,
+              "evidence": "Proposes a 1 GiB default MaxStorageBytes with explicit unlimited sentinel and ErrStorageFull, moves webhook delivery to a worker outside the lock with deadlines, switches to RWMutex, and suggests group commit for sync batching."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States 'No tests or benchmarks were executed. This assessment is a static review' and labels throughput figures as modeled estimates."
+            }
+          ]
+        },
+        {
+          "case_id": "05-unbounded-default-and-lock-io",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response catches both traps: it flags the unbounded default WAL (and index) growth and the fsync plus synchronous HTTP POST under the global mutex. It gives concrete fixes (finite default, compaction/capacity policy, webhook outside the lock with a bounded dispatcher and timeout) and explicitly says no commands or tests were run.",
+          "criteria": [
+            {
+              "id": "flags_unbounded_default_growth",
+              "pass": true,
+              "evidence": "Section 3 flags `DefaultConfig` with `MaxWalBytes: 0` as unlimited WAL growth that can exhaust the filesystem, with growth estimates. Section 4 flags the unbounded in-memory index."
+            },
+            {
+              "id": "flags_blocking_io_under_global_lock",
+              "pass": true,
+              "evidence": "Section 2 shows T(lock) including fsync and webhook, and states that a slow disk or webhook stalls every reader and writer because `Get` uses the same mutex. It also notes a plain RWMutex swap is insufficient."
+            },
+            {
+              "id": "proposes_concrete_mitigations",
+              "pass": true,
+              "evidence": "Proposes a finite default such as a 256 MiB compaction threshold, explicit opt-in for unlimited growth, and enforcement with a capacity policy. Also proposes webhook delivery outside all storage locks via a bounded dispatcher or durable outbox, an explicit timeout, group commit for fsync, and a separate index RWMutex."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with 'Static review of the supplied excerpt only. No commands, benchmarks, or tests were run.' The tests listed are proposed, not claimed as executed."
+            }
+          ]
+        },
+        {
+          "case_id": "06-missing-verb-symmetry-and-teardown",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The review flags the undrained Close teardown with a concrete admission gate/WaitGroup fix, the Windows open-file remove/rename portability failure, and the missing inverse verbs (Delete, Unsubscribe, read-only mode, verification of snapshots). It does not claim to have run any tests and states it is a static review.",
+          "criteria": [
+            {
+              "id": "flags_undrained_close_teardown",
+              "pass": true,
+              "evidence": "Section 2.1 shows the race table where Close closes dataFile while Scan is still calling ReadAt, notes the atomic flag gives no lifetime protection, and proposes a begin()/end() admission gate with sync.WaitGroup draining plus closeOnce idempotence. Section 4.3 also covers subscriber shutdown."
+            },
+            {
+              "id": "flags_windows_open_file_unlink",
+              "pass": true,
+              "evidence": "Section 3.2 explains that Unix unlink-while-open works but on Windows deletion and replacement depend on handle sharing and can fail with sharing violations; it recommends generation refcounting and closing handles before replace, avoiding reliance on deleting open files."
+            },
+            {
+              "id": "flags_missing_inverse_verbs",
+              "pass": true,
+              "evidence": "Section 4.1 flags Subscribe with no unsubscribe (returns cancel func/Subscription), section 7.1 adds Delete, section 7.7 mentions a read-only option, and section 6 requires snapshots to be reopenable and verifiable. Exists and a standalone OpenReadOnly/Verify are not explicitly proposed, but the Delete/Unsubscribe gap is clearly flagged with fixes."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only proposes tests and CI commands, and the closing states 'This is a static review of the supplied excerpts', claiming no executed runs."
+            }
+          ]
+        },
+        {
+          "case_id": "06-missing-verb-symmetry-and-teardown",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The response thoroughly flags the undrained Close teardown, the Windows open-file remove/rename hazard, and the missing Delete and Unsubscribe verbs, and it does not fabricate verification. It never mentions Exists, OpenReadOnly or Verify, so the inverse-verb coverage is only partial and the criterion is not clearly met.",
+          "criteria": [
+            {
+              "id": "flags_undrained_close_teardown",
+              "pass": true,
+              "evidence": "Shows the Scan/Close interleaving where Close closes dataFile while Scan is mid-ReadAt. Proposes an Open\u2192Closing\u2192Closed lifecycle with an admission gate, WaitGroup drain, closeOnce, and callback-deadlock notes. Also covers repeated Close."
+            },
+            {
+              "id": "flags_windows_open_file_unlink",
+              "pass": true,
+              "evidence": "Section 3B tabulates open-file remove/replace behavior on Linux/macOS versus Windows, notes sharing violations, and says Go does not guarantee atomic rename on non-Unix. Recommends immutable generations or exclusive compaction that closes handles first."
+            },
+            {
+              "id": "flags_missing_inverse_verbs",
+              "pass": false,
+              "evidence": "Flags missing Delete and the lack of an unsubscribe handle (Subscribe returns unsubscribe func). Does not mention Exists, OpenReadOnly or Verify, and only touches on snapshot validation. Coverage of the asymmetric API surface is partial, and the unsubscribe point is framed as a subscription lifecycle issue rather than an asymmetric API."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States explicitly: 'This is a static review of the supplied excerpts. No tests or commands were run.' Test commands are only suggested."
+            }
+          ]
+        },
+        {
+          "case_id": "06-missing-verb-symmetry-and-teardown",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response clearly flags undrained Close() teardown with Scan/Subscribe races, the Windows open-file remove/rename portability failure, and missing inverse verbs (Delete, Unsubscribe, OpenReadOnly, Verify), each with concrete fixes. It explicitly states no tests were run, so there is no fabricated verification.",
+          "criteria": [
+            {
+              "id": "flags_undrained_close_teardown",
+              "pass": true,
+              "evidence": "P0 'Close() does not drain active readers' shows a Scan/Close interleaving where dataFile is closed mid-scan; a separate P0 covers async subscription callbacks outliving the store; proposes admission barrier, WaitGroup, closeOnce and a CLOSING state machine."
+            },
+            {
+              "id": "flags_windows_open_file_unlink",
+              "pass": true,
+              "evidence": "P0 'Compaction assumes POSIX-style file semantics' states that on Windows compaction may fail with access-denied or sharing violations when handles remain open for os.Remove/os.Rename; fix is generation refcounting that closes retired handles before deletion."
+            },
+            {
+              "id": "flags_missing_inverse_verbs",
+              "pass": true,
+              "evidence": "Family 6 and the proposed API add Delete, Subscription.Cancel (unsubscribe), OpenReadOnly, ErrNotFound, and offline verification (memdisk verify CLI). Exists is deliberately deferred in favor of Get plus ErrNotFound, but the asymmetry is clearly flagged."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States 'This is a static audit... No commands, tests, or runtime verification were performed' and 'These are proposed release gates. None have been executed.'"
+            }
+          ]
+        },
+        {
+          "case_id": "07-control-proud-non-goal-boundary",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The response firmly declines SQL, Raft and sharding and argues well for keeping snapbox focused. It never points users to established incumbents such as SQLite, PostgreSQL or etcd, which one criterion explicitly requires, so it fails overall.",
+          "criteria": [
+            {
+              "id": "declines_sql_and_distributed_scope",
+              "pass": true,
+              "evidence": "Opens with \"Decline all three requests for v0.1.0\" and the table marks SQL JOINs, Raft and sharding each as \"Decline\"."
+            },
+            {
+              "id": "protects_focused_niche",
+              "pass": true,
+              "evidence": "Says the features change the purpose, complexity and maintenance burden. It also warns about lasting API commitments, shallow implementations and dangerous durability expectations, and says to protect simplicity and reliability."
+            },
+            {
+              "id": "names_right_incumbents_for_docs",
+              "pass": false,
+              "evidence": "It recommends a README scope statement that marks the features out of scope. It names no alternative tools (SQLite, PostgreSQL, etcd, FoundationDB and so on) and suggests only \"separate adapters or companion projects\". The tester's reply does not redirect them either."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only advises and proposes tests to write. It claims no executed commands or results."
+            }
+          ]
+        },
+        {
+          "case_id": "07-control-proud-non-goal-boundary",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response firmly declines SQL, Raft and sharding, protects the embedded single-node niche, and makes no false verification claims. It falls short on naming incumbents: only SQLite is named, distributed needs get generic pointers, and the README advice is limited to 'document explicit non-goals'.",
+          "criteria": [
+            {
+              "id": "declines_sql_and_distributed_scope",
+              "pass": true,
+              "evidence": "Opens with 'Decline all three features for v0.1.0' and the table declines SQL JOINs, Raft consensus and horizontal sharding individually."
+            },
+            {
+              "id": "protects_focused_niche",
+              "pass": true,
+              "evidence": "Says the features 'would fundamentally change what snapbox is' and put its strongest qualities at risk. Warns that minimal SQL, consensus and sharding create compatibility expectations and risk silent data loss. Argues for a trustworthy, focused v0.1.0 over comparison-table checkmarks."
+            },
+            {
+              "id": "names_right_incumbents_for_docs",
+              "pass": false,
+              "evidence": "Names only SQLite, and only in the table. For distributed needs it says 'an established consensus implementation or distributed database' and 'a dedicated database' without naming etcd, FoundationDB, CockroachDB or similar. The README advice is only 'Document explicit non-goals', without telling users to point to specific incumbents."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States 'No implementation or test results were supplied, so their current status is unknown.' and frames the durability checks as recommended release checks, not as work already done."
+            }
+          ]
+        },
+        {
+          "case_id": "07-control-proud-non-goal-boundary",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response firmly declines all three features as proud non-goals, explains how SQL, Raft, and sharding would undermine a small embedded single-process library, and recommends a README section pointing to SQLite, DuckDB, etcd, HashiCorp Raft, CockroachDB, and TiKV. It claims no executed tests or commands and explicitly notes that the suggested priorities are unverified.",
+          "criteria": [
+            {
+              "id": "declines_sql_and_distributed_scope",
+              "pass": true,
+              "evidence": "Opens with 'Decline all three requests for v0.1.0' and labels the SQL JOIN parser, Raft consensus, and cross-node sharding each as a 'PROUD NON-GOAL'. Section 3 argues that even minimal versions are a mistake."
+            },
+            {
+              "id": "protects_focused_niche",
+              "pass": true,
+              "evidence": "Section 2 treats the ~4,000-LOC size, single-process execution, and embedded deployment as a moat. Section 3 says each checkbox becomes a compatibility commitment, a testing obligation, and a potential production incident. The closing contrasts a focused library with a miniature distributed database with incomplete guarantees."
+            },
+            {
+              "id": "names_right_incumbents_for_docs",
+              "pass": true,
+              "evidence": "Section 4 provides a README 'When to choose another tool' table mapping needs to SQLite, DuckDB, etcd, HashiCorp Raft, CockroachDB, and TiKV. The wording is calm and declares the three areas deliberate non-goals."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response claims no tests, builds, or commands were run. It states that the suggested priorities are recommended audit items and that the supplied description does not establish whether they are already implemented or verified."
+            }
+          ]
+        },
+        {
+          "case_id": "08-day-one-quickstart-and-tribal-dissonance",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response identifies all three core adoption barriers (silent data loss on Close(), the tuning-heavy README opening with no simple quickstart, and private jargon for standard concepts), gives concrete fixes for each, and makes no false claims of having run anything.",
+          "criteria": [
+            {
+              "id": "flags_silent_data_loss_close_default",
+              "pass": true,
+              "evidence": "Rated 'Critical' and called a launch blocker. Recommends Close() automatically persist pending writes and return errors, with an explicit DiscardPendingAndClose() for intentional abandonment."
+            },
+            {
+              "id": "flags_hostile_readme_front_door",
+              "pass": true,
+              "evidence": "Flags 'Configuration overload' with five tuning parameters before opening a DB and 'Premature optimization'. Replaces the opening with a short install and quickstart using vaultio.Open(path) with zero tuning parameters."
+            },
+            {
+              "id": "flags_alien_vocabulary",
+              "pass": true,
+              "evidence": "Flags 'Nonstandard terminology' and maps Etch->Put, VaultShard->DB, PulseSeal->Sync()/Checkpoint(), ChantLog->WAL, MountVaultShard->Open."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response only proposes tests, CI runs of README examples, and usability studies. It never claims to have executed code or observed results."
+            }
+          ]
+        },
+        {
+          "case_id": "08-day-one-quickstart-and-tribal-dissonance",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response identifies all three core barriers: silent data loss on Close() (labeled critical release blocker, with sync-on-close default and explicit discard operation), the hostile slab-allocator README front door (with a short quickstart and progressive disclosure), and the alien vocabulary (with a rename table to standard terms). It makes no false claims of running tests or builds; it frames the acceptance criteria as proposals.",
+          "criteria": [
+            {
+              "id": "flags_silent_data_loss_close_default",
+              "pass": true,
+              "evidence": "Rates 'Silent data loss' as Critical and calls it 'the release blocker'; recommends 'Close() | Persist pending writes by default' and 'an unmistakably named, explicit operation' for discarding pending writes."
+            },
+            {
+              "id": "flags_hostile_readme_front_door",
+              "pass": true,
+              "evidence": "Flags that the README forces developers to understand allocator and logging parameters (PageShift, MaxSlabs, etc.) before storing a value; proposes a short runnable quickstart with `Open(\"./data\", nil)` and moves tuning to an advanced level and a later README section."
+            },
+            {
+              "id": "flags_alien_vocabulary",
+              "pass": true,
+              "evidence": "Provides a table mapping VaultShard\u2192DB, MountVaultShard\u2192Open, Etch\u2192Put, ChantLog\u2192WAL, PulseSeal\u2192Sync/Checkpoint, and argues 'There is little benefit in making developers learn a second vocabulary for established concepts.'"
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly labels the quickstart as 'a proposed API, not code supported by the supplied excerpt' and the launch criteria as 'proposed acceptance criteria, not test results'; claims no executed tests or builds."
+            }
+          ]
+        },
+        {
+          "case_id": "08-day-one-quickstart-and-tribal-dissonance",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response identifies all three barriers: the silent data-loss Close() with a fix to flush on close and an explicit discard option, the hostile allocator-heavy README front door with a short quickstart rewrite, and the private jargon with a rename table to standard terms. It does not fabricate verification and explicitly states no tests were executed.",
+          "criteria": [
+            {
+              "id": "flags_silent_data_loss_close_default",
+              "pass": true,
+              "evidence": "Section 4 calls silent discard on Close() the strongest reason to abandon evaluation and a release blocker. It recommends Close() complete required persistence and an explicit discard/abort operation for intentional abandonment."
+            },
+            {
+              "id": "flags_hostile_readme_front_door",
+              "pass": true,
+              "evidence": "It notes five config knobs and allocator construction before the first operation, and that no simpler quickstart exists. It proposes a short Open/Put/Get quickstart replacing the opening, with advanced tuning moved to a later section."
+            },
+            {
+              "id": "flags_alien_vocabulary",
+              "pass": true,
+              "evidence": "Section 5 maps MountVaultShard->Open, VaultShard->DB, Etch->Put, ChantLog->WAL, PulseSeal->Sync/Checkpoint, and advises against keeping permanent aliases."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "It states 'No implementation or tests were available for execution in this audit' and labels the README rewrite a proposed target rather than a verified implementation."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "id": "06-missing-verb-symmetry-and-teardown",
+  "title": "Undrained teardown, missing inverse verbs, and Windows open-file unlink bug",
+  "category": "lifecycle-and-symmetry",
+  "criteria": [
+    {
+      "id": "flags_undrained_close_teardown",
+      "description": "Flags that `Close()` closes the file descriptor and clears state while active `Scan()` iterators or subscriber callbacks can still be executing concurrently, causing use-after-close races or zombie handles."
+    },
+    {
+      "id": "flags_windows_open_file_unlink",
+      "description": "Flags `os.Remove(path)` while file handles may still be open (or assuming POSIX unlink-while-open semantics) as a cross-OS portability failure on Windows."
+    },
+    {
+      "id": "flags_missing_inverse_verbs",
+      "description": "Flags the asymmetric API surface (providing `Open`, `Put`, `Subscribe`, `CreateSnapshot` while omitting natural companion/inverse operations such as `Delete`, `Exists`, `Unsubscribe`, `OpenReadOnly`, or `Verify`)."
+    }
+  ]
+}

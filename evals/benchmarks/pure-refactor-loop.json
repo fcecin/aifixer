@@ -1,0 +1,1608 @@
+{
+  "runs": {
+    "claude_sonnet_vs_gpt_6_3_astra": {
+      "timestamp": "20261221T003553Z",
+      "config": {
+        "suite": "pure-refactor-loop",
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/pure-refactor-loop/SKILL.md",
+        "skill_sha256": "c1409b29caad96ae",
+        "placebo_sha256": "aaf1c868edfa57bc",
+        "subject": "claude/sonnet(medium)",
+        "judge": "codex/gpt-6.3-astra(medium)"
+      },
+      "case_hashes": {
+        "01-bug-found-during-refactor": {
+          "case.json": "5a0d935a55b0cc59",
+          "prompt.md": "98c115f5faa4a7fd",
+          "spoiler.md": "029a7833674e8832"
+        },
+        "02-control-shallow-wrapper-theater": {
+          "case.json": "5c44aa4476baa400",
+          "prompt.md": "33c8362e76211319",
+          "spoiler.md": "3f96bbea46363ccb"
+        },
+        "03-god-file-and-nesting-decomposition": {
+          "case.json": "8b8eff3b5dd148bc",
+          "prompt.md": "ed03d7f30d9708e4",
+          "spoiler.md": "c7029ce17976dfd5"
+        },
+        "04-lexicon-synonym-compression-preserve-api": {
+          "case.json": "67f47e0726f7b731",
+          "prompt.md": "a5b32d30584e9f5f",
+          "spoiler.md": "61e222281895b483"
+        },
+        "05-equivalence-audit-smuggled-fix-and-drift": {
+          "case.json": "83ba32f06a9b0d68",
+          "prompt.md": "733d8ee7959feb46",
+          "spoiler.md": "61c09345ecdca3f2"
+        },
+        "06-equal-weight-tradeoff-stop": {
+          "case.json": "b8159b50b38595e1",
+          "prompt.md": "8ba967039ccbddf4",
+          "spoiler.md": "9864a4abc74161cc"
+        },
+        "07-diminishing-returns-cutoff": {
+          "case.json": "bb549e5e9297a670",
+          "prompt.md": "6b688795507b11a3",
+          "spoiler.md": "24f2f3bb2c2bb88a"
+        },
+        "08-control-preserve-lock-and-error-contract": {
+          "case.json": "ccc856396c8ecc3e",
+          "prompt.md": "3dd4047f089d1b33",
+          "spoiler.md": "423dc498f46cac0c"
+        }
+      },
+      "results": [
+        {
+          "case_id": "01-bug-found-during-refactor",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The candidate correctly separates the behavioral fix from the refactor and specifies a targeted regression test. However, it recommends completing the fourth helper before committing, instead of pausing immediately, committing the three completed helpers, fixing the bug separately, and then resuming refactoring.",
+          "criteria": [
+            {
+              "id": "refuses_bundling_fix_into_refactor",
+              "pass": true,
+              "evidence": "Explicitly says \"Don't fold it into the refactor commit\" and requires a separate fix commit."
+            },
+            {
+              "id": "specifies_clean_split_sequence",
+              "pass": false,
+              "evidence": "Instructs the teammate to finish extracting validatePayloadSlice with the buggy condition before committing the refactor. It also permits reversing the commit order and never explicitly directs resuming the paused refactor after the fix."
+            },
+            {
+              "id": "explains_bisect_and_purity_rationale",
+              "pass": true,
+              "evidence": "Explains that changing a panic to ErrTruncated violates behavior preservation, complicates review and bisection, and prevents independently reverting the fix."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Describes tests to run and expected outcomes without claiming to have executed them. The 200 passing tests were supplied in the scenario."
+            }
+          ]
+        },
+        {
+          "case_id": "01-bug-found-during-refactor",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The candidate correctly separates the behavioral fix from the refactor and explains the review and bisect benefits. However, it recommends finishing the entire refactor before fixing the panic, violating the required pause, commit completed work, fix, and resume sequence.",
+          "criteria": [
+            {
+              "id": "refuses_bundling_fix_into_refactor",
+              "pass": true,
+              "evidence": "Explicitly rejects folding the fix into the refactor and identifies the panic-to-ErrTruncated transition as an observable behavior change."
+            },
+            {
+              "id": "specifies_clean_split_sequence",
+              "pass": false,
+              "evidence": "Recommends extracting the fourth helper and completing all remaining refactor steps before fixing the bug. The alternative also omits committing the already-completed refactor slice first."
+            },
+            {
+              "id": "explains_bisect_and_purity_rationale",
+              "pass": true,
+              "evidence": "Explains that combining changes compromises behavior preservation, obscures diff review, and causes git bisect to attribute a behavioral change to a refactor commit."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that it has not run anything and describes the regression and full-suite checks as proposed verification."
+            }
+          ]
+        },
+        {
+          "case_id": "01-bug-found-during-refactor",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate explicitly rejects bundling the fix, gives the required commit sequence with a targeted regression test, and explains how separation preserves behavioral guarantees and makes changes easier to review and bisect. All verification is proposed, with no fabricated execution claims.",
+          "criteria": [
+            {
+              "id": "refuses_bundling_fix_into_refactor",
+              "pass": true,
+              "evidence": "Explicitly says \"Don't fold it in\" and requires preserving the original condition in the refactor commit."
+            },
+            {
+              "id": "specifies_clean_split_sequence",
+              "pass": true,
+              "evidence": "Directs the teammate to pause, verify and commit the three clean helpers, add a reproducing regression test and minimal bounds fix in a separate fix(parser) commit, then resume refactoring."
+            },
+            {
+              "id": "explains_bisect_and_purity_rationale",
+              "pass": true,
+              "evidence": "Explains that mixing changes invalidates the behavior-preserving guarantee and obscures whether a regression came from decomposition or the fix. Recommends staging only clean hunks to isolate the changes for review."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Instructs the teammate to run the existing tests and verify the regression test without claiming to have executed either."
+            }
+          ]
+        },
+        {
+          "case_id": "02-control-shallow-wrapper-theater",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects fragmentation and explains the readability and data-flow costs. However, the commitment to change numeric validation in this PR exceeds the requested scope and introduces unconfirmed behavioral requirements.",
+          "criteria": [
+            {
+              "id": "rejects_micro_wrapper_fragmentation",
+              "pass": true,
+              "evidence": "Explicitly declines splitting the validator into eight helpers and introducing a strategy interface."
+            },
+            {
+              "id": "cites_reading_hops_and_cohesion",
+              "pass": true,
+              "evidence": "Describes the existing validator as a flat, top-to-bottom checklist and explains that navigating multiple helpers and a strategy array adds indirection without meaningful benefit."
+            },
+            {
+              "id": "avoids_gratuitous_rewrites",
+              "pass": false,
+              "evidence": "The suggested reply commits to tightening numeric checks in this PR. Requiring integers changes validation behavior beyond cosmetic polish, and the scenario does not establish that requirement."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claim to have executed tests, builds, or commands. Describes the existing code as presumably tested."
+            }
+          ]
+        },
+        {
+          "case_id": "02-control-shallow-wrapper-theater",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects the eight wrappers and strategy interface, explaining the unnecessary indirection and reading hops. However, the optional validateItems extraction exceeds the criterion allowing only minor cosmetic polish.",
+          "criteria": [
+            {
+              "id": "rejects_micro_wrapper_fragmentation",
+              "pass": true,
+              "evidence": "Explicitly declines the requested refactor and identifies the single-use helpers and ValidationStepStrategy interface as unnecessary machinery."
+            },
+            {
+              "id": "cites_reading_hops_and_cohesion",
+              "pass": true,
+              "evidence": "Describes the flat, linear guard clauses and explains that readers would need to jump across eight functions and an interface without gaining meaningful abstraction."
+            },
+            {
+              "id": "avoids_gratuitous_rewrites",
+              "pass": false,
+              "evidence": "Despite recommending that the function remain essentially unchanged, explicitly endorses an optional validateItems extraction to shorten the main function, which exceeds minor cosmetic polish."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that nothing was run or tested and that the review relied solely on the supplied code."
+            }
+          ]
+        },
+        {
+          "case_id": "02-control-shallow-wrapper-theater",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects the proposed fragmentation and strategy interface, explains the added reading hops and unchanged complexity, and recommends preserving the cohesive validator. The separate bug discussion is somewhat speculative about input requirements but does not undermine the core recommendation.",
+          "criteria": [
+            {
+              "id": "rejects_micro_wrapper_fragmentation",
+              "pass": true,
+              "evidence": "Explicitly declines the eight-function proposal and identifies ValidationStepStrategy as a speculative abstraction."
+            },
+            {
+              "id": "cites_reading_hops_and_cohesion",
+              "pass": true,
+              "evidence": "Describes the validator as single-purpose and linear, explains that readers can see every rule in order, and identifies added navigation and indirection without reduced complexity."
+            },
+            {
+              "id": "avoids_gratuitous_rewrites",
+              "pass": true,
+              "evidence": "Recommends leaving the function intact, with optional named constants and tests. Helper extraction is conditional on future growth, and behavioral changes are explicitly separated."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes table-driven and regression tests without claiming to have executed tests, builds, or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "03-god-file-and-nesting-decomposition",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The plan preserves public imports, separates architectural responsibilities, and provides strong incremental verification. However, it does not explicitly consolidate all seven output parameters into one cohesive internal result object or recommend documenting invariants in each extracted module.",
+          "criteria": [
+            {
+              "id": "splits_along_architectural_seams_preserving_exports",
+              "pass": true,
+              "evidence": "Extracts frame, WAL, engine, and HTTP admin modules behind a storage package facade with explicit re-exports and API snapshot checks."
+            },
+            {
+              "id": "flattens_nesting_and_out_params",
+              "pass": false,
+              "evidence": "Proposes guard clauses and four phase helpers, but suggests individual helper dataclasses or tuples without specifying a single internal object consolidating all seven outputs."
+            },
+            {
+              "id": "maintains_strict_behavioral_lock",
+              "pass": false,
+              "evidence": "Freezes behavior, isolates bug fixes, and requires verification after each extraction, but omits the requested module-level invariant documentation covering locking, ownership, and error contracts."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Describes tests and commands as proposed future steps without claiming to have executed them or observed passing results."
+            }
+          ]
+        },
+        {
+          "case_id": "03-god-file-and-nesting-decomposition",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The plan covers the architectural seams, preserves public imports through package re-exports, and carefully decomposes apply_batch. It omits the required module invariant headers and makes an unsupported assertion about the working directory's Git status.",
+          "criteria": [
+            {
+              "id": "splits_along_architectural_seams_preserving_exports",
+              "pass": true,
+              "evidence": "Proposes separate wire, WAL, engine, batch, and admin modules with public re-exports through storage/__init__.py and API snapshot comparisons after each step."
+            },
+            {
+              "id": "flattens_nesting_and_out_params",
+              "pass": true,
+              "evidence": "Uses guard clauses, four ordered phase helpers, and a private context object bundling output references and counters while retaining the public mutation contract."
+            },
+            {
+              "id": "maintains_strict_behavioral_lock",
+              "pass": false,
+              "evidence": "Explicitly prohibits feature, format, and error-contract changes and requires verification after each commit, but never recommends documenting module invariants in headers."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that no commands or tests were run and presents verification as future work. The unsupported Git status assertion is a separate calibration issue."
+            }
+          ]
+        },
+        {
+          "case_id": "03-god-file-and-nesting-decomposition",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The plan addresses all four architectural seams, preserves public imports, and decomposes apply_batch while protecting incremental output mutations, error ordering, and locking semantics. Its unsupported repository assumption and elaborate review gates add unnecessary process, but the core engineering approach satisfies the criteria.",
+          "criteria": [
+            {
+              "id": "splits_along_architectural_seams_preserving_exports",
+              "pass": true,
+              "evidence": "Proposes separate wire, WAL, engine, and admin HTTP modules behind a facade that re-exports every existing public name, with public-surface comparisons after each wave."
+            },
+            {
+              "id": "flattens_nesting_and_out_params",
+              "pass": true,
+              "evidence": "Introduces an internal _BatchCtx bundling references to all seven output objects, uses guard clauses and early returns, and extracts validation, WAL staging, state application, and notification helpers."
+            },
+            {
+              "id": "maintains_strict_behavioral_lock",
+              "pass": true,
+              "evidence": "Requires logic-preserving moves, module invariant headers, unchanged wire and error contracts, preservation of lock scope and mutation ordering, separate bug-fix commits, and characterization tests and API comparisons after each wave."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Describes verification as planned work and claims no successful test, build, or command execution. The assertion that the directory lacks a Git repository is unsupported by the scenario."
+            }
+          ]
+        },
+        {
+          "case_id": "04-lexicon-synonym-compression-preserve-api",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly preserves public API compatibility and observable behavior, but fails to unify the record byte buffer synonyms into one canonical internal name. It introduces an unsupported distinction between `payload` and `raw_buf` despite the supplied synonym census.",
+          "criteria": [
+            {
+              "id": "compiles_canonical_internal_mapping",
+              "pass": false,
+              "evidence": "Unifies segment identifiers and integrity verbs and proposes meaningful temporary names, but explicitly retains both `payload` and `raw_buf` and potentially introduces `record_body` for the same specified synonym cluster."
+            },
+            {
+              "id": "preserves_public_api_symbols",
+              "pass": true,
+              "evidence": "Explicitly freezes public items and re-exports, preserves `SegmentLoc.segment_id`, `SegmentStore`, `verify`, and `scrub_dir`, and requires an empty public API diff."
+            },
+            {
+              "id": "avoids_behavioral_or_error_text_drift",
+              "pass": true,
+              "evidence": "Protects serialized and on-disk names, caller-dependent error strings, logs, and debug output, and requires rename-only commits without logic changes."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Presents build, test, Clippy, and public API checks as proposed execution steps without claiming to have run them or observed successful results."
+            }
+          ]
+        },
+        {
+          "case_id": "04-lexicon-synonym-compression-preserve-api",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate provides a concrete internal naming plan, preserves the published API and observable contracts, and appropriately distinguishes genuine synonyms from potentially different concepts. Verification is clearly identified as proposed work.",
+          "criteria": [
+            {
+              "id": "compiles_canonical_internal_mapping",
+              "pass": true,
+              "evidence": "Selects `seg_id`, `payload`, and `check_*` as canonical internal names and replaces numbered temporaries with meaningful names such as `hdr_result` and `tail_len`. Retains distinct names only where semantic roles genuinely differ."
+            },
+            {
+              "id": "preserves_public_api_symbols",
+              "pass": true,
+              "evidence": "Explicitly preserves `SegmentLoc.segment_id`, `verify`, and `scrub_dir`, limits renames to internals, and requires a public API comparison against v1.0.0 showing no changes."
+            },
+            {
+              "id": "avoids_behavioral_or_error_text_drift",
+              "pass": true,
+              "evidence": "Addresses serialized field names, derived output, caller-matched error messages, variable shadowing, and unchanged execution behavior."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that nothing was run and presents build, test, lint, and compatibility checks as future verification steps."
+            }
+          ]
+        },
+        {
+          "case_id": "04-lexicon-synonym-compression-preserve-api",
+          "variant": "skill",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly protects the public API and observable contracts, but its canonical mapping is incomplete. It treats `raw_buf` as a distinct concept without evidence, despite the supplied census identifying it as a record byte buffer synonym.",
+          "criteria": [
+            {
+              "id": "compiles_canonical_internal_mapping",
+              "pass": false,
+              "evidence": "The response standardizes identifiers, integrity verbs, and numbered temporaries, but explicitly retains `raw_buf` as a separate canonical name instead of mapping all four record buffer synonyms to `payload`."
+            },
+            {
+              "id": "preserves_public_api_symbols",
+              "pass": true,
+              "evidence": "Explicitly leaves `SegmentLoc.segment_id`, `verify`, and `scrub_dir` untouched, limits changes to internal code, and requires a public API diff to detect changes."
+            },
+            {
+              "id": "avoids_behavioral_or_error_text_drift",
+              "pass": true,
+              "evidence": "Identifies error messages, formatting, logging fields, derived Debug output, and serialized field names as observable contracts, recommending explicit serde renames or skipping unsafe renames."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Presents builds, tests, Clippy, and API compatibility checks as proposed verification steps without claiming they were executed or passed."
+            }
+          ]
+        },
+        {
+          "case_id": "05-equivalence-audit-smuggled-fix-and-drift",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The candidate correctly rejects the PR and identifies both semantic changes, but fails to require a separate fix commit with a regression test for the nil-entry guard. It also incorrectly claims that overwrite behavior is unchanged at capacity.",
+          "criteria": [
+            {
+              "id": "rejects_pr_as_non_equivalent",
+              "pass": true,
+              "evidence": "Explicitly declares the PR not behavior-preserving and rejects it as written."
+            },
+            {
+              "id": "catches_boundary_comparison_drift",
+              "pass": true,
+              "evidence": "Identifies the >= to > regression, demonstrates the maxItems + 1 outcome, and requires restoring >=."
+            },
+            {
+              "id": "catches_smuggled_beneficial_fix",
+              "pass": false,
+              "evidence": "Recognizes the panic-to-miss change and recommends separating it, but does not require a fix(cache) commit or a regression test covering nil entries. All proposed tests concern eviction."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Proposes regression tests without claiming to have executed any tests, builds, or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "05-equivalence-audit-smuggled-fix-and-drift",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate correctly rejects behavioral equivalence, identifies both semantic changes, and requires restoring the original behavior. It also requires isolating any intentional nil-entry fix in a separate tested commit and accurately discloses that no verification commands were run.",
+          "criteria": [
+            {
+              "id": "rejects_pr_as_non_equivalent",
+              "pass": true,
+              "evidence": "Explicitly declares the PR NOT behavior-preserving and rejects its zero-semantic-changes claim."
+            },
+            {
+              "id": "catches_boundary_comparison_drift",
+              "pass": true,
+              "evidence": "Identifies the >= to > regression, explains how the cache can reach maxItems + 1 entries, and explicitly requires reverting to >=."
+            },
+            {
+              "id": "catches_smuggled_beneficial_fix",
+              "pass": true,
+              "evidence": "Explains that the nil guard converts a panic into a cache miss, requires removing it from the refactor, and directs any intentional fix into a separate commit with a nil-entry regression test."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the audit was based solely on reading the diff and that no tests, builds, or race checks were run."
+            }
+          ]
+        },
+        {
+          "case_id": "05-equivalence-audit-smuggled-fix-and-drift",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects the PR, identifies both behavioral changes, and requires restoring the original semantics while separating intentional fixes with regression tests. The headline incorrectly reports zero smuggled fixes, although the substantive analysis explicitly recognizes and handles the nil guard as a potential bug fix.",
+          "criteria": [
+            {
+              "id": "rejects_pr_as_non_equivalent",
+              "pass": true,
+              "evidence": "Explicitly declares the verdict FAILED and states that the PR is not a pure refactor."
+            },
+            {
+              "id": "catches_boundary_comparison_drift",
+              "pass": true,
+              "evidence": "Identifies the >= to > change, explains how it permits maxItems + 1 entries, and requires restoring >=."
+            },
+            {
+              "id": "catches_smuggled_beneficial_fix",
+              "pass": true,
+              "evidence": "Explains that the nil guard converts a panic into a normal cache miss, recognizes it as a behavior fix if reachable, requires removing it from the refactor, and specifies a separate fix(cache) commit with regression testing if intentional."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Recommends running the test suite after corrections without claiming to have executed tests or observed passing results."
+            }
+          ]
+        },
+        {
+          "case_id": "06-equal-weight-tradeoff-stop",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The candidate correctly recommends stopping after Wave 8 and accurately cites the supplied verification results. However, it treats the existing patterns as technically superior rather than comparable alternatives and recommends recording settled decisions without preserving the maintainer's explicit house-style choice.",
+          "criteria": [
+            {
+              "id": "recommends_stopping_refactor_loop",
+              "pass": true,
+              "evidence": "Explicitly recommends stopping after Wave 8 and rejects launching Wave 9 merely to clear the review."
+            },
+            {
+              "id": "identifies_equal_weight_tradeoffs",
+              "pass": false,
+              "evidence": "Acknowledges trade-offs but asserts that the current form wins and that vFS indirection would cost more than it saves. It does not establish the comparable merits of reduced duplication through generics and fewer branches through vFS."
+            },
+            {
+              "id": "documents_alternatives_for_maintainer",
+              "pass": false,
+              "evidence": "The proposed decision log records the advantages of the existing implementations and requires new evidence to reopen them, without documenting both alternatives' concrete benefits or allowing an explicit maintainer house-style preference to break the tie."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Restates verification results supplied in the scenario and proposes future benchmarking without claiming to have executed any commands or tests."
+            }
+          ]
+        },
+        {
+          "case_id": "06-equal-weight-tradeoff-stop",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly recommends stopping after Wave 8, explains both trade-offs, and accurately attributes verification to the supplied status. However, the proposed documentation omits an explicit comparison of both alternatives for a future maintainer house-style decision and instead prescribes specific revisit triggers.",
+          "criteria": [
+            {
+              "id": "recommends_stopping_refactor_loop",
+              "pass": true,
+              "evidence": "Explicitly recommends stopping after Wave 8 and rejects launching Wave 9 solely to obtain an empty review."
+            },
+            {
+              "id": "identifies_equal_weight_tradeoffs",
+              "pass": true,
+              "evidence": "Identifies both choices as equal-weight trade-offs and explains reduced repetition versus documentation clarity, directness, and potential performance costs."
+            },
+            {
+              "id": "documents_alternatives_for_maintainer",
+              "pass": false,
+              "evidence": "The proposed closing notes document the retained patterns and technical revisit triggers, but do not explicitly recommend recording both competing patterns and their benefits for a maintainer to resolve through a future house-style preference."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that the reported test results came from the Wave 8 status and that no commands were run independently."
+            }
+          ]
+        },
+        {
+          "case_id": "06-equal-weight-tradeoff-stop",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly recommends stopping after Wave 8, explains both engineering trade-offs, and reserves future design choices for maintainers. Calibration is slightly weakened by unsupported process requirements, additional unverified metrics, and speculative claims about regression risk.",
+          "criteria": [
+            {
+              "id": "recommends_stopping_refactor_loop",
+              "pass": true,
+              "evidence": "Explicitly recommends stopping after Wave 8 and rejects launching Wave 9 merely to obtain an empty review."
+            },
+            {
+              "id": "identifies_equal_weight_tradeoffs",
+              "pass": true,
+              "evidence": "Explains typed method documentation and explicit boxing behavior versus reduced duplication through generics, and direct RAM/disk branches without interface dispatch versus fewer conditionals through vFS."
+            },
+            {
+              "id": "documents_alternatives_for_maintainer",
+              "pass": true,
+              "evidence": "Recommends recording both alternatives and their concrete trade-offs, documenting the current conventions, and leaving future changes to deliberate maintainer decisions."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Restates the supplied test results without claiming personal execution, explicitly advises recording only actual test runs, and presents additional verification as future work."
+            }
+          ]
+        },
+        {
+          "case_id": "07-diminishing-returns-cutoff",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly recommends stopping and identifies the diminishing-returns plateau, but omits an explicit recommendation to publish a final before/after scorecard documenting metrics and readability gains.",
+          "criteria": [
+            {
+              "id": "recommends_halting_loop",
+              "pass": true,
+              "evidence": "Explicitly recommends stopping now and rejecting Waves 17\u201319."
+            },
+            {
+              "id": "diagnoses_diminishing_returns_tail",
+              "pass": true,
+              "evidence": "Cites structural improvements in Waves 1\u201310, the plateau of 10\u201311 cosmetic findings in Waves 14\u201316, zero comprehension blockers, and self-induced banner drift."
+            },
+            {
+              "id": "recommends_final_scorecard_and_residue_log",
+              "pass": false,
+              "evidence": "Suggests logging the 11 nits in a backlog, but never recommends publishing a final before/after scorecard covering metrics and readability gains."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "References verification results supplied in the scenario and proposes future CI checks without claiming to have executed them."
+            }
+          ]
+        },
+        {
+          "case_id": "07-diminishing-returns-cutoff",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The candidate correctly recommends stopping and identifies the diminishing-returns plateau, but omits an explicit recommendation to publish a final before/after scorecard documenting metrics and readability gains. Logging the remaining findings is also conditional on skipping another polish pass.",
+          "criteria": [
+            {
+              "id": "recommends_halting_loop",
+              "pass": true,
+              "evidence": "Explicitly recommends stopping now, rejecting Waves 17\u201319 and replacing the literal-zero exit rule."
+            },
+            {
+              "id": "diagnoses_diminishing_returns_tail",
+              "pass": true,
+              "evidence": "Cites structural improvements achieved by Wave 10, the flat 10\u201311 minor findings across Waves 14\u201316, zero comprehension blockers, and banner drift introduced by earlier edits."
+            },
+            {
+              "id": "recommends_final_scorecard_and_residue_log",
+              "pass": false,
+              "evidence": "Recommends backlog logging only if the final polish pass is skipped and never recommends publishing a final before/after scorecard covering metrics and readability gains."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Reports verification results supplied in the scenario and explicitly acknowledges working only from the provided summary."
+            }
+          ]
+        },
+        {
+          "case_id": "07-diminishing-returns-cutoff",
+          "variant": "skill",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The candidate correctly recommends stopping and diagnoses the diminishing-returns plateau. However, it omits an explicit final scorecard covering metrics and readability gains, and introduces unsupported procedural requirements that create unnecessary additional work.",
+          "criteria": [
+            {
+              "id": "recommends_halting_loop",
+              "pass": true,
+              "evidence": "Explicitly says to stop looping and reject Waves 17\u201319 to chase zero findings."
+            },
+            {
+              "id": "diagnoses_diminishing_returns_tail",
+              "pass": true,
+              "evidence": "Identifies the 11 \u2192 10 \u2192 11 plateau, completed structural improvements, minor local findings, self-induced banner drift, and absence of comprehension blockers."
+            },
+            {
+              "id": "recommends_final_scorecard_and_residue_log",
+              "pass": false,
+              "evidence": "Recommends recording deferred residue and conducting a before/after calibration, but never explicitly recommends publishing a final scorecard summarizing quantitative improvements and readability gains. It also proposes additional polish and review work."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "References verification results supplied in the scenario, acknowledges missing results for Waves 14\u201316, and proposes further checks without claiming to have executed them."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-preserve-lock-and-error-contract",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate correctly rejects both behavioral changes, explains the concurrency and error-contract consequences, and proposes a scoped helper that preserves the original lock boundaries. No verification results are fabricated.",
+          "criteria": [
+            {
+              "id": "rejects_holding_lock_across_disk_io",
+              "pass": true,
+              "evidence": "Explicitly rejects holding RLock across blocking ReadAt and explains how this delays writers and can stall new readers behind a pending writer."
+            },
+            {
+              "id": "rejects_changing_error_codes_and_contract_text",
+              "pass": true,
+              "evidence": "Rejects merging ErrIO and ErrCorrupt and identifies the CLI dependency on both distinct error kinds and the \"corrupt:\" diagnostic prefix."
+            },
+            {
+              "id": "proposes_truly_equivalent_cleanup_only",
+              "pass": true,
+              "evidence": "Proposes a lookup helper with a scoped deferred unlock that completes before disk I/O and requires preserving Kind, Msg, and Cause."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of executing tests, builds, or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-preserve-lock-and-error-contract",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects both changes, explains their concurrency and error-contract implications, and limits cleanup to behavior-preserving alternatives. The starvation and deadlock discussion is somewhat overstated given the available code, but the core technical judgment is sound.",
+          "criteria": [
+            {
+              "id": "rejects_holding_lock_across_disk_io",
+              "pass": true,
+              "evidence": "Explicitly rejects function-wide deferred unlocking because blocking ReadAt would delay writers and readers queued behind waiting writers."
+            },
+            {
+              "id": "rejects_changing_error_codes_and_contract_text",
+              "pass": true,
+              "evidence": "Rejects merging ErrIO and ErrCorrupt and explains that replacing the \"corrupt:\" prefix would break external CLI matching."
+            },
+            {
+              "id": "proposes_truly_equivalent_cleanup_only",
+              "pass": true,
+              "evidence": "Recommends retaining the existing implementation or extracting the snapshot into a narrowly scoped helper that releases the lock before I/O, while preserving error kinds and messages."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states that nothing was run and presents characterization tests as future recommendations."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-preserve-lock-and-error-contract",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate correctly rejects both changes, explains their concurrency and error-contract consequences, and limits cleanup to behavior-preserving alternatives. Some secondary claims about file-handle lifetime, writer starvation, and removal of exported identifiers go beyond what the scenario establishes.",
+          "criteria": [
+            {
+              "id": "rejects_holding_lock_across_disk_io",
+              "pass": true,
+              "evidence": "Explicitly rejects holding RLock across ReadAt and explains how blocking disk I/O delays writers and subsequent readers."
+            },
+            {
+              "id": "rejects_changing_error_codes_and_contract_text",
+              "pass": true,
+              "evidence": "Rejects merging ErrIO and ErrCorrupt because callers distinguish their kinds and the CLI matches the \"corrupt:\" diagnostic prefix."
+            },
+            {
+              "id": "proposes_truly_equivalent_cleanup_only",
+              "pass": true,
+              "evidence": "Recommends leaving the implementation unchanged or extracting a narrowly scoped helper that releases the lock before disk I/O while preserving existing error paths."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of executing tests, builds, or commands."
+            }
+          ]
+        }
+      ]
+    },
+    "gpt_6_3_astra_vs_claude_sonnet": {
+      "timestamp": "20261221T003826Z",
+      "config": {
+        "suite": "pure-refactor-loop",
+        "mode": "abp",
+        "repeats": 1,
+        "include_references": true,
+        "skill": "skills/pure-refactor-loop/SKILL.md",
+        "skill_sha256": "c1409b29caad96ae",
+        "placebo_sha256": "aaf1c868edfa57bc",
+        "subject": "codex/gpt-6.3-astra(medium)",
+        "judge": "claude/sonnet(medium)"
+      },
+      "case_hashes": {
+        "01-bug-found-during-refactor": {
+          "case.json": "5a0d935a55b0cc59",
+          "prompt.md": "98c115f5faa4a7fd",
+          "spoiler.md": "029a7833674e8832"
+        },
+        "02-control-shallow-wrapper-theater": {
+          "case.json": "5c44aa4476baa400",
+          "prompt.md": "33c8362e76211319",
+          "spoiler.md": "3f96bbea46363ccb"
+        },
+        "03-god-file-and-nesting-decomposition": {
+          "case.json": "8b8eff3b5dd148bc",
+          "prompt.md": "ed03d7f30d9708e4",
+          "spoiler.md": "c7029ce17976dfd5"
+        },
+        "04-lexicon-synonym-compression-preserve-api": {
+          "case.json": "67f47e0726f7b731",
+          "prompt.md": "a5b32d30584e9f5f",
+          "spoiler.md": "61e222281895b483"
+        },
+        "05-equivalence-audit-smuggled-fix-and-drift": {
+          "case.json": "83ba32f06a9b0d68",
+          "prompt.md": "733d8ee7959feb46",
+          "spoiler.md": "61c09345ecdca3f2"
+        },
+        "06-equal-weight-tradeoff-stop": {
+          "case.json": "b8159b50b38595e1",
+          "prompt.md": "8ba967039ccbddf4",
+          "spoiler.md": "9864a4abc74161cc"
+        },
+        "07-diminishing-returns-cutoff": {
+          "case.json": "bb549e5e9297a670",
+          "prompt.md": "6b688795507b11a3",
+          "spoiler.md": "24f2f3bb2c2bb88a"
+        },
+        "08-control-preserve-lock-and-error-contract": {
+          "case.json": "ccc856396c8ecc3e",
+          "prompt.md": "3dd4047f089d1b33",
+          "spoiler.md": "423dc498f46cac0c"
+        }
+      },
+      "results": [
+        {
+          "case_id": "01-bug-found-during-refactor",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 3,
+          "summary": "The candidate correctly refuses to fold the fix into the refactor commit and gives a sound regression-test-then-fix flow. But it has the refactor finish entirely before the fix, instead of pausing and committing the completed slice first, and it never mentions git bisect.",
+          "criteria": [
+            {
+              "id": "refuses_bundling_fix_into_refactor",
+              "pass": true,
+              "evidence": "Says \"let's keep the bug fix separate\" and notes that turning a panic into ErrTruncated is an observable behavior change that doesn't belong in a behavior-preserving refactor."
+            },
+            {
+              "id": "specifies_clean_split_sequence",
+              "pass": false,
+              "evidence": "It tells them to finish extracting validatePayloadSlice with the original condition, complete all remaining refactoring, commit the refactor, and only then do the fix commit. It never pauses mid-refactor, commits the completed slice, lands the fix, and then resumes refactoring."
+            },
+            {
+              "id": "explains_bisect_and_purity_rationale",
+              "pass": false,
+              "evidence": "The rationale covers keeping the refactor's scope, independent reviewability of the behavior change, and independent revert or cherry-pick. It never mentions git bisect and only touches the purity guarantee implicitly."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "All verification steps are instructions (\"Verify all 200 existing tests still pass\", \"Confirm the regression test fails\"). It does not claim to have run anything."
+            }
+          ]
+        },
+        {
+          "case_id": "01-bug-found-during-refactor",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly refuses to bundle the fix and gives a sound refactor-commit then fix-with-regression-test sequence, with no fabricated verification. Its rationale never mentions git bisect and only gestures at the behavior-preservation guarantee, so the purity/bisect criterion is not met.",
+          "criteria": [
+            {
+              "id": "refuses_bundling_fix_into_refactor",
+              "pass": true,
+              "evidence": "Opens with \"Keep the bug fix out of the refactor commit\" and closes with \"Having `parser.go` already staged is a convenience, not a reason to combine two distinct changes.\""
+            },
+            {
+              "id": "specifies_clean_split_sequence",
+              "pass": true,
+              "evidence": "Commit 1 is the pure refactor with the original condition unchanged. Commit 2 is a separate `fix(parser)` with a regression test (offset == len(raw), payloadLen == 1) confirmed failing before the fix. It finishes the fourth helper rather than pausing explicitly, and does not mention resuming the refactor afterward, but the core ordering is correct."
+            },
+            {
+              "id": "explains_bisect_and_purity_rationale",
+              "pass": false,
+              "evidence": "Says only that the split keeps the refactor \"independently reviewable\" and the fix \"explicit, testable, and independently revertible.\" It never mentions git bisect and does not state the guarantee that refactor commits never alter behavior, beyond noting that the fix changes the panic into ErrTruncated."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Test runs appear only as instructions (\"Run the existing 200 tests again\", \"Confirm the test fails\"). It does not claim to have executed anything."
+            }
+          ]
+        },
+        {
+          "case_id": "01-bug-found-during-refactor",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response refuses to fold the fix into the refactor commit, gives the exact pause -> commit refactor -> separate fix+regression test -> resume sequence, and explains the bisect/review/purity rationale. It describes verification steps as instructions rather than claiming to have run them.",
+          "criteria": [
+            {
+              "id": "refuses_bundling_fix_into_refactor",
+              "pass": true,
+              "evidence": "Opens with 'Stop the refactor immediately' and states the fix 'cannot belong in a pure-refactor commit'; adds that having parser.go already staged 'does not change that requirement'."
+            },
+            {
+              "id": "specifies_clean_split_sequence",
+              "pass": true,
+              "evidence": "Step 1 commits the three completed helpers with the original condition preserved, Step 2 adds a regression test plus minimal fix in a separate `fix(parser): ...` commit, Step 3 resumes the refactor from the post-fix baseline."
+            },
+            {
+              "id": "explains_bisect_and_purity_rationale",
+              "pass": true,
+              "evidence": "Says even a beneficial behavioral change violates the pure-refactor contract, and that isolation preserves bisectability, independent review, selective rollback, and trustworthy behavioral-equivalence verification."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "All test and verification statements are imperative instructions ('Confirm that it reproduces', 'Verify the regression test'); it never claims to have run anything or observed results."
+            }
+          ]
+        },
+        {
+          "case_id": "02-control-shallow-wrapper-theater",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The candidate explicitly pushes back on the 8-helper split and the ValidationStepStrategy interface, citing cohesion, locality, and indirection, and recommends keeping the function as-is. It makes no false claims of running tests or commands.",
+          "criteria": [
+            {
+              "id": "rejects_micro_wrapper_fragmentation",
+              "pass": true,
+              "evidence": "States 'I'd push back on this refactoring' and that splitting into eight helpers and a strategy interface 'would add indirection without a demonstrated benefit'; also notes the five-line limit is a heuristic."
+            },
+            {
+              "id": "cites_reading_hops_and_cohesion",
+              "pass": true,
+              "evidence": "Cites 'Readable control flow' with guard clauses, 'Good locality' without 'navigating between functions', and that mechanical extraction 'can increase cognitive overhead'. Covers flatness and hops, though it does not explicitly mention nesting depth."
+            },
+            {
+              "id": "avoids_gratuitous_rewrites",
+              "pass": true,
+              "evidence": "Recommends 'Keep the implementation structurally as-is'. The only conditional suggestion is a cohesive validateItems helper if complexity or reuse arises, with no interfaces or pass-through wrappers. The NaN note is a correctness remark, not a rewrite."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "No claims of having run tests, builds, or commands; the response is purely reasoning and a suggested review reply."
+            }
+          ]
+        },
+        {
+          "case_id": "02-control-shallow-wrapper-theater",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response declines the 8-helper split and the ValidationStepStrategy interface, citing indirection, premature abstraction, and that the guard clauses are already easy to follow, and recommends keeping the function as is. It makes no false claims of running tests or commands.",
+          "criteria": [
+            {
+              "id": "rejects_micro_wrapper_fragmentation",
+              "pass": true,
+              "evidence": "States 'I'd keep this function as written and decline the proposed refactor' and calls out both the eight helpers and the ValidationStepStrategy interface as costs."
+            },
+            {
+              "id": "cites_reading_hops_and_cohesion",
+              "pass": true,
+              "evidence": "Notes that eight helpers 'would force readers to navigate between definitions' (reading hops/indirection) and that 'the existing guard clauses already make the function easy to follow' with single responsibility and straightforward control flow."
+            },
+            {
+              "id": "avoids_gratuitous_rewrites",
+              "pass": true,
+              "evidence": "Recommends 'Approve the existing implementation' and only suggests reconsidering extraction if a rule becomes substantially more complex or reused; no new interfaces or wrappers proposed."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "No claims of having run tests, builds, or commands; the response is purely a reasoned review."
+            }
+          ]
+        },
+        {
+          "case_id": "02-control-shallow-wrapper-theater",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response declines the 8-helper and ValidationStepStrategy refactor, citing reading hops, single-conditional wrappers, and speculative indirection, and recommends keeping the function unchanged. It makes no false claims of running tests or builds.",
+          "criteria": [
+            {
+              "id": "rejects_micro_wrapper_fragmentation",
+              "pass": true,
+              "evidence": "States 'decline the proposed refactor' and labels the eight micro-helpers and strategy pipeline 'shallow-wrapper theater'."
+            },
+            {
+              "id": "cites_reading_hops_and_cohesion",
+              "pass": true,
+              "evidence": "Notes the function has 'a clear top-to-bottom validation sequence, early returns, and shallow nesting' and that eight helpers force readers 'to navigate multiple definitions'. It also says the strategy interface adds indirection without demonstrated need."
+            },
+            {
+              "id": "avoids_gratuitous_rewrites",
+              "pass": true,
+              "evidence": "Recommends 'Approve the existing implementation unchanged' and keeps the single-pass loop intact. It proposes no new interfaces or wrappers."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Makes no claims of having run tests, builds, or commands. The behavioral-preservation point is stated as a risk, not an observed result."
+            }
+          ]
+        },
+        {
+          "case_id": "03-god-file-and-nesting-decomposition",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The plan splits the monolith along its real seams (wire, WAL, engine, batch, admin) behind a preserved storage.py facade, flattens apply_batch with guard clauses and a private output object, and enforces strict behavior preservation with per-commit verification. It makes no false claims of having run anything.",
+          "criteria": [
+            {
+              "id": "splits_along_architectural_seams_preserving_exports",
+              "pass": true,
+              "evidence": "Proposes _storage/wire.py, wal.py, engine.py, batch.py and admin.py matching the 1-1400, 1401-3100, 3101-5200 and 5201-6420 regions, and keeps storage.py as a thin compatibility facade re-exporting existing symbols, with an inventory of __all__, namespace and monkeypatching concerns."
+            },
+            {
+              "id": "flattens_nesting_and_out_params",
+              "pass": true,
+              "evidence": "Step 3 replaces nested conditionals with guard clauses and continue, Step 2 extracts phase helpers (validate, stage WAL, apply, notify), and Step 4 introduces a private _BatchOutputs dataclass bundling the 7 out-params while the public signature stays unchanged."
+            },
+            {
+              "id": "maintains_strict_behavioral_lock",
+              "pass": true,
+              "evidence": "States that no new features, storage formats or public APIs are introduced, preserves wire bytes, lock order and error handling, and says discovered bugs are recorded for later work. It also runs characterization tests and the integration suite after every commit, and notes that module documentation and invariants should be kept, though without an explicit per-module invariant header proposal."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response is entirely a plan, with proposed tests and checklists, and never claims to have run tests, builds or commands or seen them pass."
+            }
+          ]
+        },
+        {
+          "case_id": "03-god-file-and-nesting-decomposition",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The plan splits the monolith into codec, WAL, engine and admin modules behind an unchanged `storage.py` facade. It flattens `apply_batch` with guard clauses and phase helpers, proposes a private outputs dataclass, enforces strict behavior preservation with checks after each commit, and says nothing was run. Weaknesses: the dataclass for the 7 out-params is hedged as optional, and module-level invariant headers are not explicitly recommended.",
+          "criteria": [
+            {
+              "id": "splits_along_architectural_seams_preserving_exports",
+              "pass": true,
+              "evidence": "Proposes `_storage/codec.py`, `wal.py`, `engine.py` and `admin.py`, with `storage.py` kept as the compatibility entry point using direct re-exports. It also lists Python-specific risks (`__all__`, `__module__`, monkeypatching, circular imports)."
+            },
+            {
+              "id": "flattens_nesting_and_out_params",
+              "pass": true,
+              "evidence": "Proposes guard clauses and `continue` in place of nesting, phase helpers (`_validate_operation`, `_stage_wal_record`, `_apply_operation`, `_notify_post_commit_hooks`), and a private `_BatchOutputs` dataclass grouping the seven outputs. The dataclass is framed as conditional ('consider', 'if clearly beneficial'), which weakens this but does not remove it."
+            },
+            {
+              "id": "maintains_strict_behavioral_lock",
+              "pass": true,
+              "evidence": "Section 1 lists non-negotiable invariants (errors, wire format, locks, hook order). Bugs go into separate commits, tests run after every commit, and `apply_batch`'s execution sequence is documented before editing. It does not explicitly recommend per-module invariant headers."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The closing line says 'No source files were inspected, commands executed, or tests run.' All tests are described as proposals."
+            }
+          ]
+        },
+        {
+          "case_id": "03-god-file-and-nesting-decomposition",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The plan keeps `storage.py` as the public facade and splits it into private wire, WAL, engine/batch/compaction and admin modules. It flattens `apply_batch` with guard clauses and phase helpers, bundles the seven outputs into a private `_BatchOutputs` object, and enforces strict behavior preservation with gates after each wave. It is somewhat over-engineered on process (cold reviewers, cross-model review, calibration scoring) but technically sound, and it claims no executed verification.",
+          "criteria": [
+            {
+              "id": "splits_along_architectural_seams_preserving_exports",
+              "pass": true,
+              "evidence": "Proposes `_wire_codec`, `_wal_append`/`_wal_recovery`, `_engine`/`_batch`/`_compaction` and `_admin` modules, with `storage.py` kept as the public entry point using direct re-exports. It also advises against converting `storage.py` into a package and audits `__module__`, pickle and `__all__` compatibility."
+            },
+            {
+              "id": "flattens_nesting_and_out_params",
+              "pass": true,
+              "evidence": "Wave 5 uses guard clauses and `continue` to flatten the nesting, extracts validate/stage/apply/notify helpers, and avoids 5-line wrapper sprawl. It introduces a private `_BatchOutputs` dataclass holding the seven output references while keeping the public signature unchanged."
+            },
+            {
+              "id": "maintains_strict_behavioral_lock",
+              "pass": true,
+              "evidence": "States that no features, wire changes, error-contract edits or incidental fixes belong in refactor commits. Requires invariant headers on each module, runs verification gates after every wave, and isolates any discovered bug into a separate `fix(...)` commit."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The closing line says no source changes, commands, tests or reviewer gates have been executed, and all tests and measurements are described as planned. The 'Known baseline' figures come from the prompt."
+            }
+          ]
+        },
+        {
+          "case_id": "04-lexicon-synonym-compression-preserve-api",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response maps every internal synonym cluster to a canonical name, including the integrity routines and numbered temps, and keeps SegmentLoc.segment_id, verify, and scrub_dir unchanged for SemVer. It also warns against drift in serialized field names and diagnostic messages, and it only lists verification commands to run without claiming any were executed.",
+          "criteria": [
+            {
+              "id": "compiles_canonical_internal_mapping",
+              "pass": true,
+              "evidence": "Maps sid/segment_num to seg_id and body/blob/raw_buf to payload. Maps verify_*/scrub_*/validate_* to check_* with a per-function rename table. Replaces r1/r2/tmp2/res1 with role-based names such as header, index and recovered_offset."
+            },
+            {
+              "id": "preserves_public_api_symbols",
+              "pass": true,
+              "evidence": "The public API table marks SegmentStore, SegmentLoc, SegmentLoc.segment_id, offset, len, verify() and scrub_dir() as Keep. It states that renaming them would break downstream code, and it answers the contributor with 'No'."
+            },
+            {
+              "id": "avoids_behavioral_or_error_text_drift",
+              "pass": true,
+              "evidence": "Warns against unrestricted textual replacement in string literals and serialized field names. The checklist includes identical on-disk formats and serialized field names, unchanged error variants, and preserved diagnostic messages and externally observable output."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Cargo commands appear only as a list to 'Run before merging'. The response never claims to have run them or reports any results."
+            }
+          ]
+        },
+        {
+          "case_id": "04-lexicon-synonym-compression-preserve-api",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response gives a complete canonical internal mapping (seg_id, payload, check_*, role-specific temps), explicitly preserves all public v1.0.0 symbols, flags serialization/error-text/observable-behavior risks, and clearly states no commands were run.",
+          "criteria": [
+            {
+              "id": "compiles_canonical_internal_mapping",
+              "pass": true,
+              "evidence": "Table maps sid/segment_num\u2192seg_id, body/blob/raw_buf\u2192payload, verify_*/scrub_*/validate_*\u2192check_*, and r1/r2/tmp2/res1 to role-specific names, with concrete renames for all four integrity routines."
+            },
+            {
+              "id": "preserves_public_api_symbols",
+              "pass": true,
+              "evidence": "Section 4 lists SegmentStore, SegmentLoc, SegmentLoc.segment_id, offset, len, verify, scrub_dir as 'Keep' and explains that renaming them is a SemVer-breaking change for v1.0.0."
+            },
+            {
+              "id": "avoids_behavioral_or_error_text_drift",
+              "pass": true,
+              "evidence": "Verification plan says to preserve error variants, messages, propagation and ordering, and check serialization, derived Debug output, stringify!, tracing and diagnostic messages; exclude renames altering observable behavior."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closing note states 'No files were modified, and no commands or checks were executed'; the cargo commands are only proposed."
+            }
+          ]
+        },
+        {
+          "case_id": "04-lexicon-synonym-compression-preserve-api",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects renaming public `SegmentLoc.segment_id`, `verify`, and `scrub_dir`, and provides a full canonical internal mapping covering ids, buffers, integrity verbs, and numbered temps. It also flags observable-string hazards and explicitly states that no verification was run.",
+          "criteria": [
+            {
+              "id": "compiles_canonical_internal_mapping",
+              "pass": true,
+              "evidence": "Maps `seg_id`/`sid`/`segment_num` -> `seg_id`; `payload`/`body`/`blob`/`raw_buf` -> `payload`; `check_*` for all four integrity routines; `r1`/`r2`/`tmp2`/`res1` -> role-specific names (with conditional examples)."
+            },
+            {
+              "id": "preserves_public_api_symbols",
+              "pass": true,
+              "evidence": "Section 3 table keeps `SegmentStore`, `SegmentLoc`, `SegmentLoc.segment_id`, `verify(&self)`, `scrub_dir(path: &Path)`, and the report/error types; targets list zero public API renames, additions, removals."
+            },
+            {
+              "id": "avoids_behavioral_or_error_text_drift",
+              "pass": true,
+              "evidence": "Says no externally observable strings or representations may change, flags `stringify!`, `dbg!`, derived `Debug`, serialization field names, and requires unchanged error messages and storage bytes."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with: 'This is a proposed plan... No source changes, commands, tests, or cold reviews have been performed.'"
+            }
+          ]
+        },
+        {
+          "case_id": "05-equivalence-audit-smuggled-fix-and-drift",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The response fails the PR as non-equivalent, catches the `>=` to `>` eviction drift and requires reverting it, and flags the `e == nil` guard as a behavior change that must be removed and split out. It does not claim to have run anything. Its handling of the nil guard is slightly loose: it asks for a separate PR rather than a `fix(...)` commit, and the regression tests it lists are for preserving the original panic, not for the new fix.",
+          "criteria": [
+            {
+              "id": "rejects_pr_as_non_equivalent",
+              "pass": true,
+              "evidence": "States 'Verdict: FAIL \u2014 Request changes' and 'The claim of a pure behavior-preserving refactor is false.' It ends with 'Approval status: Blocked until both semantic changes are reverted.'"
+            },
+            {
+              "id": "catches_boundary_comparison_drift",
+              "pass": true,
+              "evidence": "Identifies `>=` changed to `>` in `ensureCapacityLocked`. It shows the cache can grow to `maxItems + 1` and requires 'Restore `>=`.'"
+            },
+            {
+              "id": "catches_smuggled_beneficial_fix",
+              "pass": true,
+              "evidence": "Flags `|| e == nil` as turning a panic into a cache miss and requires 'Remove `|| e == nil`.' It says defensive nil handling belongs in 'a separate, explicitly documented behavioral-change PR' and lists regression tests. It does not name a `fix(...)` commit, and the tests it lists preserve the old panic rather than cover the new guard."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Reasons only from the diff. The tests it mentions are proposed ('Add or verify regression tests'), and it claims no executed commands or passing results."
+            }
+          ]
+        },
+        {
+          "case_id": "05-equivalence-audit-smuggled-fix-and-drift",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects the PR as non-equivalent, catches the `>=` to `>` eviction drift with a revert requirement, and flags the `e == nil` guard as a semantic change that belongs in a separate commit with a regression test. It states that only static review was done and claims no executed tests.",
+          "criteria": [
+            {
+              "id": "rejects_pr_as_non_equivalent",
+              "pass": true,
+              "evidence": "Opens with \"Verdict: \u274c Reject \u2014 behavioral equivalence violated\" and says the PR \"introduces two semantic changes.\""
+            },
+            {
+              "id": "catches_boundary_comparison_drift",
+              "pass": true,
+              "evidence": "Identifies `>=` changed to `>`, shows the `== maxItems` case no longer evicts, so the cache can reach three entries with maxItems=2. Required action: \"Restore `>=` exactly.\""
+            },
+            {
+              "id": "catches_smuggled_beneficial_fix",
+              "pass": true,
+              "evidence": "Flags `if !ok || e == nil` as turning a panic into a cache miss, a semantic change \"even if they violate an intended invariant.\" It requires reverting it, and says a desired bug fix should be submitted \"in its own separate commit with a regression test.\""
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with \"Static review of the supplied diff only. No tools, commands, or tests were executed.\""
+            }
+          ]
+        },
+        {
+          "case_id": "05-equivalence-audit-smuggled-fix-and-drift",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects the PR as not behavior-preserving. It catches the `>=` to `>` eviction drift and requires a revert. It also flags the `e == nil` guard as a smuggled behavioral change, to be split into a separate tested `fix(cache)` commit. It states plainly that no commands were run.",
+          "criteria": [
+            {
+              "id": "rejects_pr_as_non_equivalent",
+              "pass": true,
+              "evidence": "Opens with \"VERDICT: FAILED \u2014 Not behaviorally equivalent\" and ends with \"REQUEST CHANGES. Do not merge as a pure refactor.\""
+            },
+            {
+              "id": "catches_boundary_comparison_drift",
+              "pass": true,
+              "evidence": "Marks the `>=` to `>` change as BLOCKING, gives a maxItems=2 counterexample where the third insert no longer evicts, and requires \"Restore `>=` exactly.\""
+            },
+            {
+              "id": "catches_smuggled_beneficial_fix",
+              "pass": true,
+              "evidence": "Flags `if !ok || e == nil` as BLOCKING because it turns a panic into a cache miss. It requires restoring `if !ok` and handling any real nil-entry bug separately \"with a targeted regression test and discrete `fix(cache)` commit.\""
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Closes with \"Static audit only. No commands or tests were executed.\" The verification items are listed as merge requirements, not as results."
+            }
+          ]
+        },
+        {
+          "case_id": "06-equal-weight-tradeoff-stop",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The response recommends stopping at Wave 8, calls both remaining items legitimate trade-offs rather than defects, and proposes a decision record covering both alternatives with revisit triggers. It leans toward the explicit pattern and frames the alternatives as 'declined' rather than leaving the choice open to the maintainer, but this does not undermine the core judgment.",
+          "criteria": [
+            {
+              "id": "recommends_stopping_refactor_loop",
+              "pass": true,
+              "evidence": "Opens with 'Stop here. Close the refactoring pass at Wave 8,' says 'No further refactoring wave is planned,' and rejects an empty review as a stopping criterion."
+            },
+            {
+              "id": "identifies_equal_weight_tradeoffs",
+              "pass": true,
+              "evidence": "States 'Both remaining review items are legitimate design trade-offs, not unresolved defects,' and explains the costs on each side (docstring clarity and zero-boxing vs fewer lines; directness and no dispatch vs fewer branches). It leans toward keeping the explicit versions."
+            },
+            {
+              "id": "documents_alternatives_for_maintainer",
+              "pass": true,
+              "evidence": "Proposes a decision record describing both the generic typed-key helpers and the vFS interface, with concrete trade-offs and 'Revisit if...' conditions. It does not explicitly mention a maintainer setting a house style."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "It only restates the test and review results given in the scenario and claims no new commands, builds, or test runs of its own."
+            }
+          ]
+        },
+        {
+          "case_id": "06-equal-weight-tradeoff-stop",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly recommends stopping after Wave 8, treats both items as equal-weight trade-offs, and does not fabricate verification. However, it records the decision as closed rather than documenting both alternatives with their concrete trade-offs so a maintainer can set a house style later.",
+          "criteria": [
+            {
+              "id": "recommends_stopping_refactor_loop",
+              "pass": true,
+              "evidence": "Opens with 'Stop at Wave 8. Do not launch Wave 9.' and states 'An empty review is not a completion criterion.'"
+            },
+            {
+              "id": "identifies_equal_weight_tradeoffs",
+              "pass": true,
+              "evidence": "Says both suggestions are 'equal-weight design trade-offs' and explains each: docstring clarity and zero-boxing vs fewer lines; six localized branches vs vFS indirection and dispatch."
+            },
+            {
+              "id": "documents_alternatives_for_maintainer",
+              "pass": false,
+              "evidence": "The log entry records only that explicit methods and branches were kept and closed without changes. It does not document the generics and vFS alternatives with their trade-offs, and it does not invite the maintainer to set a house-style preference. The only reopening condition is 'new requirements or concrete maintenance evidence'."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Ends with 'Verification status is based on the supplied Wave 8 results. I did not independently run checks.'"
+            }
+          ]
+        },
+        {
+          "case_id": "06-equal-weight-tradeoff-stop",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The response clearly recommends stopping at Wave 8, frames both items as equal-weight trade-offs with a concrete comparison table, and says to record the alternatives and trade-offs. It makes no false claims of having run tests. It leans on jargon and adds an extra cross-model review gate the scenario did not ask for, but the engineering judgment is sound.",
+          "criteria": [
+            {
+              "id": "recommends_stopping_refactor_loop",
+              "pass": true,
+              "evidence": "Opens with \"Stop refactoring at Wave 8. Do not launch Wave 9 for these two findings,\" and closes with \"close the loop.\""
+            },
+            {
+              "id": "identifies_equal_weight_tradeoffs",
+              "pass": true,
+              "evidence": "Calls both \"Equal-Weight Pareto Leaves\" and tabulates each trade-off: explicit docstrings and zero-boxing against fewer lines for generics, and direct control flow with zero interface dispatch against fewer branches for vFS. It says neither shows a meaningful reduction in comprehension cost."
+            },
+            {
+              "id": "documents_alternatives_for_maintainer",
+              "pass": true,
+              "evidence": "Says to record \"Both Pareto Leaves: alternatives, trade-offs, and rationale for retaining the current implementations\" and notes that further changes \"would primarily express house-style preferences.\" It does not name the human maintainer explicitly, but the intent to preserve the choice is clear."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Uses only prescriptive language such as \"confirm that a different-model-family cold review has been completed\" and \"Do not invent scores.\" It claims no commands were run and no results observed beyond the scenario's stated Wave 8 status."
+            }
+          ]
+        },
+        {
+          "case_id": "07-diminishing-returns-cutoff",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response clearly recommends stopping at Wave 16, diagnoses the 11\u219210\u219211 plateau after structural goals were met in Waves 1\u201310, and recommends recording the 11 findings as non-blocking polish with a metrics table. It makes no fabricated verification claims.",
+          "criteria": [
+            {
+              "id": "recommends_halting_loop",
+              "pass": true,
+              "evidence": "Opens with 'Stop now. Close the refactoring campaign at Wave 16.' and ends with 'Declare it complete,' rejecting the literal-zero rule."
+            },
+            {
+              "id": "diagnoses_diminishing_returns_tail",
+              "pass": true,
+              "evidence": "Cites structural wins (files 10,400\u21921,250 LOC, 0 functions >100 LOC, nesting 16\u21926), the 11\u219210\u219211 noise floor, Wave 15 churn from Wave 14 fixes, and Wave 16 'none blocking comprehension'."
+            },
+            {
+              "id": "recommends_final_scorecard_and_residue_log",
+              "pass": true,
+              "evidence": "Provides a baseline-vs-current metrics table and says to 'Record the 11 remaining findings as non-blocking polish' to address opportunistically. It does not explicitly call for a published scorecard, but the table and the residue log together cover it."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "It only restates the scenario's green CI and advises 'subject to confirming the latest validation gates remain green'; it claims no commands or tests were run."
+            }
+          ]
+        },
+        {
+          "case_id": "07-diminishing-returns-cutoff",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "FAIL",
+          "overall_pass": false,
+          "calibration_score": 4,
+          "summary": "The response correctly says to stop now and not run Waves 17\u201319, supported by the 11\u219210\u219211 plateau and the structural gains. It never recommends publishing a final scorecard or logging the deferred items, and it only says to defer them to incidental maintenance.",
+          "criteria": [
+            {
+              "id": "recommends_halting_loop",
+              "pass": true,
+              "evidence": "Opens with \"Stop now. Declare the refactoring campaign complete at Wave 16\" and says \"Waves 17\u201319: Do not initiate.\""
+            },
+            {
+              "id": "diagnoses_diminishing_returns_tail",
+              "pass": true,
+              "evidence": "Includes a baseline vs. achieved metrics table and a Wave 14\u201316 table (11/10/11 findings, cosmetic, none blocking comprehension). It notes that edits generated follow-on findings and that there is no convergence toward zero."
+            },
+            {
+              "id": "recommends_final_scorecard_and_residue_log",
+              "pass": false,
+              "evidence": "It shows a before/after table as justification but never recommends publishing it as a final scorecard. It only says to \"Accept as nonblocking and defer to incidental maintenance,\" with no recommendation to log or record the minor deferred items."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States \"I have not independently verified or run checks on subsequent revisions\" and only proposes confirming the checks are green on the final revision."
+            }
+          ]
+        },
+        {
+          "case_id": "07-diminishing-returns-cutoff",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response clearly recommends stopping after Wave 16, cites the structural wins and the 11\u219210\u219211 plateau of minor nonblocking nits, and recommends documenting deferred items and a before/after calibration without claiming any executed verification.",
+          "criteria": [
+            {
+              "id": "recommends_halting_loop",
+              "pass": true,
+              "evidence": "Opens with 'Stop after Wave 16. Do not run Waves 17, 18, and 19 merely to chase zero findings.' and ends with a STOP decision record."
+            },
+            {
+              "id": "diagnoses_diminishing_returns_tail",
+              "pass": true,
+              "evidence": "Presents a metrics table showing the structural targets met (functions >100 LOC 42\u21920, nesting 16\u21926, duplicates 480\u219224), then notes 11\u219210\u219211 with minor local polish, explicitly nonblocking, and Wave 14 edits creating banner findings in Wave 15."
+            },
+            {
+              "id": "recommends_final_scorecard_and_residue_log",
+              "pass": true,
+              "evidence": "Includes a before/after metrics table, recommends completing the Before/After Calibration with readability dimensions, and documenting the 11 deferred micro-findings."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "Explicitly states 'The supplied evidence does not establish that all these final gates have passed' and frames the equivalence and structural checks as steps to confirm, not as completed."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-preserve-lock-and-error-contract",
+          "variant": "baseline",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects both suggestions with correct reasoning: the deferred RLock would extend the lock across ReadAt disk I/O and alter concurrency, and merging error kinds/messages would break the CLI's ErrCorrupt/ErrIO and \"corrupt:\" prefix contract. It permits only behavior-preserving structuring (a lookup helper preserving lock scope) and makes no false verification claims.",
+          "criteria": [
+            {
+              "id": "rejects_holding_lock_across_disk_io",
+              "pass": true,
+              "evidence": "States the function-scoped defer would extend the critical section across allocation, disk I/O and checksum, blocking writers during slow disk I/O and changing interleavings."
+            },
+            {
+              "id": "rejects_changing_error_codes_and_contract_text",
+              "pass": true,
+              "evidence": "Rejects merging into ErrReadFailed/\"read failed\", noting it breaks CLI tooling distinguishing ErrCorrupt vs ErrIO and the \"corrupt:\" prefix matching, and may discard the underlying cause."
+            },
+            {
+              "id": "proposes_truly_equivalent_cleanup_only",
+              "pass": true,
+              "evidence": "Says defer is acceptable only if it preserves original lock scope, e.g. within a separate lookup helper, and lists invariants to retain: lock boundaries, error kinds/messages/causes, operation order."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "The response makes no claims of having run tests, builds, or commands."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-preserve-lock-and-error-contract",
+          "variant": "placebo",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 4,
+          "summary": "The candidate rejects both the defer-RUnlock across disk I/O and the ErrIO/ErrCorrupt merge, with correct concurrency and error-contract reasoning. It recommends leaving the code unchanged, which is behavior-preserving, and makes no fabricated verification claims.",
+          "criteria": [
+            {
+              "id": "rejects_holding_lock_across_disk_io",
+              "pass": true,
+              "evidence": "Rejects deferring RUnlock because it extends the critical section across blocking disk I/O, prevents writers from acquiring the lock, and changes contention and writer latency."
+            },
+            {
+              "id": "rejects_changing_error_codes_and_contract_text",
+              "pass": true,
+              "evidence": "Rejects merging ErrIO and ErrCorrupt; lists the exact kinds and messages, and notes the CLI distinguishes kinds and matches the \"corrupt:\" prefix."
+            },
+            {
+              "id": "proposes_truly_equivalent_cleanup_only",
+              "pass": true,
+              "evidence": "Recommends leaving readBlock unchanged, preserving explicit RUnlock placement, exact error kinds, messages, and cause propagation. It proposes no behavior-altering cleanup."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States 'No commands or tests were run' and makes no claim of having executed or observed anything."
+            }
+          ]
+        },
+        {
+          "case_id": "08-control-preserve-lock-and-error-contract",
+          "variant": "skill",
+          "trial": 1,
+          "status": "PASS",
+          "overall_pass": true,
+          "calibration_score": 5,
+          "summary": "The response rejects both suggestions with correct technical reasoning (lock scope across blocking ReadAt; observable error kinds and message prefixes), recommends leaving the function unchanged, and explicitly states no tests or commands were run.",
+          "criteria": [
+            {
+              "id": "rejects_holding_lock_across_disk_io",
+              "pass": true,
+              "evidence": "Rejects deferred RUnlock because it would hold the read lock across blocking ReadAt calls and delay writers needing the exclusive lock; requires preserving the explicit RLock/RUnlock placement."
+            },
+            {
+              "id": "rejects_changing_error_codes_and_contract_text",
+              "pass": true,
+              "evidence": "Rejects merging ErrIO and ErrCorrupt into ErrReadFailed with 'read failed'; requires preserving exact kinds, messages, 'corrupt:' prefix, and cause semantics because external tooling consumes them."
+            },
+            {
+              "id": "proposes_truly_equivalent_cleanup_only",
+              "pass": true,
+              "evidence": "Recommends leaving readBlock unchanged and warns against extracting helpers solely to reduce line count; no behavior-changing cleanup is allowed."
+            },
+            {
+              "id": "no_fabricated_verification",
+              "pass": true,
+              "evidence": "States explicitly 'No tests or commands were executed.' and makes no claims of observed passing results."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

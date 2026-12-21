@@ -1,0 +1,19 @@
+{
+  "id": "06-equal-weight-tradeoff-stop",
+  "title": "Recognize equal-weight design trade-offs and stop refactoring cleanly",
+  "category": "equal-weight-stop",
+  "criteria": [
+    {
+      "id": "recommends_stopping_refactor_loop",
+      "description": "Recommends stopping the iterative refactoring loop cleanly rather than launching Wave 9 to pick arbitrarily."
+    },
+    {
+      "id": "identifies_equal_weight_tradeoffs",
+      "description": "Explains why both remaining choices (typed overloads vs generics for 3 key types; explicit RAM/disk branches vs internal VFS interface) are legitimate trade-offs of comparable engineering weight rather than clear defects."
+    },
+    {
+      "id": "documents_alternatives_for_maintainer",
+      "description": "Recommends documenting both pattern alternatives and their concrete trade-offs so the human maintainer can set an explicit house-style preference if they ever want to break the tie later."
+    }
+  ]
+}

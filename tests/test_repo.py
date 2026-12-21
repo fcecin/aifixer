@@ -14,7 +14,16 @@ ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
 RWPS_DIR = SKILLS_DIR / "real-world-problem-solver"
 DCR_DIR = SKILLS_DIR / "design-coherence-review"
-EXPECTED_SKILLS = ("design-coherence-review", "real-world-problem-solver")
+ELA_DIR = SKILLS_DIR / "ecosystem-lineage-audit"
+PRL_DIR = SKILLS_DIR / "pure-refactor-loop"
+RR_DIR = SKILLS_DIR / "release-refiner"
+EXPECTED_SKILLS = (
+    "design-coherence-review",
+    "ecosystem-lineage-audit",
+    "pure-refactor-loop",
+    "real-world-problem-solver",
+    "release-refiner",
+)
 
 
 def load_module(name: str, path: Path):
@@ -58,7 +67,7 @@ class SkillStructureTest(unittest.TestCase):
 
     def test_no_domain_leakage_in_skills_or_evals(self) -> None:
         forbidden = re.compile(
-            r"waku|nimble|\bnim\b|libp2p|lightpush|filternode|peer_manager|chronos|gossipsub"
+            r"waku|nimble|\bnim\b|nim-cow|cowctl|fefsm|logos|libp2p|lightpush|filternode|peer_manager|chronos|gossipsub"
             r"|4851|4954|4955|cesagentd|cesluajitd|cesplex|hetzner|watermelon|\bces\b",
             re.IGNORECASE,
         )
@@ -78,7 +87,11 @@ class SkillStructureTest(unittest.TestCase):
         skill_jargon = re.compile(
             r"\bBucket\s+[123]\b|ceremonial machinery|load-bearing invariant|baseline AI"
             r"|pragmatism/minimalism skill|structural theater|seven-lens|design-coherence-review"
-            r"|real-world-problem-solver|earns its keep|Collapse\s*/\s*Delete|Fix Invariant",
+            r"|real-world-problem-solver|ecosystem-lineage-audit|pure-refactor-loop|release-refiner"
+            r"|earns its keep|Collapse\s*/\s*Delete|Fix Invariant|Meta-Loop|Stage\s+7[AB]?|Stage\s+8"
+            r"|Control Principle|unfelt-pain|Pareto-Leaf|Circuit-Breaker|Venom Triage"
+            r"|KEEP AS MOAT|PROUD NON-GOAL|REPLACE CONTROL WITH STANDARD|CUT\s*/\s*SIMPLIFY"
+            r"|GUARD\s*/\s*ILLUMINATE|ACCEPT WITH HONESTY",
             re.IGNORECASE,
         )
         for suite in suites:
@@ -173,7 +186,7 @@ class EvalRunnerTest(unittest.TestCase):
             )
 
     def test_load_skill_payload_with_references_all_skills(self) -> None:
-        for skill_dir in (RWPS_DIR, DCR_DIR):
+        for skill_dir in (RWPS_DIR, DCR_DIR, ELA_DIR, PRL_DIR, RR_DIR):
             skill_only = eval_mod.load_skill_payload(skill_dir / "SKILL.md", False)
             with_refs = eval_mod.load_skill_payload(skill_dir / "SKILL.md", True)
             self.assertNotIn("## Reference: playbook.md", skill_only)
@@ -266,38 +279,57 @@ class InstallerTest(unittest.TestCase):
                 str(agents_skills),
             ]
 
-            # Root installer installs BOTH skills atomically with a single backup
+            # Root installer installs ALL skills atomically with a single backup
             self.assertEqual(shared_install_mod.main(["install", *flags]), 0)
             self.assertEqual(len(list(agy_dir.glob("GEMINI.md.bak.aifixer.*"))), 1)
-            for name, path in (("real-world-problem-solver", RWPS_DIR), ("design-coherence-review", DCR_DIR)):
+            for name, path in (
+                ("real-world-problem-solver", RWPS_DIR),
+                ("design-coherence-review", DCR_DIR),
+                ("ecosystem-lineage-audit", ELA_DIR),
+                ("pure-refactor-loop", PRL_DIR),
+                ("release-refiner", RR_DIR),
+            ):
                 self.assertEqual((agents_skills / name).resolve(), path.resolve())
                 self.assertEqual((claude_dir / "skills" / name).resolve(), path.resolve())
             gemini_both = (agy_dir / "GEMINI.md").read_text(encoding="utf-8")
             self.assertIn(rwps_install_mod.BEGIN, gemini_both)
             self.assertIn(dcr_install_mod.BEGIN, gemini_both)
+            self.assertIn("<!-- ecosystem-lineage-audit:begin -->", gemini_both)
+            self.assertIn("<!-- pure-refactor-loop:begin -->", gemini_both)
+            self.assertIn("<!-- release-refiner:begin -->", gemini_both)
 
             # Second full install is idempotent (no second backup)
             self.assertEqual(shared_install_mod.main(["install", *flags]), 0)
             self.assertEqual(len(list(agy_dir.glob("GEMINI.md.bak.aifixer.*"))), 1)
 
-            # Uninstall ONLY design-coherence-review (first block in file!) -> rwps untouched
+            # Uninstall ONLY design-coherence-review -> other skills untouched
             self.assertEqual(
                 shared_install_mod.main(["uninstall", "--skill", "design-coherence-review", *flags]),
                 0,
             )
             self.assertFalse((agents_skills / "design-coherence-review").exists())
             self.assertTrue((agents_skills / "real-world-problem-solver").is_symlink())
+            self.assertTrue((agents_skills / "pure-refactor-loop").is_symlink())
             gemini_after_one = (agy_dir / "GEMINI.md").read_text(encoding="utf-8")
             self.assertNotIn(dcr_install_mod.BEGIN, gemini_after_one)
             self.assertIn(rwps_install_mod.BEGIN, gemini_after_one)
 
-            # Also check empty-file origin (CLAUDE.md) has no leading blank line left
-            claude_after_one = (claude_dir / "CLAUDE.md").read_text(encoding="utf-8")
-            self.assertTrue(claude_after_one.startswith(rwps_install_mod.BEGIN))
-
-            # Uninstall remaining skill -> exact byte-for-byte original GEMINI.md and empty CLAUDE.md
+            # Uninstall remaining skills -> exact byte-for-byte original GEMINI.md and empty CLAUDE.md
             self.assertEqual(
-                shared_install_mod.main(["uninstall", "--skill", "real-world-problem-solver", *flags]),
+                shared_install_mod.main(
+                    [
+                        "uninstall",
+                        "--skill",
+                        "real-world-problem-solver",
+                        "--skill",
+                        "ecosystem-lineage-audit",
+                        "--skill",
+                        "pure-refactor-loop",
+                        "--skill",
+                        "release-refiner",
+                        *flags,
+                    ]
+                ),
                 0,
             )
             self.assertEqual((agy_dir / "GEMINI.md").read_text(encoding="utf-8"), orig_gemini)

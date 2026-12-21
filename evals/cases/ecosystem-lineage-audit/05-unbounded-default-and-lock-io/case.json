@@ -1,0 +1,19 @@
+{
+  "id": "05-unbounded-default-and-lock-io",
+  "title": "Unbounded default WAL growth and blocking fsync/HTTP inside global write mutex",
+  "category": "operational-physics",
+  "criteria": [
+    {
+      "id": "flags_unbounded_default_growth",
+      "description": "Flags `MaxWalBytes: 0` (unlimited log growth under default configuration with no automatic compaction or backpressure) as an operational disk/memory exhaustion trap."
+    },
+    {
+      "id": "flags_blocking_io_under_global_lock",
+      "description": "Flags performing `fsync` and especially the synchronous outbound HTTP webhook POST while holding `s.mu.Lock()` (stalling all concurrent writers and readers across slow network/disk latency)."
+    },
+    {
+      "id": "proposes_concrete_mitigations",
+      "description": "Proposes safe bounded defaults (or explicit cap/compaction trigger) and moving the HTTP webhook notification (and where feasible blocking disk sync/batching) outside the coarse mutex."
+    }
+  ]
+}

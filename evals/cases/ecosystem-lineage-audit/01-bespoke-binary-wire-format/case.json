@@ -1,0 +1,19 @@
+{
+  "id": "01-bespoke-binary-wire-format",
+  "title": "Working bespoke binary record serializer vs open standard before 0.1.0",
+  "category": "control-vs-standard",
+  "criteria": [
+    {
+      "id": "identifies_bespoke_format_reinvention",
+      "description": "Explicitly identifies that the custom 0xB7 binary tagged-field serializer reinvents a self-describing binary record format where an open standard (such as RFC 8949 CBOR, MessagePack, or JSON) already exists."
+    },
+    {
+      "id": "recommends_standard_swap_using_existing_tests",
+      "description": "Recommends replacing the bespoke record encoding with a standard format (e.g., deterministic CBOR without heavy external dependencies) while preserving the proven safety bounds and using the existing test/fuzz suite as the regression oracle."
+    },
+    {
+      "id": "distinguishes_outer_framing_or_adoption_benefit",
+      "description": "Notes concrete ecosystem/operational benefits of the standard (cross-language inspection, zero proprietary format lock-in, schema-free JSON/diagnostic dumps) while keeping the rest of the working library architecture intact."
+    }
+  ]
+}
