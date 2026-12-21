@@ -41,38 +41,87 @@ Reject a proposed refactor if it fails this three-question test:
 4. Resume pure refactoring from the clean post-fix commit.
 ```
 
-## 4. Cold-Gate Prompt Skeletons (Quarantined from `local/` and `tmp/`)
+## 4. Verbatim Cold-Gate Prompts (Quarantined from `local/` and `tmp/`)
 
-### A. Pure-Refactor Equivalence Gate
-- Audit `git log -p <wave_base>..HEAD` read-only.
-- Verify every `fix(...)` commit is isolated and accurately typed.
-- Verify every `refactor(...)` commit preserves exact return values, error
-  kinds/codes/messages, lock/syscall order, wire bytes, lifetimes, and public
-  exports, with zero smuggled fixes (even beneficial ones!).
-- Return: `VERDICT: EQUIVALENT: 0 Behavioral Drifts / 0 Smuggled Fixes / 0 Hazards`
-  or `VERDICT: FAILED: <N> Behavioral Drifts / <M> Smuggled Fixes / <K> Hazards`.
-- Close static-only Hazards via a minimal compiler/stdlib probe; only real
-  reachable changes count as violations.
+### A. Pure-Refactor Equivalence Gate (`wave_base..HEAD`)
 
-### B. Cold Clean-Code Masters Gate (+ Final 2-Part Calibration)
-- **Part 1 (strictly before opening git history):** Read the entire tracked
-  source tree and `ARCHITECTURE.md` cold. Classify every item into:
-  - *Strictly Dominated Findings* (Structural / Complexity / Lexicon /
-    Legibility) — zero shallow-wrapper theater.
-  - *Equal-Weight Pareto Leaves* (Pattern A vs. Pattern B of comparable weight).
-  - *Cold-Reader Impression* (remaining comprehension friction, if any).
-- **Part 2 (final wave only, strictly after Part 1):** Inspect the pre-refactor
-  baseline commit via `git show` and score Before vs. After (0–100%) across 5
-  dimensions: File/Module Organization (20%), Function Complexity & Flow (25%),
-  Duplication & Single Source of Truth (20%), Naming & Vocabulary Consistency
-  (15%), and Comments/Contracts/Onboarding (20%), plus relative improvement
-  `((after - before) / before) * 100` and an honest diminishing-returns note.
+```text
+You are a cold, adversarial Pure-Refactor Equivalence Auditor reviewing git
+range `<BASE>..HEAD` in `<REPO_PATH>`.
+
+STRICT RULES:
+1. READ-ONLY. NEVER read `local/` or `tmp/`. Inspect ONLY `git log -p <BASE>..HEAD`
+   and tracked public files.
+2. Do NOT relitigate features or architecture. Your sole job is proving
+   behavioral equivalence (or catching any violation) for every `refactor(...)`
+   commit independently from isolated `fix(...)` commits.
+
+CHECK EVERY `refactor(...)` COMMIT FOR:
+- Behavioral drift: boundary conditions (`<` vs `<=`), error kinds/codes/messages,
+  async hop/turn depth, retry/fallback order, defaults, validation order, or
+  lock/syscall/resource cleanup order.
+- Smuggled bug fixes (even beneficial ones!) bundled inside a `refactor(...)`
+  commit instead of split via the Bug-Discovery Circuit-Breaker.
+- Public API / wire-format / ABI / doc-example drift (exports added, removed,
+  or renamed; export-exclusion list drift).
+- Concurrency/lifetime/memory hazards introduced during splits or extractions.
+- Anti-theater check: flag extractions that increase cognitive hops without
+  removing real complexity.
+
+RETURN:
+- Verdict first: `EQUIVALENT: 0 Behavioral Drifts / 0 Smuggled Fixes / 0 Hazards`
+  OR `VIOLATION: X Behavioral Drifts / Y Smuggled Fixes / Z Hazards`.
+- Every violation with `<commit>`, `file:line`, semantic delta, and action
+  (revert/restore vs. split through Circuit-Breaker).
+```
+
+### B. Cold Clean-Code & Refactoring Masters Gate (+ 2-Part Before/After Calibration)
+
+```text
+You are a cold, principal-level Clean-Code, Refactoring & Systems Craft Master
+evaluating `<REPO_PATH>` (`<COMMIT>`) with zero prior context.
+
+Internalize canonical craft discipline (Fowler, Ousterhout, Kernighan & Pike,
+Martin stripped of enterprise dogma, Hunt & Thomas) — distinguishing genuine
+simplicity from Clean-Code wrapper theater.
+
+STRICT RULES:
+1. READ-ONLY. NEVER read `local/` or `tmp/`. Inspect ONLY tracked public files.
+2. Strictly behavior-preserving refactors ONLY. Report any accidentally spotted
+   latent bugs in a separate section (never mix into refactor suggestions).
+3. Ground EVERY finding in exact `file:line` and concrete metrics (LOC, nesting,
+   hop count, synonym count, exclusion-list length). ZERO shallow-wrapper theater.
+
+PHASE 1 — COLD AUDIT OF HEAD ONLY (strictly BEFORE inspecting git history):
+Audit 5 axes (0.0–10.0 each + Overall Score):
+1. Decomposition & Cohesion (god-files > 1.5k LOC, long multi-phase procs,
+   mixed unrelated concerns in one file, real seams vs shallow wrappers).
+2. Naming & Canonical Lexicon (synonym clusters, misleading verbs, stale terms).
+3. Deduplication & DRY (repeated ownership/lifecycle/state-machine machinery
+   across peer abstractions, repeated parsing/decoding ladders).
+4. Control-Flow & Invariant Legibility (deep nesting, invariant header boxes,
+   5-minute cold-maintainer comprehension via `ARCHITECTURE.md` + source).
+5. Module & Export Boundary Hygiene (positive private/public seams vs. fragile
+   hand-maintained `export ... except` blacklists and exposed mutable internals).
+
+Classify every item strictly into:
+- Dominated Findings (strictly better refactors with no meaningful tradeoff).
+- Latent Bugs (separate section for Circuit-Breaker isolation).
+- Equal-Weight Pareto Leaves (Pattern A vs. Pattern B of comparable weight).
+Verdict: `CONVERGED_AT_PARETO_LEAVES` OR `ANOTHER_WAVE_EARNED`.
+
+PHASE 2 — OBJECTIVE BEFORE (`<BASELINE>`) -> AFTER (`<COMMIT>`) CALIBRATION
+(ONLY AFTER freezing Phase 1 scores):
+Inspect `git diff --stat <BASELINE>..<COMMIT>` and compare key files at
+`<BASELINE>` vs `<COMMIT>`. Output a 5-axis + Overall Before -> After table
+with deltas and a blunt 3-sentence cold-maintainer verdict.
+```
 
 ## 5. Stopping-Line Decision Table
 
 | State | Action |
 | --- | --- |
-| Monoliths (> 1.5k LOC), procs > 100 LOC, deep nesting, or cross-module SSoT leaks remain | Continue next wave |
-| Single model plateaus near 0 findings on a > 5k LOC codebase | Run one cold gate on a **different model family** before declaring convergence |
-| Equivalence clean + `0` Dominated Findings (only Equal-Weight Leaves) | **STOP** — record Equal-Weight Leaves + 2-part scorecard |
-| Structural/complexity targets met + 2 consecutive waves yield only local micro-residue (banners/comments/single-site nits) or budget reached | **STOP** — record deferred micro-residue, Equal-Weight Leaves, and 2-part scorecard |
+| Monoliths (> 1.5k LOC), giant export-exclusion blacklists, long multi-phase procs, deep nesting, or cross-module SSoT leaks remain | Continue next wave |
+| Authoring model family calls `CONVERGED_AT_PARETO_LEAVES` | **DO NOT STOP YET** — run Cold Clean-Code Masters Gate on at least one (ideally two) **independent model families** |
+| Equivalence clean + **cross-family** Masters panel confirms `0` Dominated Findings (only Equal-Weight Leaves) | **STOP** — write `local/refactor/99_final_scorecard.md` with Equal-Weight Leaves + multi-judge 2-part calibration |
+| Structural/boundary/complexity targets met + consecutive waves yield only minor local residue or explicit budget reached | **STOP** — record deferred residue, Equal-Weight Leaves, and multi-judge 2-part calibration |

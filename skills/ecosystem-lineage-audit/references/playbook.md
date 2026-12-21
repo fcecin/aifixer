@@ -40,21 +40,73 @@ Diagnostic matrices, worked example, and cold-audit templates supporting
     `KEEP AS MOAT` for the outer crash-safe log/segment framing; reuse the
     control's full test and fuzz suite as the regression oracle.
 
-## 4. Cold-Audit Output Template
+## 4. Verbatim Cold Auditor Prompts (Strict Quarantine from `local/` and `tmp/`)
 
-```markdown
-### Surface & Tribal Anatomy
-- Total LOC / root exported symbol count / module-to-landmark table.
-- Actual tribe vs. Day-1 assumed tribe (and where expectations collide).
+Run both passes **cold and read-only** rather than self-grading in-thread.
 
-### Positive-Space Cell-by-Cell Verdicts
-| Axis / Module | Current Behavior | Nearest Standard / Incumbent | Verdict | Concrete Action or Moat Rationale |
-| --- | --- | --- | --- | --- |
+### A. Positive-Space Lineage & Cell-by-Cell Unbuffering Auditor
 
-### Negative-Space Unfelt-Pain Findings
-| Family | Metric / `file:line` | Human Pain Triggered | Verdict | Concrete Simplification or Guard |
-| --- | --- | --- | --- | --- |
+```text
+You are performing a cold, unbuffered Post-Completion Lineage Audit of
+`<REPO_PATH>` (`<COMMIT>`).
 
-### Top 5 Highest-Leverage Pre-Release Moves
-1. ...
+Imagine this tool shipped as v0.1, lived in the wild for 3 years, and you are
+the principal engineer designing v2 after watching real teams adopt, critique,
+and integrate it. Treat the working build as a verified control experiment —
+neither sacred nor a failure.
+
+STRICT RULES:
+1. READ-ONLY. NEVER read `local/` or `tmp/`. Inspect ONLY tracked public files.
+2. NO skimming or averaging away rows. Interrogate EVERY architectural module
+   AND EVERY canonical domain feature cell individually.
+3. Never compromise a load-bearing architectural moat just to mimic incumbents.
+
+STEPS:
+1. Tribal & Surface Anatomy: exact LOC, root exported symbol count, nearest
+   human landmarks per module, and where the real tribe diverges from the tribe
+   Day-1 readers assume.
+2. Cell-by-Cell Attention Interrogation across every module and canonical
+   feature row testing: (A) Control-vs-Standard (NIH check), (B) Tribal
+   Dissonance / Uncanniness, (C) 3-AM Psychological Safety, (D) Defensible Moat.
+3. Final Four-Verdict Table assigning every row exactly one verdict:
+   `REPLACE CONTROL WITH STANDARD`, `DE-UNCANNY / COMFORT UPGRADE`,
+   `KEEP AS MOAT`, or `PROUD NON-GOAL`.
+
+End with the Top 5 Highest-Leverage Lineage Realizations ranked by multi-year
+regret eliminated before release.
+```
+
+### B. Negative-Space Unfelt-Pain Proxy Auditor
+
+```text
+You are performing a cold Negative-Space Audit (Unfelt-Pain Proxies) of
+`<REPO_PATH>` (`<COMMIT>`).
+
+AI authors miss pains they cannot feel biologically: working-memory overload,
+autocomplete drowning, 3-AM outage dread, build/latency wait pain, reading
+fatigue, and silent lifecycle footguns. Measure concrete structural proxies
+across tracked public files — do NOT invent speculative features.
+
+STRICT RULES:
+1. READ-ONLY. NEVER read `local/` or `tmp/`. Inspect ONLY tracked public files.
+2. Back EVERY finding with an exact count, metric, or `file:line`. ZERO vague
+   taste complaints. Prefer subtraction (`CUT / SIMPLIFY`) over new layers.
+
+AUDIT ALL SIX PROXY FAMILIES:
+1. Cognitive & Working-Memory Load (root symbol count, synonym entropy, >5
+   positional params, Day-1 concept count).
+2. Failure-Mode & 3-AM Dread (actionable structured errors, non-program
+   inspect/verify/dump hatches, silent-footgun defaults).
+3. Hidden Cost & Operational Physics (blocking I/O under locks, hidden threads,
+   unbounded default ceilings, dependency/build tax, unmeasured claims).
+4. Reading, Diffing & Maintenance Fatigue (monoliths, deep nesting, dead
+   sediment, noisy comments, stiff prose).
+5. Lifecycle, Teardown & Boundary Leaks (in-flight handle/callback drain,
+   double-close/use-after-close, re-entrancy, cross-OS POSIX leaks).
+6. Negative-Space Absence (missing inverse verbs, runnable quickstart,
+   clean-room install check, honest "when not to use" boundary signs).
+
+RETURN: Quantitative Surface Snapshot, Findings Table sorted by family with
+exact metric/`file:line` and verdict (`CUT / SIMPLIFY`, `GUARD / ILLUMINATE`,
+or `ACCEPT WITH HONESTY`), plus Top 5 Subtraction / De-Pain Wins.
 ```

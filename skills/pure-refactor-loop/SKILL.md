@@ -61,18 +61,23 @@ Measure before and after every wave (file LOC distribution, procs > 100 LOC,
 max proc LOC, cyclomatic branch density, nesting depth >= 6, raw duplicate
 error/validation ladders, internal synonym clusters):
 
-1. **Macro decomposition & deep modules:** Split god-files (> ~1,200–1,500 LOC)
-   along true architectural seams into cohesive internal files (~400–1,200 LOC),
-   keeping public entry points thin and exports unchanged. Open each internal
-   file with a 5–12 line **Invariant Header Box** (lock order, unlocked phases,
-   ownership/lifetime, error contract).
+1. **Macro decomposition, deep modules & positive export boundaries:** Split
+   god-files (> ~1,200–1,500 LOC) along true architectural seams into cohesive
+   internal files (~400–1,200 LOC), keeping public entry points thin and exports
+   unchanged. Open each internal file with a 5–12 line **Invariant Header Box**
+   (lock order, unlocked phases, ownership/lifetime, error contract). **Eliminate
+   export-blacklist creep:** never let refactoring waves extract internal
+   helpers into public modules and keep growing giant `export ... except`
+   exclusion lists — move internal plumbing into private modules with clean
+   positive exports.
 2. **Anti-theater discipline:** Reject shallow pass-through wrappers, micro-proc
    fragmentation of clean linear code, and speculative abstraction interfaces.
    Every split or helper extraction must reduce total reading hops and working
    memory.
 3. **Complexity & smell reduction:** Flatten deep nesting via guard clauses and
    early returns; split long multi-phase procs along natural phase seams;
-   collapse copy-paste ladders; bundle long out-parameter lists into cohesive
+   collapse copy-paste ladders (including runtime state/lifecycle duplication
+   across peer abstractions); bundle long out-parameter lists into cohesive
    internal structs; remove dead locals/stores.
 4. **Identifier dictionary & ontological compilation:** Compile a living
    internal lexicon (`Concept -> Old spellings -> Canonical name`), collapse
@@ -82,9 +87,11 @@ error/validation ladders, internal synonym clusters):
    with *why* and lock/error contracts; purge stale terminology; maintain a
    concise `< 200`-line `ARCHITECTURE.md` contributor map.
 
-Keep the wave plans, lexicon, decision trail, and cold-gate reports in a
-gitignored local folder (e.g. `local/refactor/`) — never leak private process
-notes into tracked public files.
+Maintain a structured, gitignored local refactor trail under `local/refactor/`:
+`00_xray_baseline.md`, `lexicon.md`, `wave_NN_plan.md`,
+`wave_NN_gate_equivalence.md`, `wave_NN_gate_masters.md`,
+`circuit_breaker_NN_<slug>.md`, and `99_final_scorecard.md` — strictly
+quarantined from cold reviewers and never leaked into tracked public files.
 
 ## 4. Gate every wave with cross-model cold reviewers
 
@@ -102,28 +109,32 @@ two **cold, read-only, quarantined reviewers** (no access to `local/`/`tmp/`):
    observation strictly into **Dominated Findings** (objectively better without
    shallow-wrapper theater) vs. **Equal-Weight Pareto Leaves** (legitimate
    Pattern A vs. Pattern B trade-offs of comparable engineering weight).
-   - **Cross-model switching:** When a single model family plateaus near zero
-     findings on a large codebase, run at least one cold gate on a **different
-     model family** — cross-model cold audits routinely catch blind spots the
-     authoring model missed.
+   - **Mandatory cross-family convergence:** The authoring model family MUST
+     NEVER declare `CONVERGED_AT_PARETO_LEAVES` solo. Before stopping, run the
+     Clean-Code Masters Gate on **at least one (ideally two) independent model
+     families** — cross-family cold judges routinely catch whole-layer blind
+     spots (such as export-blacklist creep or duplicated runtime state) and
+     latent bugs the authoring family overlooks.
 
-## 5. Stop cleanly: Pareto Leaves OR Diminishing-Returns Cutoff
+## 5. Stop cleanly: Multi-Family Pareto Leaves OR Diminishing-Returns Cutoff
 
 Never thrash on micro-nits forever. Stop the loop when **either** condition is
 met:
 
-1. **Pareto-Leaf Convergence:** Equivalence Gate passes (`0` drifts, `0`
-   smuggled fixes, `0` unresolved hazards) AND Masters Gate returns `0`
-   Dominated Findings — only Equal-Weight Pareto Leaves remain.
-2. **Diminishing-Returns / Budget Cutoff:** Core structural and complexity
-   targets are met (no monolith god-files, no procs > ~100 LOC, no deep nesting
+1. **Cross-Family Pareto-Leaf Convergence:** Equivalence Gate passes (`0`
+   drifts, `0` smuggled fixes, `0` unresolved hazards) AND a **cross-family**
+   Masters panel agrees that `0` Dominated Findings remain (only Equal-Weight
+   Pareto Leaves remain).
+2. **Diminishing-Returns / Budget Cutoff:** Core structural, boundary, and
+   complexity targets are met (no monolith god-files, no giant export-exclusion
+   blacklists, no procs > ~100–150 LOC outside flat tables, no deep nesting
    pyramids, no cross-module duplication leaks), Equivalence Gate passes, and
    consecutive waves stop reducing finding counts (yielding only minor local
    residue such as comment banners or single-site nits) or hit the user's
    explicit wave/credit budget.
 
-At stop, document all **Equal-Weight Pareto Leaves** (Pattern A vs. Pattern B)
-so the human maintainer can pick house-style rules if desired, run a **2-part
-cold Before/After Calibration** (audit HEAD cold first, then inspect baseline
-history to compute objective before/after readability scores), and never
-fabricate test execution. See [playbook](references/playbook.md).
+At stop, record all **Equal-Weight Pareto Leaves** (Pattern A vs. Pattern B)
+and the **multi-judge 2-part cold Before/After Calibration** (each judge audits
+HEAD cold first, then inspects baseline history) in
+`local/refactor/99_final_scorecard.md`, and never fabricate test execution. See
+[playbook](references/playbook.md).

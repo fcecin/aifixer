@@ -90,23 +90,30 @@ architecture?"*
 5. **Stage 5 — Full Post-Final-Edit Verification Matrix:** Re-run full tests,
    sanitizers, warnings-as-errors, cross-OS builds, docs/examples, and clean-room
    packaging after the final edit.
-6. **Stage 6 — Cold Re-Audit, Anti-Relitigation ADRs & Inner Stopping Line:**
-   Run one blind re-audit to measure real progress (not to chase `10/10`),
-   record non-obvious and stopping-line decisions in gitignored local ADRs so
-   future sessions do not re-litigate them, and pause inner polishing once pure
-   in-repo quality reaches ~`8.5–9.0 / 10` with zero Critical/High runtime or
-   portability defects.
+6. **Stage 6 — Cold Staff + Venom Re-Audit, Anti-Relitigation ADRs & Inner Stopping Line:**
+   Run **both** a fresh cold **Staff Engineer Re-Audit** AND a fresh cold
+   **Hostile-Skeptic ("Venom") Re-Audit** (strictly blind to `local/`/`tmp/`)
+   closing Stage 1 — verifying the before/after trajectory, confirming Venom
+   Resistance genuinely moved, and ensuring no new narrative self-owns or
+   architectural gaps slipped in (not to chase `10/10`). Record non-obvious
+   and stopping-line decisions in gitignored local ADRs so future sessions do
+   not re-litigate them, and pause inner polishing once pure in-repo quality
+   reaches ~`8.5–9.0 / 10` with zero Critical/High runtime or portability
+   defects.
 
 ## Meta-Loop 2 — Outward Ecosystem Lineage & Unfelt-Pain Audit
 
 Goal: *"Is this verified control the right artifact for real ecosystems and
 humans?"*
 
-- Delegate to **`ecosystem-lineage-audit`** on the completed, tested build.
+- Delegate to **`ecosystem-lineage-audit`** on the completed, tested build
+  (running its positive-space cell-by-cell and negative-space proxy audits
+  cold — never self-grading in-thread).
 - Align with the user on approved standard swaps (e.g., bespoke wire format ->
   open standard) or high-leverage comfort upgrades, record each macro decision
-  in its own local ADR, and execute approved upgrades cleanly back through
-  **Meta-Loop 1 (Stages 3–6)** using the control's tests and fuzzers as the
+  in its own local ADR, and **re-enter Meta-Loop 1 (Stages 3–6)** — including
+  Stage 4 blind diff convergence, Stage 5 full verification, and Stage 6 cold
+  Staff + Venom re-audit — using the control's tests and fuzzers as the
   regression oracle.
 
 ## Meta-Loop 3 — Pure Code-Render Refactoring
@@ -119,7 +126,11 @@ own — with zero behavioral change?"*
 - Whenever the **Bug-Discovery Circuit-Breaker** surfaces a real defect, pause
   the refactor commit cleanly, drop back into **Meta-Loop 1 (Stages 3–5)** for
   a discrete `fix(...)` + regression test commit, then resume Meta-Loop 3.
+- Require **cross-family convergence** before exiting Meta-Loop 3 (the
+  authoring model family cannot declare `CONVERGED_AT_PARETO_LEAVES` solo).
+- Once Meta-Loop 3 exits, re-running Meta-Loop 1 (or any lens such as Venom)
+  is the maintainer's explicit choice to take another full turn.
 
-See [playbook](references/playbook.md) for the Meta-Loop 1 cold auditor prompts,
-Anti-Bloat Tripwires, SemVer calibration table, and Anti-Relitigation ADR
-template.
+See [playbook](references/playbook.md) for the Meta-Loop 1 verbatim cold
+auditor prompts, Anti-Bloat Tripwires, SemVer calibration table, and
+Anti-Relitigation ADR template.
