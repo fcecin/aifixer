@@ -93,6 +93,24 @@ Maintain a structured, gitignored local refactor trail under `local/refactor/`:
 `circuit_breaker_NN_<slug>.md`, and `99_final_scorecard.md` — strictly
 quarantined from cold reviewers and never leaked into tracked public files.
 
+**Parallelizing waves without stressing the host machine:** Respect the user's
+chosen parallelism knob (`serial` / `balanced` / `turbo` / `max` or custom `N`)
+by decoupling cloud reasoning from local builds:
+- **Always keep local builds/tests serialized (`1` lock owned by the
+  coordinator):** Parallel workers NEVER run full test suites or heavy builds.
+- **Pipeline read-only thinkers concurrently:** While Wave N runs or verifies,
+  read-only architects write disjoint Markdown wave specs (`wave_NN_spec.md`),
+  lexicon audits, and pinned-commit (`git show <COMMIT>:...`) cross-family
+  baseline/Masters reviews into `local/refactor/`.
+- **Fan out edit workers strictly on disjoint file slices:** Partition a wave
+  into non-overlapping file ownership sets so edit workers apply changes in
+  parallel (zero merge conflicts, zero test storms), then run **one** unified
+  coordinator build/test/sanitizer pass and commit.
+- **Keep the Circuit-Breaker intact under parallelism:** If any thinker or edit
+  worker spots a real latent bug, they MUST preserve current behavior and
+  report it in a separate "Latent Bugs Discovered" section so the coordinator
+  can isolate a clean `fix(...)` commit between `refactor(...)` waves.
+
 ## 4. Gate every wave with cross-model cold reviewers
 
 After each wave commits and passes the full build/test/sanitizer matrix, run

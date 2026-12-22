@@ -117,7 +117,33 @@ Inspect `git diff --stat <BASELINE>..<COMMIT>` and compare key files at
 with deltas and a blunt 3-sentence cold-maintainer verdict.
 ```
 
-## 5. Stopping-Line Decision Table
+## 5. Parallel Wave Execution (Spec-First Disjoint Slicing)
+
+To maximize AI throughput without thrashing local CPU/RAM/disk with concurrent
+compiles and test runs, use the **Coordinator-Executes / Parallel-Thinkers**
+pattern tuned to the user's parallelism knob (`serial` / `balanced` / `turbo` /
+`max`):
+
+1. **Blueprint fan-out (read-only, pinned commit):** Spawn concurrent read-only
+   architect thinkers against pinned `<COMMIT>` to write exact Markdown wave
+   specs (`local/refactor/wave_NN_spec.md`), lexicon specs, and frozen
+   cross-family Masters baselines — each spec MUST include an explicit
+   `Slice -> Owned Files` table with zero file overlap.
+2. **Disjoint edit fan-out (no test storms):** Dispatch 1 edit worker per
+   disjoint slice. Workers apply edits from the blueprint and may run at most a
+   single lightweight syntax/type check on their own files — NEVER full test
+   suites, sanitizers, or git commits.
+3. **Single coordinator verification & commit:** After all slices in the wave
+   finish, the coordinator inspects the combined diff, runs **one** full
+   verification matrix (tests, sanitizers, cross-OS checks, doc checks), emits
+   the clean `refactor(...)` commit, and fires the cold Equivalence Gate (and
+   next-wave thinkers) concurrently.
+4. **Circuit-Breaker discipline:** Parallel thinkers and edit workers NEVER fix
+   newly discovered bugs inside a refactor slice; they append them to a
+   `Latent Bugs Discovered` section so the coordinator pauses refactoring and
+   lands an isolated `fix(...)` + regression test commit cleanly.
+
+## 6. Stopping-Line Decision Table
 
 | State | Action |
 | --- | --- |

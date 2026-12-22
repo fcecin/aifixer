@@ -50,6 +50,35 @@ sibling `aifixer` skills instead of duplicating them.
 5. **Never fabricate verification:** Report only builds, tests, sanitizers, and
    cross-OS checks actually executed and observed.
 
+## Parallel Execution Mode (Coordinator-Executes / Parallel-Thinkers)
+
+Cloud AI reasoning uses negligible local CPU/RAM, whereas concurrent compilers,
+linkers, sanitizers, and test suites thrash the host machine and introduce
+timing flakiness. Decouple AI concurrency from local machine load:
+
+- **Single local build lock (always `1`):** Only the coordinator runs full
+  builds, test suites, sanitizers, doc checks, and git commits (using
+  RAM-backed temp dirs when available). Parallel workers NEVER run full test
+  suites or competing heavy builds.
+- **Read-only thinkers & cold auditors (free to fan out):** Run independent
+  cold audits, architecture/refactor blueprints, deep bug hunts, and
+  cross-family gates concurrently against a pinned commit `<COMMIT>` (when the
+  working tree is dirty), writing structured Markdown specs/reports to a
+  gitignored coordination folder (e.g. `local/`) while keeping cold reviewers
+  strictly quarantined from reading `local/` or `tmp/`.
+- **Disjoint-file edit workers (bounded fan-out):** When a blueprint partitions
+  edits into strictly disjoint file ownership slices, multiple edit workers
+  may apply slices concurrently (allowed at most a lightweight single-file
+  syntax/type check), then hand back to the coordinator for **one** unified
+  build/test verification pass and commit.
+- **User-tunable parallelism knob:** Let the user pick how hard to push AI
+  concurrency before large runs — `serial` (`1` thinker, `1` editor),
+  `balanced` (default: `3–4` thinkers, `1–2` disjoint editors), `turbo` (`6–8`
+  thinkers, `2–3` disjoint editors), or `max` / custom `N` (`8–12+` thinkers,
+  up to `N` disjoint editors) — while keeping the local build lock fixed at
+  `1`. See [playbook](references/playbook.md) for the full knob table,
+  five safety invariants, and per-phase fan-out map.
+
 ## Meta-Loop 1 — Bounded Inner Hardening (Stages 1–6)
 
 Goal: *"Does it work, survive hostile reality, and maintain clean inward

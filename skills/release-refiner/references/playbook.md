@@ -207,3 +207,69 @@ RETURN: Verdict line first (`CONVERGED: 0 Critical / 0 High / 0 Medium` or
 ## Revisit When
 <Concrete falsifiable condition required before reopening this decision.>
 ```
+
+## 7. Parallel Execution Topology & User-Tunable Concurrency Knob
+
+Running N full build-and-test agents concurrently melts local CPUs, exhausts
+RAM, wears disks, and triggers merge conflicts and flaky timing tests. Instead,
+keep **local execution strictly serialized (`1` build/test lock owned by the
+coordinator)** and push **cloud AI concurrency** as high as the user's quota
+and credit budget allow via Markdown handoff files under a gitignored
+coordination folder (e.g., `local/`).
+
+### Concurrency Knob Presets (Ask or Let the User Override)
+
+| Knob Setting | Read-Only Thinkers / Auditors | Disjoint-File Edit Workers | Local Build / Test Lock | Best For |
+| --- | --- | --- | --- | --- |
+| **`serial`** | `1` | `1` | **`1` (always)** | Tiny repos, tight token budgets, minimal coordination overhead |
+| **`balanced`** *(default)* | `3–4` | `1–2` | **`1` (always)** | Standard multi-stage runs (parallel Stage 1 lenses, 7A+7B, Equivalence+Masters) |
+| **`turbo`** | `6–8` | `2–3` | **`1` (always)** | Large codebases — overlap active wave edits with next-wave blueprints & deep bug hunts |
+| **`max` / custom `N`** | `8–12+` (up to `N`) | Up to clean disjoint slice count | **`1` (always)** | Abundant/burst AI credit windows where wall-clock speed dominates and host load must stay quiet |
+
+### Five Hard Parallelism Invariants
+
+1. **Single local build lock (`1`):** Only the coordinator executes test suites,
+   sanitizers, cross-OS matrices, packaging checks, and git commits (using a
+   RAM-backed temp build dir when available). Parallel workers are explicitly
+   forbidden from running test suites or heavy builds. Disjoint edit workers
+   may run at most a fast, scoped syntax/type check on their own files.
+2. **Strict disjoint file ownership for concurrent writers:** Before fanning
+   out 2+ edit workers, publish an explicit `Worker -> Owned Files` table in
+   the wave spec. No file may appear in two active slices. Shared touchpoints
+   (index/barrel exports, build files, central registries) belong to one owner
+   or are updated by the coordinator during integration.
+3. **Pinned-commit isolation for concurrent readers:** Whenever an edit worker
+   owns a dirty working tree, every concurrent read-only thinker or baseline
+   auditor MUST inspect a pinned commit `<COMMIT>` (e.g., via `git show
+   <COMMIT>:<path>` / `git ls-tree`) so mid-edit working-tree state never
+   contaminates its analysis.
+4. **Markdown handoff bus + unbroken quarantine:** Thinkers write blueprints,
+   bug hunts, and lexicon specs into gitignored `local/*.md` files for the
+   coordinator to triage and dispatch. Cold auditors NEVER read `local/` or
+   `tmp/` — the coordinator writes their stdout/output into `local/` from the
+   outside.
+5. **Quota & rate-limit resilience:** Split concurrent panels across distinct
+   model families when available (doubling both signal diversity and upstream
+   rate-limit headroom). On upstream throttling (`429` / quota cap), step the
+   knob down gracefully instead of tight-looping retries.
+
+### Safe Phase-by-Phase Fan-Out Map
+
+- **Meta-Loop 1 (Stage 1 & Stage 6):** Fan out Staff Engineer, Adversarial
+  Soundness (optionally split by subsystem, e.g., front-end/compiler vs.
+  runtime/concurrency), Hostile-Skeptic ("Venom"), and Design Coherence
+  auditors concurrently in read-only mode while the coordinator runs the single
+  local mechanical check matrix.
+- **Meta-Loop 1 (Stages 3–4):** Fan out disjoint-file fix workers for
+  non-overlapping subsystems -> single coordinator verify & commit -> parallel
+  cross-family Blind Diff Convergence gates on `base..HEAD`.
+- **Meta-Loop 2 (Lineage Audit):** Run Positive-Space Comparative Interrogation
+  and Negative-Space Unfelt-Pain Proxy Audit concurrently across distinct model
+  families, optionally adding subsystem-specific deep dives under `turbo`/`max`.
+- **Meta-Loop 3 (Pure Refactor Waves):** Pipeline across waves — while Wave N
+  edits or verifies, read-only architect thinkers simultaneously write disjoint
+  Markdown blueprints for Wave N+1 / N+2, lexicon specs, test-decomposition
+  plans, and doc craft audits, plus frozen cross-family baseline/final Masters
+  panels against pinned commits. Any latent bug discovered by a thinker or
+  disjoint edit worker MUST be reported without mixing edits so the coordinator
+  executes the Bug-Discovery Circuit-Breaker cleanly between waves.

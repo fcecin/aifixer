@@ -42,7 +42,12 @@ Diagnostic matrices, worked example, and cold-audit templates supporting
 
 ## 4. Verbatim Cold Auditor Prompts (Strict Quarantine from `local/` and `tmp/`)
 
-Run both passes **cold and read-only** rather than self-grading in-thread.
+Run both passes **cold, read-only, and in parallel** (preferably across two
+distinct model families, writing reports into a gitignored handoff folder
+against a pinned commit) rather than self-grading in-thread. Under higher
+parallelism settings (`turbo` / `max`), you may also fan out subsystem-scoped
+read-only deep dives while keeping local verification strictly serialized on
+the coordinator.
 
 ### A. Positive-Space Lineage & Cell-by-Cell Unbuffering Auditor
 

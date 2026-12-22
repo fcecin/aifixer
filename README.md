@@ -36,11 +36,13 @@ recurring AI engineering blind spots.
   working codebase: decomposes god-files along real seams, flattens cyclomatic
   complexity and nesting without shallow-wrapper theater, compiles a canonical
   internal identifier lexicon, isolates discovered bugs via a mandatory
-  Bug-Discovery Circuit-Breaker, gates waves with cross-model cold audits, and
-  stops cleanly at Equal-Weight Pareto Leaves or the diminishing-returns cutoff.
+  Bug-Discovery Circuit-Breaker, supports spec-first disjoint-slice parallel
+  execution with a single local build lock, gates waves with cross-model cold
+  audits, and stops cleanly at Equal-Weight Pareto Leaves or the
+  diminishing-returns cutoff.
   - [Pure refactor playbook](skills/pure-refactor-loop/references/playbook.md)
     (quantitative X-Ray metrics, anti-theater check, circuit-breaker sequence,
-    cold-gate prompts, and stopping-line decision table)
+    cold-gate prompts, parallel wave slicing, and stopping-line decision table)
 - **[release-refiner](skills/release-refiner/SKILL.md)** —
   Thin outer release-hardening orchestrator separating work into three
   non-overlapping phases: (1) bounded inner hardening (Staff Engineer,
@@ -49,10 +51,14 @@ recurring AI engineering blind spots.
   triage to `real-world-problem-solver` and inward architecture to
   `design-coherence-review`), (2) outward post-completion lineage auditing
   (delegating to `ecosystem-lineage-audit`), and (3) strictly behavior-preserving
-  code-render refactoring (delegating to `pure-refactor-loop`).
+  code-render refactoring (delegating to `pure-refactor-loop`), with a
+  user-tunable parallelism knob (`serial` / `balanced` / `turbo` / `max`) that
+  fans out cloud AI thinkers and disjoint-file editors while keeping local
+  builds and tests strictly serialized (`1` build lock).
   - [Release refiner playbook](skills/release-refiner/references/playbook.md)
     (three-phase handoff map, five inner anti-bloat tripwires, SemVer
-    calibration matrix, hostile-skeptic triage buckets, and ADR template)
+    calibration matrix, hostile-skeptic triage buckets, ADR template, and
+    parallel execution topology)
 
 ## Install
 
