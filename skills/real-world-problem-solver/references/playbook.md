@@ -26,6 +26,10 @@ unrelated to the change and has low risk, leave it out.
 | **Silent breaking tweak** | Small diff (e.g., changing a serialized format, error type, or public signature) that alters an external contract. | Keep out of a narrow bugfix unless explicitly approved. |
 | **Adjacent improvement** | Valid non-catastrophic hardening, cleanup, or refactor in untouched paths. | Acknowledge accurately and track as a follow-up; do not silently drop or absorb. |
 
+- **Several rulings at once:** queue one ask for each scope or review item with
+  `tools/asks/asks.py` ([guide](../../../tools/asks/README.md)), and go on with
+  the items that need no ruling.
+
 ## 3. Choosing state scope (local vs shared)
 
 Pick the narrowest scope that satisfies the actual requirement:

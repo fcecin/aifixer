@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Asks</title>
+<link rel="stylesheet" href="/page.css">
+</head>
+<body>
+<nav id="rail" aria-label="Asks">
+  <h1 id="count">Asks</h1>
+  <ol id="queue"></ol>
+  <details id="past"><summary>Ruled</summary><ol id="ruled"></ol></details>
+  <p id="status"></p>
+</nav>
+<main id="bench" tabindex="-1">
+  <article id="sheet" hidden>
+    <h2 id="title"></h2>
+    <div id="body" class="prose"></div>
+    <div id="thread"></div>
+    <div class="looks">
+      <button id="show-diff" aria-expanded="false" aria-controls="diff">Show the change <kbd>d</kbd></button>
+      <button id="show-report" aria-expanded="false" aria-controls="report">Show the report <kbd>r</kbd></button>
+    </div>
+    <div id="diff" hidden></div>
+    <div id="report" class="prose" hidden></div>
+  </article>
+  <p id="empty" hidden></p>
+</main>
+<footer id="trays">
+  <div id="note-row">
+    <label for="note">Note</label>
+    <textarea id="note" rows="1" placeholder="Optional. It goes with your ruling."></textarea>
+    <button id="send-note" hidden>Send the note only</button>
+  </div>
+  <div id="tray-row"></div>
+</footer>
+<div id="toast" role="status" aria-live="polite" hidden><span></span><button>Undo</button></div>
+<script src="/page.js"></script>
+</body>
+</html>

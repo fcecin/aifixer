@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import importlib.util
+import itertools
 import json
 from pathlib import Path
 import re
@@ -65,14 +66,22 @@ class SkillStructureTest(unittest.TestCase):
                     f"Broken relative link in {name}/SKILL.md: {target}",
                 )
 
-    def test_no_domain_leakage_in_skills_or_evals(self) -> None:
+    def test_relative_links_in_the_playbooks_and_guides(self) -> None:
+        pages = [ROOT / "README.md", *SKILLS_DIR.glob("*/references/*.md"), *(ROOT / "tools").glob("*/README.md")]
+        for page in pages:
+            for target in re.findall(r"\[[^\]]+\]\(([^)#]+)[^)]*\)", page.read_text(encoding="utf-8")):
+                if not target.startswith(("http://", "https://")):
+                    self.assertTrue((page.parent / target).exists(), f"Broken relative link in {page}: {target}")
+
+    def test_no_domain_leakage_in_skills_evals_or_tools(self) -> None:
         forbidden = re.compile(
             r"waku|nimble|\bnim\b|nim-cow|cowctl|fefsm|logos|libp2p|lightpush|filternode|peer_manager|chronos|gossipsub"
-            r"|4851|4954|4955|cesagentd|cesluajitd|cesplex|hetzner|watermelon|\bces\b",
+            r"|4851|4954|4955|cesagentd|cesluajitd|cesplex|hetzner|watermelon|\bces\b|/home/",
             re.IGNORECASE,
         )
-        for path in list(SKILLS_DIR.rglob("*.md")) + list((ROOT / "evals" / "cases").rglob("*")):
-            if not path.is_file():
+        paths = [SKILLS_DIR.rglob("*.md"), (ROOT / "evals" / "cases").rglob("*"), (ROOT / "tools").rglob("*")]
+        for path in itertools.chain(*paths):
+            if not path.is_file() or "__pycache__" in path.parts:
                 continue
             content = path.read_text(encoding="utf-8")
             self.assertIsNone(

@@ -12,6 +12,11 @@ Diagnostic matrices, worked example, and cold-audit templates supporting
 | **`KEEP AS MOAT`** | Unconventional on purpose — the exact reason this tool beats incumbents in its niche. | Keep unchanged; explain it using familiar ecosystem landmarks in docs so readers recognize it as deliberate. |
 | **`PROUD NON-GOAL`** | Belongs cleanly to another tool or tribe (e.g., SQL joins, distributed Raft consensus, full-text search). | Do NOT build it; calmly name the incumbent tool to reach for instead. |
 
+The first two verdicts change what users see, so the maintainer rules on them.
+Queue each `REPLACE CONTROL WITH STANDARD` and `DE-UNCANNY` row with
+`tools/asks/asks.py` ([guide](../../../tools/asks/README.md)), with trays such as
+`swap`, `keep`, and `later`. Go on with the rows that need no ruling.
+
 ## 2. Negative-Space Six-Family Proxy Matrix
 
 | Proxy Family | Measurable Signal | Typical AI Blind Spot | Default Verdict |

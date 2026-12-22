@@ -55,6 +55,11 @@ Whenever a wave exposes a real bug:
    `fix(<scope>): <bug summary>`
 4. **RESUME** pure refactoring from the clean post-fix baseline.
 
+When the maintainer must rule on the bug or its fix, queue the question with
+`tools/asks/asks.py` ([guide](../../tools/asks/README.md)). Until the answer
+comes, keep the current behavior and refactor only slices that do not touch the
+bug. The fix still lands in its own `fix(...)` commit.
+
 ## 3. Run iterative waves with quantitative X-Rays
 
 Measure before and after every wave (file LOC distribution, procs > 100 LOC,
@@ -154,5 +159,7 @@ met:
 At stop, record all **Equal-Weight Pareto Leaves** (Pattern A vs. Pattern B)
 and the **multi-judge 2-part cold Before/After Calibration** (each judge audits
 HEAD cold first, then inspects baseline history) in
-`local/refactor/99_final_scorecard.md`, and never fabricate test execution. See
+`local/refactor/99_final_scorecard.md`, and never fabricate test execution.
+Queue the Pareto Leaves that need a maintainer ruling with `tools/asks/asks.py`
+too, and do not stop the loop for each one. See
 [playbook](references/playbook.md).

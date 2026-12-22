@@ -1,0 +1,68 @@
+# asks
+
+A local web page with the decisions that wait for the owner. An agent adds an ask and goes on
+with other work. The owner opens the page at any time and answers with one key. The agent
+gets each answer as one line of output. An open ask is not an approval.
+
+The tool needs Python 3 (standard library only). With the optional `markdown` package, the
+page renders Markdown. Without it, the page shows the same text without a layout.
+
+## Use
+
+```bash
+A="python3 <aifixer>/tools/asks/asks.py"
+D="<repo>/local/asks"           # git must ignore local/
+
+$A serve  --dir "$D" --repo <repo> --agent-name "Release bot"   # the page, in a background shell
+$A events --dir "$D"            # one line for each answer and note, for a monitor
+
+$A add    --dir "$D" --id cache-1 --title "Keep the fix for the old cache entries?" \
+          --body facts.md --commit abc1234 --report report.md --pick fixed
+$A reply  --dir "$D" --id cache-1 "Yes, the test failed before the fix."
+$A done   --dir "$D" --id cache-1 "The commit stays on the branch."
+$A list   --dir "$D"
+```
+
+Without `--option`, an ask has the four answers for a bug. These are `fixed`, `notabug`,
+`wontfix` and `deferred`. `--option KEY=LABEL=EFFECT` gives other answers, and `--pick KEY`
+marks the one that the agent recommends.
+
+```bash
+$A add --dir "$D" --id semver-1 --title "Which version gets the new option?" --pick minor \
+       --option "minor=1.1.0=Callers do not change." --option "major=2.0.0=Callers must change."
+```
+
+- `--body` is a short Markdown file. Write what happens before and after, and what people
+  notice. The owner must be able to answer in some seconds.
+- `--commit` or `--patch` gives the page a change to show, and `--report` gives it a report.
+  When the report moves to a different folder of its queue, the page still finds it.
+- `--again` opens an ask again with new facts and keeps its notes.
+- The page shows the text of `status.txt` in `$D` below the list of asks.
+
+`events` prints `ANSWER <id> = <key>: <note>`, `NOTE <id>: <text>` and `UNDONE <id>`. After a
+restart, it prints each answer and note that you did not handle yet with `done` or `reply`.
+
+| Key | Action |
+| --- | --- |
+| `1` to `9` | Answer with this tray |
+| `d`, `r` | Show or hide the change, the report |
+| `n` | Write a note. `Esc` leaves it |
+| `j`, `k` | Go to the next ask, or to the one before |
+
+`serve` prints the URL. The default port is 8765, and when it is in use, the server takes a
+free one. The browser opens when a new ask comes and no page is open, at most one time in 10
+minutes. `--no-open` turns this off.
+
+## Private by design
+
+- The tool refuses a directory that git can track. Its usual place is `<repo>/local/asks`,
+  with `local/` in `.gitignore` or `.git/info/exclude`. `--allow-tracked` overrides this.
+- The server listens on `127.0.0.1` only. It refuses a request with a foreign `Host`, and a
+  change without the header `X-Asks: 1`, so a web site cannot read or answer an ask.
+- HTML in an ask or in a report is shown as text.
+- The page has no login. On a shared machine, each local user can open it.
+
+## Tests
+
+`python3 -m unittest discover -s tests -v` in the root of the repository tests this tool with
+a live server on a free port. It opens no browser.

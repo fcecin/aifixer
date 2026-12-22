@@ -253,6 +253,29 @@ coordination folder (e.g., `local/`).
    rate-limit headroom). On upstream throttling (`429` / quota cap), step the
    knob down gracefully instead of tight-looping retries.
 
+### Queue Tools (`tools/`)
+
+Both tools use only the Python 3 standard library. They are in the `aifixer`
+checkout that the installed skill links to (`<skill dir>/../../tools/`).
+
+- **`tools/bughunt/bughunt.py`** ([guide](../../../tools/bughunt/README.md))
+  runs auditor B at scale. `snapshot create` freezes the pinned commit in a
+  read-only work tree. `run --jobs N` starts `claude` or `codex` readers, with
+  `N` from the thinker column, and survives usage limits and crashes. Only the
+  coordinator proves a report, under the build lock, and moves it to the folder
+  of its state (`doing/`, `fixed/`, `notabug/`, `ask/`, and so on).
+- **`tools/asks/asks.py`** ([guide](../../../tools/asks/README.md)) queues the
+  decisions of the user. Add one ask for each ruling, with one tray for each
+  option and the recommendation as `--pick`. Work that depends on an open ask
+  waits, and all other work goes on.
+
+| Ruling | Trays |
+| --- | --- |
+| SemVer tier of a change | `patch`, `minor`, `major`, `defer` |
+| Bucket of a disputed Venom critique | `code`, `docs`, `ignore` |
+| Lineage swap that Meta-Loop 2 recommends | `swap`, `keep`, `later` |
+| Equal-Weight Pareto Leaf from Meta-Loop 3 | `pattern-a`, `pattern-b` |
+
 ### Safe Phase-by-Phase Fan-Out Map
 
 - **Meta-Loop 1 (Stage 1 & Stage 6):** Fan out Staff Engineer, Adversarial

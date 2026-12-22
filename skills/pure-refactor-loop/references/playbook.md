@@ -41,6 +41,10 @@ Reject a proposed refactor if it fails this three-question test:
 4. Resume pure refactoring from the clean post-fix commit.
 ```
 
+When step 3 needs a ruling (is it a bug, and which fix), queue it with
+`tools/asks/asks.py` ([guide](../../../tools/asks/README.md)). Until the answer
+comes, keep the current behavior and go on with slices that do not touch the bug.
+
 ## 4. Verbatim Cold-Gate Prompts (Quarantined from `local/` and `tmp/`)
 
 ### A. Pure-Refactor Equivalence Gate (`wave_base..HEAD`)
@@ -151,3 +155,7 @@ pattern tuned to the user's parallelism knob (`serial` / `balanced` / `turbo` /
 | Authoring model family calls `CONVERGED_AT_PARETO_LEAVES` | **DO NOT STOP YET** — run Cold Clean-Code Masters Gate on at least one (ideally two) **independent model families** |
 | Equivalence clean + **cross-family** Masters panel confirms `0` Dominated Findings (only Equal-Weight Leaves) | **STOP** — write `local/refactor/99_final_scorecard.md` with Equal-Weight Leaves + multi-judge 2-part calibration |
 | Structural/boundary/complexity targets met + consecutive waves yield only minor local residue or explicit budget reached | **STOP** — record deferred residue, Equal-Weight Leaves, and multi-judge 2-part calibration |
+
+Queue each Equal-Weight Leaf that needs a maintainer ruling with
+`tools/asks/asks.py`, with one tray for each pattern. The loop does not wait for
+the answer.

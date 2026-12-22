@@ -92,6 +92,32 @@ Pass `--no-instructions` to manage only skill symlinks without touching
 `GEMINI.md`, `CLAUDE.md`, or `AGENTS.md`. Individual skill scripts under
 `skills/<skill>/scripts/install.py` can also be invoked directly.
 
+## Parallel Queue & Non-Blocking Asks (`tools/`)
+
+Two command-line tools for long runs. They use only the Python 3 standard
+library, and each one works without the skills.
+
+- **[`tools/bughunt/`](tools/bughunt/README.md)** — A bug hunt with many headless
+  readers. `snapshot create` freezes a commit in a read-only git work tree, and
+  `run --jobs N` starts `claude` or `codex` readers on slices of it. Each reader
+  files one report for each bug, with evidence, a patch, and a test. One
+  coordinator proves the reports and moves them between folders. The runner
+  survives usage limits, crashes, stalls, and full contexts.
+- **[`tools/asks/`](tools/asks/README.md)** — A local web page with the decisions
+  that wait for the owner. An agent adds an ask and goes on with other work. The
+  owner answers with one key, and the agent gets the answer as one line.
+
+Both tools refuse a directory that git can track. Use `<repo>/local/bughunt` and
+`<repo>/local/asks`, with `local/` in `.gitignore` or `.git/info/exclude`.
+
+```bash
+python3 tools/bughunt/bughunt.py --help
+python3 tools/asks/asks.py --help
+```
+
+`python3 -m unittest discover -s tests -v` covers both tools too. It runs offline
+with fake CLIs, and it starts no model and no browser.
+
 ## Blind Cold-AI Regression Evaluations (`evals/`)
 
 Each skill has its own suite under `evals/cases/<skill>/`, where each case
@@ -317,7 +343,7 @@ Provenance: [`evals/benchmarks/release-refiner.json`](evals/benchmarks/release-r
 ### Running Evals & Offline Checks
 
 ```bash
-# Offline unit tests (multi-skill installer, skill structure, eval harness)
+# Offline unit tests (multi-skill installer, skill structure, eval harness, tools/)
 python3 -m unittest discover -s tests -v
 
 # Blind 3-arm (Baseline / Placebo / Skill) eval for real-world-problem-solver

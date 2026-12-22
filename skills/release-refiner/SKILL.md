@@ -78,6 +78,18 @@ timing flakiness. Decouple AI concurrency from local machine load:
   up to `N` disjoint editors) — while keeping the local build lock fixed at
   `1`. See [playbook](references/playbook.md) for the full knob table,
   five safety invariants, and per-phase fan-out map.
+- **Sliced bug hunts at scale:** When one soundness pass is too small for the
+  codebase, run `tools/bughunt/bughunt.py`
+  ([guide](../../tools/bughunt/README.md)). `--jobs N` headless readers read a
+  read-only snapshot in slices and file one report for each bug into a
+  gitignored folder queue. The coordinator proves, fixes, and moves each
+  report. These readers share a queue in `local/`, so they are thinkers and
+  never cold auditors.
+- **Non-blocking owner decisions:** Queue each ruling (SemVer tier, Venom
+  triage, standard swap, Pareto Leaf) with `tools/asks/asks.py`
+  ([guide](../../tools/asks/README.md)). The user answers on a local browser
+  page, and the work that does not depend on the answer goes on. An open ask is
+  not an approval.
 
 ## Meta-Loop 1 — Bounded Inner Hardening (Stages 1–6)
 
