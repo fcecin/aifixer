@@ -13,7 +13,7 @@ page renders Markdown. Without it, the page shows the same text without a layout
 A="python3 <aifixer>/tools/asks/asks.py"
 D="<repo>/local/asks"           # git must ignore local/
 
-$A serve  --dir "$D" --repo <repo> --agent-name "Release bot"   # the page, in a background shell
+$A serve  --dir "$D" --repo <repo> --title "my-project" --agent-name "Release bot"   # the page, in a background shell
 $A events --dir "$D"            # one line for each answer and note, for a monitor
 
 $A add    --dir "$D" --id cache-1 --title "Keep the fix for the old cache entries?" \
@@ -49,9 +49,13 @@ restart, it prints each answer and note that you did not handle yet with `done` 
 | `n` | Write a note. `Esc` leaves it |
 | `j`, `k` | Go to the next ask, or to the one before |
 
-`serve` prints the URL. The default port is 8765, and when it is in use, the server takes a
-free one. The browser opens when a new ask comes and no page is open, at most one time in 10
-minutes. `--no-open` turns this off.
+`serve` prints the URL and writes it to `url.txt` in `$D`. The default port is 8765; when it
+is in use (such as running several projects at once), `serve` scans upward (`8766`..`8784`) and
+then falls back to an OS-assigned free port so concurrent projects never collide. The browser
+tab title and sidebar header show `--title` (defaulting to the `--repo` directory name) plus
+the repo path so multiple open tabs stay distinguishable when alt-tabbing. The browser opens
+when a new ask comes and no page is open, at most one time in 10 minutes. `--no-open` turns
+this off.
 
 ## Private by design
 

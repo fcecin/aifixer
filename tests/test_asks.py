@@ -222,6 +222,8 @@ class ServerTest(AsksTestCase):
         self.tool("reply", "--id", "A1", "A reply.")
         v = self.get("/api/asks")
         self.assertEqual((v["agent_name"], v["status"], [a["id"] for a in v["asks"]]), ("Robo", "", ["A1"]))
+        self.assertEqual(v["title"], self.repo.name)
+        self.assertTrue(v["repo"].endswith(self.repo.name))
         self.assertIn("facts", v["asks"][0]["body_html"])
         self.assertIn("A reply.", v["asks"][0]["thread"][0]["html"])
         (self.dir / "status.txt").write_text("Two of nine are done.\n", encoding="utf-8")
@@ -343,10 +345,23 @@ class ServerTest(AsksTestCase):
 
     def test_a_port_that_is_in_use_gives_a_free_port(self) -> None:
         port = self.server.server_address[1]
-        second = asks.make_server(str(self.dir), port=port)
-        self.addCleanup(second.server_close)
-        self.assertNotEqual(second.server_address[1], port)
-        self.assertEqual(second.agent_name, "Agent")
+        servers = [self.server]
+        for idx in range(5):
+            srv = asks.make_server(str(self.dir), str(self.repo), port=port, title=f"proj-{idx}")
+            self.addCleanup(srv.server_close)
+            servers.append(srv)
+        ports = [s.server_address[1] for s in servers]
+        self.assertEqual(len(set(ports)), len(servers))
+        self.assertEqual(servers[1].agent_name, "Agent")
+        self.assertEqual(servers[1].page_title, "proj-0")
+
+    def test_custom_title_and_default_title(self) -> None:
+        srv = asks.make_server(str(self.dir), str(self.repo), port=0, title="Circuit Relay Train")
+        self.addCleanup(srv.server_close)
+        self.assertEqual(srv.page_title, "Circuit Relay Train")
+        default_srv = asks.make_server(str(self.dir), str(self.repo), port=0)
+        self.addCleanup(default_srv.server_close)
+        self.assertEqual(default_srv.page_title, self.repo.name)
 
 
 class MarkdownTest(unittest.TestCase):
@@ -501,6 +516,7 @@ class ScriptTest(AsksTestCase):
                                "--agent-name", "Robo"], cwd=self.tmp, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True) as p:
             try:
                 port = int(re.fullmatch(r"http://127\.0\.0\.1:(\d+)/\n", p.stdout.readline())[1])
+                self.assertEqual((self.dir / "url.txt").read_text(encoding="utf-8").strip(), f"http://127.0.0.1:{port}/")
                 c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
                 c.request("GET", "/api/asks")
                 v = json.loads(c.getresponse().read())
@@ -508,6 +524,7 @@ class ScriptTest(AsksTestCase):
             finally:
                 p.send_signal(signal.SIGINT)
                 _, err = p.communicate(timeout=10)
+        self.assertFalse((self.dir / "url.txt").exists())
         self.assertEqual((v["agent_name"], v["asks"][0]["id"], err), ("Robo", "A1", ""))
 
 

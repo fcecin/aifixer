@@ -3,7 +3,7 @@
 
   asks.py add    --dir D --id ID --title T [--body FILE] [--option KEY=LABEL=EFFECT ...]
                  [--pick KEY] [--commit HASH] [--repo REPO] [--report FILE] [--patch FILE] [--again]
-  asks.py serve  --dir D [--repo REPO] [--port 8765] [--agent-name NAME] [--no-open]
+  asks.py serve  --dir D [--repo REPO] [--port 8765] [--title TITLE] [--agent-name NAME] [--no-open]
                                             the page, on 127.0.0.1 only
   asks.py events --dir D                    print one line for each answer or note
   asks.py reply  --dir D --id ID TEXT       answer a note of the user
@@ -218,7 +218,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
                         status = f.read().strip()
                 except OSError:
                     status = ""
-                return self.json({"asks": items, "status": status, "agent_name": s.agent_name})
+                return self.json({
+                    "asks": items,
+                    "status": status,
+                    "agent_name": s.agent_name,
+                    "title": s.page_title,
+                    "repo": s.repo_display,
+                })
             if url.path == "/api/diff":
                 return self.json(diff_of(load(path_of(s.dir, q.get("id", ""))), s.repo))
             if url.path == "/api/report":
@@ -298,24 +304,61 @@ class Popper:
             time.sleep(3)
 
 
-def make_server(d, repo=".", port=8765, agent_name="Agent"):
-    """The page on 127.0.0.1. When `port` is in use, the system selects a free one."""
-    try:
-        s = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    except OSError:
-        s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+def short_path(path):
+    home = os.path.expanduser("~")
+    if home and (path == home or path.startswith(home + os.sep)):
+        return "~" + path[len(home):]
+    return path
+
+
+def default_title(repo_path):
+    name = os.path.basename(repo_path.rstrip(os.sep))
+    return name or repo_path
+
+
+class _AsksHTTPServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = os.name != "nt"
+
+
+def make_server(d, repo=".", port=8765, agent_name="Agent", title=""):
+    """The page on 127.0.0.1. When `port` is in use, scan upward then fall back to a free port."""
+    candidates = [*range(port, min(port + 20, 65536)), 0] if port > 0 else [0]
+    s = None
+    for candidate in candidates:
+        try:
+            s = _AsksHTTPServer(("127.0.0.1", candidate), Handler)
+            break
+        except OSError:
+            continue
+    if s is None:
+        s = _AsksHTTPServer(("127.0.0.1", 0), Handler)
     s.daemon_threads = True
-    s.dir, s.repo, s.agent_name, s.seen = d, os.path.realpath(repo), agent_name, 0.0
+    repo_real = os.path.realpath(repo)
+    s.dir, s.repo, s.agent_name, s.seen = d, repo_real, agent_name, 0.0
+    s.page_title = title.strip() or default_title(repo_real)
+    s.repo_display = short_path(repo_real)
     s.url = f"http://127.0.0.1:{s.server_address[1]}/"
     return s
 
 
 def do_serve(a):
-    s = make_server(a.dir, a.repo, a.port, a.agent_name)
+    s = make_server(a.dir, a.repo, a.port, a.agent_name, a.title)
+    url_file = os.path.join(a.dir, "url.txt")
+    tmp = f"{url_file}.{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write(s.url + "\n")
+    os.replace(tmp, url_file)
     print(s.url, flush=True)
     if not a.no_open:
         threading.Thread(target=Popper(s).run, daemon=True).start()
-    s.serve_forever()
+    try:
+        s.serve_forever()
+    finally:
+        with contextlib.suppress(OSError):
+            if os.path.exists(url_file):
+                with open(url_file, encoding="utf-8") as f:
+                    if f.read().strip() == s.url:
+                        os.unlink(url_file)
 
 
 def option(text):
@@ -433,6 +476,7 @@ def main(argv=None):
     p["add"].add_argument("--again", action="store_true", help="open an ask again, with its notes")
     p["serve"].add_argument("--repo", default=".")
     p["serve"].add_argument("--port", type=int, default=8765)
+    p["serve"].add_argument("--title", default="", help="browser tab and header title (default: repo directory name)")
     p["serve"].add_argument("--agent-name", default="Agent", help="the name of the agent on the page")
     p["serve"].add_argument("--no-open", action="store_true", help="do not open the browser")
     p["events"].add_argument("--all", action="store_true", help="also print the old notes and answers")

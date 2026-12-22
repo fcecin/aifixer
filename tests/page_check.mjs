@@ -64,6 +64,9 @@ function checkThatTheSheetIsClean(id) {
 
 await until("the page shows A1", () => $("title").textContent === "Ask A1");
 assert.equal($("thread").children[0].firstElementChild.textContent, "Robo", "the reply has the name of the agent");
+assert.ok($("project").textContent.length > 0, "the rail shows the project title");
+assert.ok($("repo").textContent.length > 0, "the rail shows the repo path");
+assert.equal(page.document.title, `(1) ${$("project").textContent} · Asks`, "the browser tab shows the count and project title");
 
 // The next ask waits already.
 save({ ...load("A1"), id: "B1", title: "Ask B1", order: load("A1").order + 1 });

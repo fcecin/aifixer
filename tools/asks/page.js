@@ -1,7 +1,7 @@
 "use strict";
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-let asks = [], current = null, shown = "", drawn = "", undoable = null, busy = false, down = false, agentName = "Agent";
+let asks = [], current = null, shown = "", drawn = "", undoable = null, busy = false, down = false, agentName = "Agent", pageTitle = "", repoPath = "";
 
 const open = () => asks.filter(a => a.state === "open");
 const labelOf = a => (a.options.find(o => o[0] === a.choice) || [0, "No ruling"])[1];
@@ -40,8 +40,13 @@ function railItem(a, sub) {
 
 function drawRail(status) {
   const w = open();
+  $("context").hidden = !(pageTitle || repoPath);
+  $("project").textContent = pageTitle;
+  $("repo").textContent = repoPath;
+  $("repo").title = repoPath;
   $("count").textContent = w.length === 1 ? "1 ask is waiting" : w.length ? `${w.length} asks are waiting` : "No ask is waiting";
-  document.title = w.length ? `(${w.length}) Asks` : "Asks";
+  const baseTitle = pageTitle ? `${pageTitle} · Asks` : "Asks";
+  document.title = w.length ? `(${w.length}) ${baseTitle}` : baseTitle;
   $("queue").replaceChildren(...w.map(a => railItem(a)));
   const past = asks.filter(a => a.state !== "open").sort((x, y) => (y.answered || "").localeCompare(x.answered || ""));
   $("past").hidden = !past.length;
@@ -114,7 +119,7 @@ function draw(force) {
     shown = version;
     for (const kind of ["diff", "report"]) { $(kind).hidden = true; $(`show-${kind}`).setAttribute("aria-expanded", "false"); }
   }
-  const key = JSON.stringify([asks, current, status, down, agentName]);
+  const key = JSON.stringify([asks, current, status, down, agentName, pageTitle, repoPath]);
   if (!force && key === drawn) return;
   drawn = key;
   drawRail(status); drawSheet(a); drawTrays(a);
@@ -124,6 +129,7 @@ async function refresh() {
   try {
     const v = await get("/api/asks");
     down = false; asks = v.asks; status = v.status; agentName = v.agent_name || "Agent";
+    pageTitle = v.title || ""; repoPath = v.repo || "";
   } catch (e) { down = true; if (!asks.length) current = null; }
   if (!busy) draw();
 }
