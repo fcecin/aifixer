@@ -268,9 +268,13 @@ checkout that the installed skill links to (`<skill dir>/../../tools/`).
   decisions of the user. Start `serve --dir <repo>/local/asks --repo <repo>
   --title "<project>"` (auto-scans upward from port `8765` to an open port and
   shows `--title` + repo path in the browser tab and sidebar so parallel
-  projects never collide or look identical). Add one ask for each ruling, with
-  one tray for each option and the recommendation as `--pick`. Work that
-  depends on an open ask waits, and all other work goes on.
+  projects never collide or look identical) AND **always keep a background
+  `asks.py events --dir <repo>/local/asks --once --cursor <repo>/local/asks/events.cursor`
+  watcher armed** (re-arming after each event) so any ruling, note, or
+  **"Discuss in terminal"** (`t`) handoff wakes the coordinator in the terminal
+  within ~1 s instead of sitting unread. Add one ask for each ruling, with one
+  tray for each option and the recommendation as `--pick`. Work that depends on
+  an open ask waits, and all other work goes on.
 
 | Ruling | Trays |
 | --- | --- |

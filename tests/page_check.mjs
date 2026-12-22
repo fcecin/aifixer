@@ -97,8 +97,11 @@ save({ id: "A2" }); // not an ask now
 await poll();
 checkThatTheSheetIsClean("C1");
 
-// The server stops when no ask waits.
-press("1");
+// The user sends C1 to the terminal with hotkey `t`.
+$("note").value = "let us talk about C1";
+press("t");
+await until("C1 is marked discuss on disk", () => load("C1").state === "discuss");
+assert.deepEqual([load("C1").choice, load("C1").note], ["discuss", "let us talk about C1"]);
 await until("no ask waits", () => !$("empty").hidden);
 page.fetch = () => Promise.reject(new Error("the server stopped"));
 await poll();

@@ -87,9 +87,11 @@ timing flakiness. Decouple AI concurrency from local machine load:
   never cold auditors.
 - **Non-blocking owner decisions:** Queue each ruling (SemVer tier, Venom
   triage, standard swap, Pareto Leaf) with `tools/asks/asks.py`
-  ([guide](../../tools/asks/README.md)). The user answers on a local browser
-  page, and the work that does not depend on the answer goes on. An open ask is
-  not an approval.
+  ([guide](../../tools/asks/README.md)) and keep a background
+  `asks.py events --once --cursor` watcher armed so rulings, notes, and
+  **"Discuss in terminal"** (`t`) handoffs wake the terminal within ~1 s. The
+  user answers on a local browser page, and the work that does not depend on
+  the answer goes on. An open ask is not an approval.
 
 ## Meta-Loop 1 — Bounded Inner Hardening (Stages 1–6)
 

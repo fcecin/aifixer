@@ -240,6 +240,10 @@ class ServerTest(AsksTestCase):
         a = self.ask()
         self.assertEqual((a["state"], a["choice"], a["note"], a["answered"], len(a["thread"])), ("open", None, "", None, 1))
         self.assertEqual(self.post("/api/undo", id="A1")["state"], "open")  # two clicks
+        self.assertEqual(self.post("/api/discuss", id="A1", note="talk in terminal"), {"ok": True, "state": "discuss"})
+        a = self.ask()
+        self.assertEqual((a["state"], a["choice"], a["note"], bool(a["answered"])), ("discuss", "discuss", "talk in terminal", True))
+        self.assertEqual(self.post("/api/undo", id="A1")["state"], "open")
 
     def test_an_answer_can_use_a_custom_option(self) -> None:
         self.add("V1", "--option", "minor=1.1.0", "--option", "major=2.0.0")
@@ -250,7 +254,7 @@ class ServerTest(AsksTestCase):
     def test_an_ask_that_is_done_takes_only_notes(self) -> None:
         self.add("A1")
         self.tool("done", "--id", "A1", "--choice", "fixed", "Done.")
-        for path in ("/api/answer", "/api/undo"):
+        for path in ("/api/answer", "/api/discuss", "/api/undo"):
             self.assertIn("already carried this one out", self.post(path, 400, id="A1", choice="fixed")["error"])
         self.post("/api/note", id="A1", note="One more thing.")
         self.assertEqual((self.ask()["state"], len(self.ask()["thread"])), ("done", 1))
@@ -411,6 +415,28 @@ class EventsTest(AsksTestCase):
         self.assertEqual(self.events(seen), ["ANSWER A1 = wontfix"])
         self.change(state="open", choice=None, answered=None)
         self.assertEqual(self.events(seen), ["UNDONE A1"])
+        self.change(state="discuss", choice="discuss", answered="t3", note="needs terminal")
+        self.assertEqual(self.events(seen), ["DISCUSS A1: needs terminal"])
+        self.change(state="open", choice=None, answered=None, note="")
+        self.assertEqual(self.events(seen), ["UNDONE A1"])
+
+    def test_events_once_and_cursor_persists_state(self) -> None:
+        self.add("A1")
+        cursor = self.dir / "events.cursor"
+        self.change(state="discuss", choice="discuss", answered="t1", note="bring to terminal")
+        r1 = self.tool("events", "--once", "--cursor", cursor, "--interval", "0.05")
+        self.assertEqual((r1.code, r1.out.strip()), (0, "DISCUSS A1: bring to terminal"))
+        # Cursor saved, so a second run wakes only when a brand-new event arrives.
+        def trigger_later() -> None:
+            time.sleep(0.15)
+            self.change(state="answered", choice="fixed", answered="t2", note="decided")
+        t = threading.Thread(target=trigger_later)
+        t.start()
+        try:
+            r2 = self.tool("events", "--once", "--cursor", cursor, "--interval", "0.05")
+        finally:
+            t.join(5)
+        self.assertEqual((r2.code, r2.out.strip()), (0, "ANSWER A1 = fixed: decided"))
 
     def test_the_first_look_shows_what_nobody_handled_yet(self) -> None:
         self.add("A1")

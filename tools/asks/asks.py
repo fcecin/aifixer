@@ -5,7 +5,8 @@
                  [--pick KEY] [--commit HASH] [--repo REPO] [--report FILE] [--patch FILE] [--again]
   asks.py serve  --dir D [--repo REPO] [--port 8765] [--title TITLE] [--agent-name NAME] [--no-open]
                                             the page, on 127.0.0.1 only
-  asks.py events --dir D                    print one line for each answer or note
+  asks.py events --dir D [--once] [--cursor FILE] [--interval 1]
+                                            print one line for each answer, discuss, or note
   asks.py reply  --dir D --id ID TEXT       answer a note of the user
   asks.py done   --dir D --id ID TEXT       the answer is carried out, TEXT is what was done
   asks.py list   --dir D
@@ -255,6 +256,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     raise ValueError("unknown choice")
                 a.update(state="answered", choice=m["choice"], note=text, answered=now())
 
+            def discuss(a):
+                if a["state"] == "done":
+                    raise ValueError("I already carried this one out. Send a note to change it.")
+                a.update(state="discuss", choice="discuss", note=text, answered=now())
+
             def undo(a):
                 if a["state"] == "done":
                     raise ValueError("I already carried this one out. Send a note to change it.")
@@ -265,7 +271,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     raise ValueError("the note is empty")
                 a.setdefault("thread", []).append({"who": "you", "at": now(), "text": text})
 
-            fn = {"/api/answer": answer, "/api/undo": undo, "/api/note": note}[self.path]
+            fn = {"/api/answer": answer, "/api/discuss": discuss, "/api/undo": undo, "/api/note": note}[self.path]
             a = change(s.dir, str(m["id"]), fn)
             return self.json({"ok": True, "state": a["state"]})
         except (OSError, ValueError, KeyError, TypeError) as e:
@@ -423,16 +429,43 @@ def new_events(items, seen, everything=False):
             yield f"NOTE {k['id']}: {one_line(text)}"
         if k["state"] == "answered" and mark[:3] != old[:3]:
             yield f"ANSWER {k['id']} = {k['choice']}" + (f": {one_line(k['note'])}" if k["note"] else "")
-        if k["state"] == "open" and old[0] == "answered" and mark[4] == old[4]:  # not `add --again`
+        if k["state"] == "discuss" and mark[:3] != old[:3]:
+            yield f"DISCUSS {k['id']}" + (f": {one_line(k['note'])}" if k["note"] else "")
+        if k["state"] == "open" and old[0] in ("answered", "discuss") and mark[4] == old[4]:  # not `add --again`
             yield f"UNDONE {k['id']}"
 
 
+def load_cursor(path):
+    if not path or not os.path.exists(path):
+        return {}
+    try:
+        raw = load(path)
+    except (ValueError, OSError):
+        return {}
+    if not isinstance(raw, dict):
+        return {}
+    return {k: tuple(v) for k, v in raw.items() if isinstance(v, list) and len(v) == 5}
+
+
+def save_cursor(path, seen):
+    if not path:
+        return
+    save(path, {k: list(v) for k, v in seen.items()})
+
+
 def do_events(a):
-    seen = {}
+    seen = load_cursor(a.cursor)
     while True:
-        for line in new_events(asks(a.dir), seen, a.all):
-            print(line, flush=True)
-        time.sleep(3)
+        lines = list(new_events(asks(a.dir), seen, a.all))
+        if lines:
+            for line in lines:
+                print(line, flush=True)
+            save_cursor(a.cursor, seen)
+            if a.once:
+                return
+        elif a.cursor and not os.path.exists(a.cursor):
+            save_cursor(a.cursor, seen)
+        time.sleep(a.interval)
 
 
 def do_reply(a):
@@ -480,6 +513,9 @@ def main(argv=None):
     p["serve"].add_argument("--agent-name", default="Agent", help="the name of the agent on the page")
     p["serve"].add_argument("--no-open", action="store_true", help="do not open the browser")
     p["events"].add_argument("--all", action="store_true", help="also print the old notes and answers")
+    p["events"].add_argument("--once", action="store_true", help="exit as soon as one or more new events arrive")
+    p["events"].add_argument("--cursor", help="JSON file storing seen event state across --once runs")
+    p["events"].add_argument("--interval", type=float, default=1.0, help="poll interval in seconds (default: 1.0)")
     p["done"].add_argument("--choice", metavar="KEY", help="record this option as the ruling")
     for m in ("reply", "done"):
         p[m].add_argument("text", nargs="+")

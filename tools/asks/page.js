@@ -4,7 +4,9 @@ const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls)
 let asks = [], current = null, shown = "", drawn = "", undoable = null, busy = false, down = false, agentName = "Agent", pageTitle = "", repoPath = "";
 
 const open = () => asks.filter(a => a.state === "open");
-const labelOf = a => (a.options.find(o => o[0] === a.choice) || [0, "No ruling"])[1];
+const labelOf = a => a.state === "discuss" || a.choice === "discuss"
+  ? "Discuss in terminal"
+  : (a.options.find(o => o[0] === a.choice) || [0, "No ruling"])[1];
 
 async function get(url) {
   const r = await fetch(url);
@@ -51,7 +53,7 @@ function drawRail(status) {
   const past = asks.filter(a => a.state !== "open").sort((x, y) => (y.answered || "").localeCompare(x.answered || ""));
   $("past").hidden = !past.length;
   $("past").firstElementChild.textContent = `Ruled (${past.length})`;
-  $("ruled").replaceChildren(...past.map(a => railItem(a, labelOf(a) + (a.outcome ? `. ${a.outcome}` : a.state === "answered" ? ". I did not get to it yet." : ""))));
+  $("ruled").replaceChildren(...past.map(a => railItem(a, labelOf(a) + (a.outcome ? `. ${a.outcome}` : a.state === "discuss" ? ". Waiting in terminal." : a.state === "answered" ? ". I did not get to it yet." : ""))));
   $("status").textContent = status;
 }
 
@@ -60,7 +62,7 @@ function drawTrays(a) {
   $("trays").hidden = !show;
   if (!show) return;
   const count = k => asks.filter(x => x.choice === k).length;
-  $("tray-row").replaceChildren(...a.options.map((o, i) => {
+  const trays = a.options.map((o, i) => {
     const b = el("button", "tray");
     b.style.setProperty("--c", `var(--t${i % 6})`);
     b.style.setProperty("--n", Math.min(count(o[0]), 12));
@@ -73,7 +75,19 @@ function drawTrays(a) {
     b.append(el("span", "stack"), lip);
     b.onclick = () => answer(o[0]);
     return b;
-  }));
+  });
+  const term = el("button", "tray tray-terminal");
+  term.style.setProperty("--c", "var(--quiet)");
+  term.style.setProperty("--n", Math.min(asks.filter(x => x.state === "discuss").length, 12));
+  term.dataset.key = "discuss";
+  const tlip = el("span", "lip"), tname = el("strong", "", "Discuss in terminal");
+  tname.append(el("kbd", "", "t"));
+  tlip.append(tname);
+  tlip.append(el("span", "effect", "Leave the web queue and address this in the terminal."));
+  term.append(el("span", "stack"), tlip);
+  term.onclick = () => discussInTerminal();
+  trays.push(term);
+  $("tray-row").replaceChildren(...trays);
 }
 
 function drawSheet(a) {
@@ -158,6 +172,30 @@ async function answer(choice) {
   busy = false;
 }
 
+async function discussInTerminal() {
+  const a = asks.find(x => x.id === current);
+  if (!a || a.state === "done" || busy) return;
+  busy = true;
+  try {
+    await post("/api/discuss", { id: a.id, note: $("note").value });
+    const tray = document.querySelector(`.tray[data-key="discuss"]`), s = $("sheet");
+    if (tray) {
+      const r = tray.getBoundingClientRect(), q = s.getBoundingClientRect();
+      s.style.setProperty("--dx", `${r.left + r.width / 2 - q.left - q.width / 2}px`);
+      s.style.setProperty("--dy", `${r.top - q.bottom}px`);
+      s.classList.add("filed"); tray.classList.add("drop");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) await new Promise(r => setTimeout(r, 250));
+    }
+    a.state = "discuss"; a.choice = "discuss";
+    toast("Sent to terminal.", a.id);
+    await refresh();
+    busy = false;
+    show((open()[0] || {}).id || null);
+    draw(true);
+  } catch (e) { toast(e.message); }
+  busy = false;
+}
+
 async function toggle(kind) {
   const box = $(kind), b = $(`show-${kind}`), id = current;
   if (b.hidden || !id) return;
@@ -199,6 +237,7 @@ addEventListener("keydown", e => {
   if (e.target.id === "note") { if (e.key === "Escape") e.target.blur(); return; }
   const a = asks.find(x => x.id === current), w = open(), at = w.findIndex(x => x.id === current);
   if (/^[1-9]$/.test(e.key) && a && a.options[e.key - 1]) answer(a.options[e.key - 1][0]);
+  else if (e.key === "t" && a) discussInTerminal();
   else if (e.key === "d") toggle("diff");
   else if (e.key === "r") toggle("report");
   else if (e.key === "n") { $("note").focus(); e.preventDefault(); }

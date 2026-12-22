@@ -14,7 +14,7 @@ A="python3 <aifixer>/tools/asks/asks.py"
 D="<repo>/local/asks"           # git must ignore local/
 
 $A serve  --dir "$D" --repo <repo> --title "my-project" --agent-name "Release bot"   # the page, in a background shell
-$A events --dir "$D"            # one line for each answer and note, for a monitor
+$A events --dir "$D" --once --cursor "$D/events.cursor"   # wakes agent in ~1 s on any click, note, or terminal handoff
 
 $A add    --dir "$D" --id cache-1 --title "Keep the fix for the old cache entries?" \
           --body facts.md --commit abc1234 --report report.md --pick fixed
@@ -39,12 +39,21 @@ $A add --dir "$D" --id semver-1 --title "Which version gets the new option?" --p
 - `--again` opens an ask again with new facts and keeps its notes.
 - The page shows the text of `status.txt` in `$D` below the list of asks.
 
-`events` prints `ANSWER <id> = <key>: <note>`, `NOTE <id>: <text>` and `UNDONE <id>`. After a
-restart, it prints each answer and note that you did not handle yet with `done` or `reply`.
+`events` prints `ANSWER <id> = <key>: <note>`, `DISCUSS <id>: <note>`, `NOTE <id>: <text>`
+and `UNDONE <id>` (polling every `1.0` s by default; override with `--interval`). Use
+`--once --cursor "$D/events.cursor"` in a background shell so the first new click, note, or
+"Discuss in terminal" handoff exits immediately and wakes the coordinator in the terminal
+without repeating already-seen events or missing events between runs. After a restart without
+`--cursor`, it prints each answer and note not yet handled with `done` or `reply`.
+
+Every ask also shows a built-in **Discuss in terminal** (`t`) tray beside its options so the
+owner can bounce complex decisions out of the ticketed web queue straight into the terminal
+conversation instead of typing a long thread on the page.
 
 | Key | Action |
 | --- | --- |
 | `1` to `9` | Answer with this tray |
+| `t` | Move this ask to the terminal ("Discuss in terminal") |
 | `d`, `r` | Show or hide the change, the report |
 | `n` | Write a note. `Esc` leaves it |
 | `j`, `k` | Go to the next ask, or to the one before |

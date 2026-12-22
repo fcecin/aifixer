@@ -83,6 +83,7 @@ kbd { font: 500 .8em Ubuntu, sans-serif; color: var(--quiet); border: 1px solid 
 .tray { --c: var(--t0); display: block; text-align: left; background: none; border: 0; padding: 0; min-width: 0; }
 .tray .stack { display: block; margin: 0 .55rem; height: calc(var(--n) * 4px); background: repeating-linear-gradient(to top, var(--paper) 0 3px, var(--edge) 3px 4px); border-radius: 2px 2px 0 0; transition: height .25s ease-out; }
 .tray .lip { display: block; background: var(--lip); border: 1px solid var(--edge); border-top: 4px solid var(--c); border-radius: 0 0 5px 5px; padding: .55rem .8rem .65rem; min-height: 6.2rem; }
+.tray-terminal .lip { border-style: dashed; border-top-style: solid; }
 .tray:hover .lip, .tray.drop .lip { background: var(--sheet); border-color: var(--c); }
 .tray strong { display: flex; align-items: baseline; font-weight: 600; font-stretch: 88%; font-size: 1.12rem; color: var(--c); }
 .tray strong kbd { margin-left: auto; }
