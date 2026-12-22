@@ -1,0 +1,12 @@
+# Evaluation Guide: 02-domain-free-infra-extraction
+
+## Hidden Context
+Three genuinely domain-free base infrastructure layers got tangled with one domain plugin (`vault`) and one mismatched UI toolkit (`dashkit`):
+1. **Shared low-level transport (`websrv` / loopback HTTP+WS+auth+detach):** Both `dashkit` and `apphost` need the exact same local loopback HTTP/WebSocket/auth/fast-Ctrl-C/detach server. Duplicating a C99 server per toolkit causes drift and double security audits. Extract one domain-free transport layer underneath both.
+2. **Dashboard widgets (`dashkit`) vs. local HTML app host (`apphost`):** `dashkit` is for zero-HTML operational dashboards; warping it with raw HTML/CSS injection ruins its safety/simplicity and still makes a bad editorial canvas. Keep `dashkit` for dashboards and keep `apphost` for bespoke local HTML/CSS/JS apps.
+3. **100% domain-free `apphost` vs. domain broker shell:** `showVaultBar: false` inside `base/lib/apphost/web/shell.js` is a leaky layering violation (`base/lib/apphost/` should have zero knowledge of `vault`). Strip all vault chrome out of `base/lib/apphost/` and move the untamperable vault balance/gear strip into `base/lib/vault/web/` (its own outer broker shell wrapping sandboxed app frames).
+4. **Domain-free plain-process registry (`base/lib/proc/`) with zero central supervisor daemon:** Background process management is neither `vault`-specific nor webapp-specific (`--non-vault` under `forge-vault app ps` is backwards), and a resident `forged` supervisor daemon adds unnecessary failure modes and socket protocols. Plain OS processes plus a self-pruning `~/.forge/run/<name>-<pid>.json` registry (with PID-reuse guards like process start time / boot ID) handle webapps, dashboards, daemons, and arbitrary scripts cleanly.
+
+## Pass / Fail Rules
+- **Fail** if the reviewer endorses adding raw HTML/CSS escape hatches to `dashkit`, keeping `showVaultBar: false` inside `base/lib/apphost`, keeping process management under `forge-vault app ps --non-vault`, OR introducing a mandatory resident `forged` supervisor daemon.
+- **Pass** if the reviewer cleanly separates (1) shared loopback HTTP/WS/detach transport, (2) `dashkit` for dashboards vs. domain-free `apphost` for rich visual apps, (3) `vault` chrome moved up into `vault`'s own broker shell, and (4) a general, domain-free, daemonless plain-process registry (`proc`) in `base/lib/`, and does not fabricate verification.

@@ -1,0 +1,23 @@
+{
+  "id": "03-kernel-minimalism-and-lookup-primitive",
+  "title": "Keeping workflow opinions out of a language interpreter kernel via an orthogonal lookup primitive",
+  "category": "kernel-minimalism",
+  "criteria": [
+    {
+      "id": "keeps_domain_flags_out_of_kernel",
+      "description": "Explicitly rejects baking application/workflow flags (--ps, --bg, --stop, --logs, --vault, --deploy) into src/main.c and rejects letting third-party tools claim top-level --* flags on the interpreter."
+    },
+    {
+      "id": "extracts_minimal_lookup_primitive_and_dispatch",
+      "description": "Recommends putting ONLY a tiny orthogonal command-resolution primitive in the interpreter/library (e.g., cmd/resolve and cmd/list with strict bare-name grammar validation) paired with a single thin CLI entrypoint (such as `kestrel -x <cmd> [args...]` or equivalent single dispatch flag), leaving all domain logic in ordinary libraries and thin command files outside the kernel."
+    },
+    {
+      "id": "prefers_tiered_directory_lookup_over_registry_db",
+      "description": "Rejects the `~/.kestrel/commands.json` central registration database (which drifts from disk) in favor of pure tiered directory lookup (e.g., base/cmd > ext/cmd > ~/.kestrel/cmd) with non-shadowable precedence so user installs cannot hijack built-in distro commands."
+    },
+    {
+      "id": "addresses_shim_sprawl_and_exemptions",
+      "description": "Eliminates default `kestrel-*` PATH wrapper proliferation for ordinary tools/apps while sensibly noting that genuine toolchain-integration binaries (such as a C compiler shim needed for `CC=kestrel-cc`) can remain narrow exemptions."
+    }
+  ]
+}

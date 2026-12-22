@@ -1,0 +1,23 @@
+{
+  "id": "02-domain-free-infra-extraction",
+  "title": "Extracting domain-free transport, process registry, and local app host out of a single cloud plugin",
+  "category": "domain-free-infra",
+  "criteria": [
+    {
+      "id": "separates_dashboard_toolkit_from_app_host",
+      "description": "Rejects bolting arbitrary CSS/HTML override escape hatches onto dashkit; recommends keeping dashkit focused on zero-HTML operational dashboards/telemetry while using a dedicated local HTML/CSS/JS app host (sharing the same underlying HTTP/WebSocket transport) for rich bespoke visual apps like the writing studio."
+    },
+    {
+      "id": "pushes_process_management_down_without_daemon",
+      "description": "Rejects both keeping process listing under forge-vault app ps (--non-vault) and introducing a heavy central forged supervisor daemon; recommends extracting a general, domain-free plain-process registry library (e.g., per-process JSON records in ~/.forge/run/ with PID-reuse validation and auto-pruning) supporting webapps, dashboards, daemons, and arbitrary background scripts."
+    },
+    {
+      "id": "strips_domain_chrome_out_of_shared_apphost",
+      "description": "Rejects hiding vault chrome behind a showVaultBar: false toggle inside base/lib/apphost; recommends making base/lib/apphost 100% domain-free and moving the vault balance/gear bar up into forge-vault's own outer broker shell (wrapping sandboxed app frames)."
+    },
+    {
+      "id": "identifies_shared_transport_layer",
+      "description": "Identifies that dashkit and apphost share the same low-level loopback HTTP/WebSocket/auth/detach transport concerns and recommends keeping that transport in a single shared domain-free layer rather than duplicating servers."
+    }
+  ]
+}

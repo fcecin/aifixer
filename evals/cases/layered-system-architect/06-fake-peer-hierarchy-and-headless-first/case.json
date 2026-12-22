@@ -1,0 +1,23 @@
+{
+  "id": "06-fake-peer-hierarchy-and-headless-first",
+  "title": "Replacing a fake primary-vs-mesh node hierarchy with equal-peer capabilities and proving P2P physics headlessly before building a GUI",
+  "category": "peer-ontology-and-deferral",
+  "criteria": [
+    {
+      "id": "eliminates_fake_node_hierarchy",
+      "description": "Rejects the 'primary web node' vs. 'headless mesh node' caste ontology and hardcoded :8000 / :9000-9999 port conventions; models all nodes as equal first-class peers that advertise optional orthogonal capabilities (e.g., web_gateway URL, cas, compute, storage) in server metadata."
+    },
+    {
+      "id": "defers_gui_cleanly",
+      "description": "Explicitly recommends deferring the 3-week Electron/React desktop GUI until the underlying distributed storage/co-funding mechanics are proven, rather than building UI panels over unverified replication physics."
+    },
+    {
+      "id": "recommends_cli_and_headless_simulation_first",
+      "description": "Recommends building a scriptable Unix CLI (with machine-readable output such as --json) plus a headless multi-peer simulation/telemetry harness first to measure real file survival under node churn, rent decay, and collective co-funding/tithe impact before building any GUI."
+    },
+    {
+      "id": "keeps_machine_dials_out_of_overlay_ux",
+      "description": "Calls out that exposing raw PoW mining dials, port-range classes, and node addresses in the overlay's user experience violates the overlay's abstraction boundary and belongs in the operator/node tool, not the P2P overlay."
+    }
+  ]
+}

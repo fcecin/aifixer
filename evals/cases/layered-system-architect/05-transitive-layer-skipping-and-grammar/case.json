@@ -1,0 +1,23 @@
+{
+  "id": "05-transitive-layer-skipping-and-grammar",
+  "title": "Eliminating cross-host name squatting by skipping Layer 1 and using a disjoint shell/URL-safe grammar",
+  "category": "layer-skipping-and-grammar",
+  "criteria": [
+    {
+      "id": "separates_three_naming_layers",
+      "description": "Separates addressing cleanly into three orthogonal layers: Layer 0 cryptographic/content-addressed identifiers (/h/<pubkey>/...), Layer 1 O(1) single-server federated handles (@user@host[:port]), and Layer 2 global consensus/overlay resolvers (@name.<net> and/or a default global @name)."
+    },
+    {
+      "id": "skips_layer_1_directly_to_layer_0",
+      "description": "Solves cross-server squatting and migration by having Layer 2 global resolvers return {pubkey, location_hints} and jump directly to Layer 0 (/h/<pubkey>/...) on target servers—completely bypassing Layer 1 local server handle tables (rather than trying to synchronize or reserve local handles across servers)."
+    },
+    {
+      "id": "replaces_resolver_flags_with_disjoint_grammar",
+      "description": "Rejects --resolver / --type CLI flag soup in favor of inferring the addressing layer unambiguously from a disjoint surface syntax (e.g., /h/... vs @user@host vs @name vs @name.<net>)."
+    },
+    {
+      "id": "rejects_shell_and_url_hostile_sigils",
+      "description": "Explicitly rejects shell- and URL-hostile prefix sigils (# URL fragment / shell comment, ! bash history expansion, ~ tilde home expansion) in favor of shell- and URL-safe delimiters (such as @ and .)."
+    }
+  ]
+}

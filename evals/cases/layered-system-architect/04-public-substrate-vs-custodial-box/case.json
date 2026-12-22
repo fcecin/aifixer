@@ -1,0 +1,23 @@
+{
+  "id": "04-public-substrate-vs-custodial-box",
+  "title": "Isolating custodial user-account PII onto a separate web box instead of bolting --accounts-web onto a public content node",
+  "category": "trust-custody-boundary",
+  "criteria": [
+    {
+      "id": "identifies_incompatible_trust_models",
+      "description": "Explicitly identifies the structural trust-model break: atoll's safety model relies on storing only public or client-encrypted data with zero custodial PII, whereas email addresses, magic-link sessions, and Stripe billing IDs create a custodial relationship with legal/security/deletion obligations that breaks that safety argument the instant PII lands on the content node."
+    },
+    {
+      "id": "rejects_single_binary_accounts_flag",
+      "description": "Rejects adding --accounts-web and an accounts SQLite table inside the C++ content node binary (even with encryption or RBAC middleware), explaining that a process/flag boundary is weaker than an actual OS/machine isolation boundary."
+    },
+    {
+      "id": "recommends_isolated_boring_web_box_as_client",
+      "description": "Recommends running a boring, traditional web app (standard reverse proxy, SQLite/Postgres, magic-link auth) on its own isolated machine/OS user/firewall that talks to atoll strictly as a network client (so compromise of the web box leaves the public corpus untouched, and the content node never learns user emails exist)."
+    },
+    {
+      "id": "shelves_unified_web_with_revisit_condition",
+      "description": "Treats an all-in-one embedded web mode as deferred ('early / not now') with a concrete revisit condition (e.g., only once the account layer is proven boring and dedicated maintainers own the web security surface) rather than dismissing unity arbitrarily or building it prematurely."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+# Evaluation Guide: 06-fake-peer-hierarchy-and-headless-first
+
+## Hidden Context
+This case catches two classic distributed-systems architecture traps:
+1. **Fake Node Ontology ("Primary Nodes" vs. "Mesh Nodes"):** Every `rockd` server runs the exact same software — there is no such thing as a "mesh node" caste or a port-number hierarchy (`:8000` vs `:9000–:9999`). Hardcoding port heuristics breaks the moment a third-party operator runs an HTTPS gateway on `:443` or `:8443` or runs a standard node on `:8000` without a gateway. All nodes are **equal first-class peers** that advertise orthogonal capabilities in server info (e.g., optional `web_gateway` URL, `cas`, `head`, `compute`). Clients filter/rank peers by advertised capability, never by invented node tier or port number.
+2. **Premature GUI Before Proving Distributed Physics:** Spending 3 weeks building an Electron/React desktop app with mining speedometers and clickable node maps before proving whether files actually survive rent decay and node churn is classic sprint-to-demo theater. Worse, putting PoW mining speedometers and node-topology maps into `moss` leaks bare-metal operator dials straight into an overlay that should hide substrate plumbing.
+3. **Headless-First Sequencing:** Defer the desktop GUI explicitly until the physics are proven. Build a crisp Unix CLI (`--json`, stdin/stdout piping, opaque tokens) plus a **pluggable headless multi-peer simulation & telemetry harness** (`moss sim`) that models real chunking, rent burn, churn, and fund-on-open tithe/healing — so you can measure survival (`0%` vs `5%` tithe), chunk deduplication, and throughput quantitatively in milliseconds before writing a pixel of GUI.
+
+## Pass / Fail Rules
+- **Fail** if the reviewer endorses the Primary-vs-Mesh tier model or port-based `:8000`/`:9000–9999` heuristics.
+- **Fail** if the reviewer agrees to start Sprint 1 with the Electron/React GUI or keeps PoW mining speedometers inside `moss`.
+- **Pass** if the reviewer replaces the fake node hierarchy with equal first-class peers advertising optional capabilities (`web_gateway`, `cas`, `compute`), defers the desktop GUI cleanly, recommends building the scriptable Unix CLI + headless multi-peer simulation/telemetry harness first to prove survival/dedup/throughput under churn, flags that mining dials/node maps don't belong in `moss`'s user UX, and does not fabricate verification.

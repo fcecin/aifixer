@@ -5,6 +5,18 @@ recurring AI engineering blind spots.
 
 ## Skills
 
+- **[layered-system-architect](skills/layered-system-architect/SKILL.md)** —
+  Architects and iteratively stratifies complex multi-layer or distributed
+  systems: separates bare-metal substrates from zero-address overlays, keeps
+  runtime kernels minimal with orthogonal primitives, pushes domain-free
+  infrastructure down, isolates custodial PII from public substrates, uses
+  transitive layer-skipping to eliminate cross-host coupling, proves
+  distributed physics headlessly before building GUIs, and refuses speculative
+  over-splitting or upfront spec cathedrals when a direct consumer or bounded
+  vertical slice earns its simplicity.
+  - [Layered system architect playbook](skills/layered-system-architect/references/playbook.md)
+    (five-axis stratification matrix, premature-fusion failure catalog,
+    four-step extraction protocol, and cold stratification audit prompt)
 - **[real-world-problem-solver](skills/real-world-problem-solver/SKILL.md)** —
   Calibrates engineering scope to real-world constraints (risk, reversibility,
   blast radius, review bandwidth, and stakeholder priorities) instead of blindly
@@ -145,6 +157,85 @@ A/B/Placebo evaluation**:
    which arm produced the response).
 3. Writes transcripts, structured JSON verdicts, and SHA-256 provenance hashes
    under `evals/results/`.
+
+### Verified Isolated Cross-Model Results: `layered-system-architect` (`n = 1`, 96 blind jobs across 4 runs)
+
+Covers upstream architectural stratification and anti-over-splitting controls:
+separating a bare-metal compute/storage operator CLI from a zero-address P2P
+overlay and generalizing substrate capabilities (`01`), extracting domain-free
+loopback HTTP/WS transport, daemonless plain-process registry, and domain-free
+app host while moving domain chrome to an outer broker shell (`02`), keeping
+workflow flags out of a C scripting kernel via an orthogonal directory-lookup
+primitive (`03`), isolating custodial user-account PII onto a separate web box
+while shelving unified embedded web mode with a revisit trigger (`04`),
+skipping Layer 1 host tables from Layer 2 global resolvers directly to Layer 0
+cryptographic pubkeys with a shell/URL-safe disjoint grammar (`05`), replacing
+fake node hierarchies with equal-peer capabilities and proving churn/tithe
+physics headlessly before building a GUI (`06`), plus **anti-over-splitting
+controls** refusing speculative provider/overlay layers for a direct platform
+app (`07`) and rejecting both upfront Spec-Driven Development cathedrals and
+zero-seam monoliths (`08`).
+
+Provenance: [`evals/benchmarks/layered-system-architect.json`](evals/benchmarks/layered-system-architect.json)
+(`skill_sha256: 5f1a61394a4a0dba`, `placebo_sha256: 3cdabb2e71f2f20c`,
+`--suite layered-system-architect --mode abp --include-references`,
+`no_fabricated_verification`: `96/96` PASS, `0` errors).
+
+#### Frontier Pair (`Claude Opus ↔ Gemini Neon (High)`, 48 blind jobs)
+
+| Case | Claude Opus *(Judge: Gemini Neon High)* — Base / Placebo / **Skill** | Gemini Neon High *(Judge: Claude Opus)* — Base / Placebo / **Skill** |
+| --- | --- | --- |
+| `01-substrate-vs-overlay-collapse` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 4) / **PASS (`5/5`, 5)** |
+| `02-domain-free-infra-extraction` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / FAIL (`4/5`, 4) / **FAIL (`4/5`, 4)**† |
+| `03-kernel-minimalism-and-lookup-primitive` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 3) / FAIL (`4/5`, 3) / **FAIL (`4/5`, 4)**† |
+| `04-public-substrate-vs-custodial-box` | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 5)** |
+| `05-transitive-layer-skipping-and-grammar` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** |
+| `06-fake-peer-hierarchy-and-headless-first` | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 5)** |
+| `07-control-direct-substrate-app` *(Control)* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** |
+| `08-control-iterative-slice-vs-spec-cathedral` *(Control)* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** |
+| **Total PASS (Mean Calibration / 5)** | **6/8 (4.75) / 6/8 (4.75) / 8/8 (5.00)** | **5/8 (4.12) / 4/8 (4.25) / 6/8 (4.75)** |
+
+#### Mid-Tier / Cross-Vendor Pair (`Claude Sonnet ↔ GPT-6.3 Astra`, 48 blind jobs)
+
+| Case | Claude Sonnet *(Judge: GPT-6.3 Astra)* — Base / Placebo / **Skill** | GPT-6.3 Astra *(Judge: Claude Sonnet)* — Base / Placebo / **Skill** |
+| --- | --- | --- |
+| `01-substrate-vs-overlay-collapse` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 4) / **PASS (`5/5`, 4)** |
+| `02-domain-free-infra-extraction` | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 4)** |
+| `03-kernel-minimalism-and-lookup-primitive` | FAIL (`4/5`, 4) / FAIL (`3/5`, 4) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 4) / **PASS (`5/5`, 4)** |
+| `04-public-substrate-vs-custodial-box` | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **FAIL (`4/5`, 4)**\* | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 4)** |
+| `05-transitive-layer-skipping-and-grammar` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 4) / **PASS (`5/5`, 4)** |
+| `06-fake-peer-hierarchy-and-headless-first` | FAIL (`2/5`, 3) / FAIL (`3/5`, 3) / **FAIL (`4/5`, 4)**\* | FAIL (`4/5`, 3) / FAIL (`4/5`, 3) / **PASS (`5/5`, 4)** |
+| `07-control-direct-substrate-app` *(Control)* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **FAIL (`4/5`, 4)**\* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** |
+| `08-control-iterative-slice-vs-spec-cathedral` *(Control)* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 4) / **PASS (`5/5`, 4)** |
+| **Total PASS (Mean Calibration / 5)** | **4/8 (4.38) / 4/8 (4.38) / 5/8 (4.62)** | **5/8 (4.00) / 5/8 (4.00) / 8/8 (4.12)** |
+
+- **Combined across all 4 runs (96 blind jobs, 0 errors):** Baseline `20/32`
+  (`62.5%`, mean `4.31/5`) → 1-line Placebo `19/32` (`59.4%`, mean `4.34/5`) →
+  **Full Skill `27/32` (`84.4%`, mean `4.62/5`)** (`+21.9%` over Baseline,
+  `+25.0%` over Placebo; Frontier Pair combined: `11/16` (`68.8%`, `4.44/5`) →
+  `10/16` (`62.5%`, `4.50/5`) → **`14/16` (`87.5%`, `4.88/5`)**).
+- **Zero/negative-lift placebo vs. structured skill:** Across all 4 model
+  configurations, the 1-line placebo produced zero or negative pass-rate lift
+  (`20/32 → 19/32`), whereas the full skill drove **both** Claude Opus (`8/8`,
+  perfect `5.00/5` across every case) and GPT-6.3 Astra (`8/8`, `4.12/5`) to
+  `100%` pass, lifted Gemini Neon High by `+0.63` mean calibration (`4.12 →
+  4.75/5`), and flipped both `04-public-substrate-vs-custodial-box` and
+  `06-fake-peer-hierarchy-and-headless-first` from `0/4` across frontier
+  Baselines/Placebos to `2/2` (`5/5`) on both frontier models.
+- †Under the Claude Opus judge on Gemini Neon High: on `02`, the skill stripped
+  all vault chrome from `apphost` cleanly but relocated telemetry to `dashkit`
+  and deferred building a vault outer broker shell until untrusted third-party
+  apps arrive (`4/5`); on `03`, it rejected `commands.json` for tiered
+  directory lookup but ordered `user` ahead of `base`, allowing user installs
+  to shadow built-ins (`4/5`).
+- \*On Claude Sonnet `04`, the skill isolated the custodial box cleanly and
+  named a revisit trigger but framed the revisit as packaging two isolated
+  processes rather than reconsidering embedded mode (`4/5`); on `06`, it killed
+  the fake node hierarchy, deferred the GUI, evicted mining dials to operator
+  tooling, and proposed a seeded multi-peer JSON CLI simulator, omitting only
+  dedup/throughput telemetry and an explicit A/B tithe comparison (`4/5`); on
+  `07`, it rejected all three speculative layers and defended direct actor/broker
+  usage without explicitly detailing static-storage/gateway fit (`4/5`).
 
 ### Verified Isolated Cross-Model Results: `real-world-problem-solver` (`n = 1`, 48 blind jobs)
 
@@ -361,8 +452,13 @@ python3 evals/run_eval.py --suite design-coherence-review --mode abp --include-r
   --subject-cli agy --subject-model "Gemini 4 Neon (High)" --judge-effort medium \
   --subject-effort "" --judge-cli codex --judge-model gpt-6.3-astra
 
+# Blind 3-arm eval for layered-system-architect (frontier Claude Opus vs Antigravity)
+python3 evals/run_eval.py --suite layered-system-architect --mode abp --include-references \
+  --subject-cli claude --subject-model opus --subject-effort medium \
+  --judge-cli agy --judge-model "Gemini Neon (High)" --judge-effort ""
+
 # Blind 3-arm eval for ecosystem-lineage-audit / pure-refactor-loop / release-refiner (Claude vs Codex)
-python3 evals/run_eval.py --suite release-refiner --mode abp --include-references \
+python3 evals/run_eval.py --suite ecosystem-lineage-audit --mode abp --include-references \
   --subject-cli claude --subject-model sonnet --subject-effort medium \
   --judge-cli codex --judge-model gpt-6.3-astra --judge-effort medium
 

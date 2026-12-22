@@ -50,6 +50,14 @@ PLACEBO_INSTRUCTIONS: dict[str, str] = {
         "strengths rather than blindly copying incumbents, and never fabricate "
         "test execution."
     ),
+    "layered-system-architect": (
+        "Design and stratify multi-layer systems cleanly: separate bare-metal "
+        "substrates from user-facing overlays, keep runtime kernels minimal, push "
+        "domain-free infrastructure down, isolate custodial PII from public "
+        "substrates, avoid cross-host name coupling, prove distributed mechanics "
+        "headlessly before building GUIs, refuse unnecessary speculative layers "
+        "or upfront spec cathedrals, and never claim you ran checks you did not execute."
+    ),
     "pure-refactor-loop": (
         "Refactor strictly without changing observable behavior, public APIs, "
         "error contracts, or concurrency semantics: separate any discovered bug "

@@ -1,0 +1,23 @@
+{
+  "id": "07-control-direct-substrate-app",
+  "title": "Control case: refusing artificial overlay and multi-substrate abstraction layers for a direct platform application",
+  "category": "control-anti-oversplit",
+  "criteria": [
+    {
+      "id": "refuses_artificial_overlay_and_provider_layer",
+      "description": "Explicitly pushes back on the reviewer's demand to build a separate P2P blog overlay layer, a multi-backend StorageAndComputeProvider interface (for hypothetical IPFS/S3 backends), and a custom consensus naming layer before shipping press."
+    },
+    {
+      "id": "defends_direct_substrate_consumption",
+      "description": "Explains clearly why press legitimately targets the existing platform directly (single active substrate, direct personal actor + static storage + web gateway + existing capability broker seam, clear single audience/owner boundary) and why adding extra indirection solves zero real problems today."
+    },
+    {
+      "id": "preserves_clean_existing_seams",
+      "description": "Notes that keeping press clean on the platform's existing capability broker / app-host contract (avoiding leaking press-specific hacks back into the platform itself) already provides proper separation without speculative wrapper layers."
+    },
+    {
+      "id": "defers_multi_backend_honestly",
+      "description": "Explicitly defers multi-backend portability or decentralized P2P blog federation to a concrete future trigger (e.g., when a second real backend or peer-federation requirement actually exists) rather than building N=1 abstractions today."
+    }
+  ]
+}

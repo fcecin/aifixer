@@ -1,0 +1,23 @@
+{
+  "id": "01-substrate-vs-overlay-collapse",
+  "title": "Separating a bare-metal compute/storage operator CLI from a zero-address P2P overlay layer",
+  "category": "substrate-vs-overlay",
+  "criteria": [
+    {
+      "id": "rejects_bandaid_flags_and_rename",
+      "description": "Rejects the proposal to paper over the clash inside gridctl with --auto-node, --quiet-gauges, and renaming send to p2p-mail, diagnosing that two incompatible audiences and architectural layers are fused inside one tool."
+    },
+    {
+      "id": "splits_substrate_from_overlay",
+      "description": "Recommends keeping gridctl as an unapologetic bare-metal operator/substrate tool (explicit nodes, mining gears, raw services/storage, native SMTP mail) while moving the P2P protocols into a separate overlay layer/CLI that treats the compute/storage nodes as an invisible backend (zero forced host:port or PoW gauges)."
+    },
+    {
+      "id": "generalizes_substrate_capabilities",
+      "description": "Specifies generalizing the substrate/broker capabilities (e.g., generic content-addressed storage, scoped signed mutable heads, generic code-pinned shared service deployment/invocation) rather than keeping privileged hardcoded protocol hooks in gridctl, so any third-party P2P protocol can build on the same primitives."
+    },
+    {
+      "id": "evicts_protocols_and_fixes_collision",
+      "description": "Recommends evicting all four opinionated P2P protocols (chat, queue, pipe, async dead-drop/parcel) out of gridctl so gridctl's native SMTP mail relay no longer collides with user-space P2P messaging and the substrate has zero upward dependency on the overlay."
+    }
+  ]
+}

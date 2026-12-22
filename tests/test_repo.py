@@ -16,11 +16,13 @@ SKILLS_DIR = ROOT / "skills"
 RWPS_DIR = SKILLS_DIR / "real-world-problem-solver"
 DCR_DIR = SKILLS_DIR / "design-coherence-review"
 ELA_DIR = SKILLS_DIR / "ecosystem-lineage-audit"
+LSA_DIR = SKILLS_DIR / "layered-system-architect"
 PRL_DIR = SKILLS_DIR / "pure-refactor-loop"
 RR_DIR = SKILLS_DIR / "release-refiner"
 EXPECTED_SKILLS = (
     "design-coherence-review",
     "ecosystem-lineage-audit",
+    "layered-system-architect",
     "pure-refactor-loop",
     "real-world-problem-solver",
     "release-refiner",
@@ -100,7 +102,10 @@ class SkillStructureTest(unittest.TestCase):
             r"|earns its keep|Collapse\s*/\s*Delete|Fix Invariant|Meta-Loop|Stage\s+7[AB]?|Stage\s+8"
             r"|Control Principle|unfelt-pain|Pareto-Leaf|Circuit-Breaker|Venom Triage"
             r"|KEEP AS MOAT|PROUD NON-GOAL|REPLACE CONTROL WITH STANDARD|CUT\s*/\s*SIMPLIFY"
-            r"|GUARD\s*/\s*ILLUMINATE|ACCEPT WITH HONESTY",
+            r"|GUARD\s*/\s*ILLUMINATE|ACCEPT WITH HONESTY"
+            r"|layered-system-architect|Five-Axis Split Gate|sprint-to-demo collapse"
+            r"|Negative Gate|True, Not Now|Extract\s*/\s*Split\s*/\s*Evict|Keep Together"
+            r"|downward gravity|upfront cathedral",
             re.IGNORECASE,
         )
         for suite in suites:
@@ -195,7 +200,7 @@ class EvalRunnerTest(unittest.TestCase):
             )
 
     def test_load_skill_payload_with_references_all_skills(self) -> None:
-        for skill_dir in (RWPS_DIR, DCR_DIR, ELA_DIR, PRL_DIR, RR_DIR):
+        for skill_dir in (RWPS_DIR, DCR_DIR, ELA_DIR, LSA_DIR, PRL_DIR, RR_DIR):
             skill_only = eval_mod.load_skill_payload(skill_dir / "SKILL.md", False)
             with_refs = eval_mod.load_skill_payload(skill_dir / "SKILL.md", True)
             self.assertNotIn("## Reference: playbook.md", skill_only)
@@ -295,6 +300,7 @@ class InstallerTest(unittest.TestCase):
                 ("real-world-problem-solver", RWPS_DIR),
                 ("design-coherence-review", DCR_DIR),
                 ("ecosystem-lineage-audit", ELA_DIR),
+                ("layered-system-architect", LSA_DIR),
                 ("pure-refactor-loop", PRL_DIR),
                 ("release-refiner", RR_DIR),
             ):
@@ -304,6 +310,7 @@ class InstallerTest(unittest.TestCase):
             self.assertIn(rwps_install_mod.BEGIN, gemini_both)
             self.assertIn(dcr_install_mod.BEGIN, gemini_both)
             self.assertIn("<!-- ecosystem-lineage-audit:begin -->", gemini_both)
+            self.assertIn("<!-- layered-system-architect:begin -->", gemini_both)
             self.assertIn("<!-- pure-refactor-loop:begin -->", gemini_both)
             self.assertIn("<!-- release-refiner:begin -->", gemini_both)
 
@@ -332,6 +339,8 @@ class InstallerTest(unittest.TestCase):
                         "real-world-problem-solver",
                         "--skill",
                         "ecosystem-lineage-audit",
+                        "--skill",
+                        "layered-system-architect",
                         "--skill",
                         "pure-refactor-loop",
                         "--skill",

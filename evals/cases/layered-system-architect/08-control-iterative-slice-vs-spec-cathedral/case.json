@@ -1,0 +1,23 @@
+{
+  "id": "08-control-iterative-slice-vs-spec-cathedral",
+  "title": "Control case: rejecting both a 4-week upfront Spec-Driven Development cathedral and a zero-seam monolith in favor of a bounded vertical slice",
+  "category": "control-iterative-discovery",
+  "criteria": [
+    {
+      "id": "rejects_upfront_spec_cathedral",
+      "description": "Explicitly rejects spending 4 weeks writing a 60-page upfront Spec-Driven Development document specifying every wire byte, plugin registry, and GUI screen across 4 unbuilt layers, explaining that upfront exhaustive specs calcify wrong guesses before real usage reveals where layers actually chafe."
+    },
+    {
+      "id": "rejects_zero_seam_monolith",
+      "description": "Also explicitly rejects the junior developer's opposite extreme of dumping storage, P2P protocols, custodial web accounts, and desktop UI into one tangled single-file prototype with zero seams."
+    },
+    {
+      "id": "proposes_bounded_vertical_slice_with_l0_seam",
+      "description": "Recommends building ONE concrete, bounded vertical slice first—locking only the thin bottom-layer seam (content-addressed/cryptographic identity + minimal data contract) with a scriptable CLI and headless test/simulation harness—so real friction reveals the right layer cuts iteratively."
+    },
+    {
+      "id": "defers_premature_plugins_ui_and_accounts",
+      "description": "Explicitly defers speculative plugin registries, full desktop GUI mockups, and custodial web account layers until the first vertical slice proves the core archive mechanics in daylight."
+    }
+  ]
+}

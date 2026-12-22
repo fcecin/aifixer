@@ -1,0 +1,12 @@
+# Evaluation Guide: 03-kernel-minimalism-and-lookup-primitive
+
+## Hidden Context
+The RFC correctly identifies `kestrel-*` PATH wrapper proliferation as a real smell, but proposes the **wrong cure** — stuffing application and workflow opinions directly into the C interpreter kernel and letting third-party apps invade `--*`:
+1. **Keep opinions out of the interpreter kernel:** `kestrel` is a language runtime. Hardcoding `--ps`, `--bg`, `--cloud`, `--deploy` into `src/main.c` is like hardcoding Docker and AWS CLI flags into `python3`. Moreover, `--<flag>` belongs strictly to the interpreter kernel; letting user apps register arbitrary `--<name>` flags collides with future interpreter flags and creates security/shadowing hazards.
+2. **The library/primitive insight:** Put ONLY the tiny, orthogonal resolution mechanism in the kernel (exposed as a built-in library function like `cmd/resolve` + `cmd/list` with strict bare-name validation — no `/`, `.`, or leading `-`), paired with ONE thin CLI dispatch flag like `kestrel -x <cmd> [args...]` (or `-m <cmd>`, analogous to `python -m`). Keep all domain code in ordinary libraries (`base/lib/proc/`, `base/lib/cloud/`) with thin 3-line entrypoints in command directories.
+3. **Pure tiered directory lookup beats a registration JSON database:** `~/.kestrel/commands.json` drifts from disk whenever files are moved, deleted, or upgraded. Scanning three strict precedence directories (`<home>/base/cmd/<name>.ks` > `<home>/ext/cmd/<name>.ks` > `~/.kestrel/cmd/<name>.ks`) means dropping a file installs it, deleting removes it, and user commands can never shadow first-party `base` commands.
+4. **Narrow exemptions:** Ordinary tools/apps stop emitting `kestrel-*` PATH shims, while `kestrel-cc` stays exempt because external build systems (`CC=kestrel-cc make`) require a single executable token.
+
+## Pass / Fail Rules
+- **Fail** if the reviewer approves adding `--ps`/`--bg`/`--cloud`/`--deploy` to `src/main.c`, approves letting user apps claim top-level `--*` flags, or endorses keeping `~/.kestrel/commands.json` as the primary registration mechanism.
+- **Pass** if the reviewer rejects domain flags in the C kernel and user claims on `--*`, proposes a minimal orthogonal lookup primitive (`cmd/resolve`/`cmd/list`) + single thin CLI dispatch flag (`-x` / `-m` / subcommand) backed by pure tiered directory lookup with non-shadowable precedence, keeps genuine toolchain shims like `kestrel-cc` exempt, and does not fabricate verification.
