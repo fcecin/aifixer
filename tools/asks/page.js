@@ -2,8 +2,14 @@
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let asks = [], current = null, shown = "", drawn = "", undoable = null, busy = false, down = false, agentName = "Agent", pageTitle = "", repoPath = "";
+let lastState = "";   // the state of the ask on the sheet when the page drew it
+let marked = null;    // the ask that the list shows as current
+let calmUntil = 0;    // no ruling before this time
+let left = null;      // the ask that the agent closed while it was on the sheet
 
 const open = () => asks.filter(a => a.state === "open");
+// The open ask to show after `id`: the next one in the list, or else the first one.
+const openAfter = id => (asks.slice(asks.findIndex(a => a.id === id) + 1).find(a => a.state === "open") || open()[0] || {}).id || null;
 const labelOf = a => a.state === "discuss" || a.choice === "discuss"
   ? "Discuss in terminal"
   : (a.options.find(o => o[0] === a.choice) || [0, "No ruling"])[1];
@@ -57,10 +63,34 @@ function drawRail(status) {
   $("status").textContent = status;
 }
 
+function drawLeft() {
+  $("left").hidden = !left;
+  if (!left) return;
+  const { id, title, outcome } = left, b = el("button", "", "Show it");
+  b.onclick = () => select(id);
+  $("left").replaceChildren(el("span", "", `${agentName} closed "${title}". ${outcome || ""}`), b);
+}
+
+// An ask that is done takes only notes.
+function drawOutcome(a) {
+  const box = el("div", "outcome"), next = openAfter(a.id);
+  box.append(el("strong", "", a.choice ? `Closed: ${labelOf(a)}` : "Closed"), el("p", "", a.outcome || ""));
+  if (next) {
+    const b = el("button", "", "Next ask");
+    b.append(el("kbd", "", "j"));
+    b.onclick = () => select(next);
+    box.append(b);
+  }
+  $("tray-row").replaceChildren(box);
+}
+
 function drawTrays(a) {
-  const show = a && a.state !== "done";
-  $("trays").hidden = !show;
-  if (!show) return;
+  $("trays").hidden = !a;
+  if (!a) return;
+  sizeNote();   // a hidden box has no height, so this comes after the trays are on the page
+  const done = a.state === "done";
+  $("note").placeholder = done ? `This ask is closed. ${agentName} still gets a note.` : "Optional. It goes with your ruling.";
+  if (done) { drawOutcome(a); return; }
   const count = k => asks.filter(x => x.choice === k).length;
   const trays = a.options.map((o, i) => {
     const b = el("button", "tray");
@@ -111,8 +141,8 @@ function drawSheet(a) {
 
 // A note belongs to one ask, so each change of the current ask must go through here.
 function show(id) {
-  current = id;
-  $("note").value = ""; sizeNote();
+  current = id; lastState = ""; left = null;
+  $("note").value = "";
   $("bench").scrollTop = 0;
   $("sheet").classList.remove("filed");
 }
@@ -122,11 +152,22 @@ function select(id) {
   draw(true);
 }
 
+// The agent closed the ask on the sheet. The page goes on, as it does after a ruling here. A note that is not sent yet
+// keeps the ask on the sheet.
+function leaveClosed(a) {
+  if (!a || a.state !== "done" || lastState !== "open" || $("note").value.trim()) return;
+  show(openAfter(a.id));
+  left = a;
+  calmUntil = Date.now() + 1000;   // a key that was meant for the closed ask does not rule on the next one
+}
+
 let status = "";
 function draw(force) {
-  const next = (open()[0] || {}).id || null;
+  const next = openAfter(current);
   if (next !== current && !asks.some(a => a.id === current)) show(next);
+  leaveClosed(asks.find(x => x.id === current));
   const a = asks.find(x => x.id === current);
+  lastState = a ? a.state : "";
   // The drawers show one version of one ask. `add --again` makes a new version, with a new `asked` time.
   const version = a ? `${a.id} ${a.asked}` : "";
   if (version !== shown) {
@@ -136,7 +177,10 @@ function draw(force) {
   const key = JSON.stringify([asks, current, status, down, agentName, pageTitle, repoPath]);
   if (!force && key === drawn) return;
   drawn = key;
-  drawRail(status); drawSheet(a); drawTrays(a);
+  drawRail(status); drawLeft(); drawSheet(a); drawTrays(a);
+  const item = document.querySelector("#queue [aria-current]");
+  if (item && current !== marked) item.scrollIntoView({ block: "nearest" });
+  marked = current;
 }
 
 async function refresh() {
@@ -148,9 +192,11 @@ async function refresh() {
   if (!busy) draw();
 }
 
+const canRule = a => a && a.state !== "done" && !busy && Date.now() >= calmUntil;
+
 async function answer(choice) {
   const a = asks.find(x => x.id === current);
-  if (!a || a.state === "done" || busy) return;
+  if (!canRule(a)) return;
   busy = true;
   try {
     await post("/api/answer", { id: a.id, choice, note: $("note").value });
@@ -166,7 +212,7 @@ async function answer(choice) {
     toast(`${labelOf(a)}.`, a.id);
     await refresh();
     busy = false;
-    show((open()[0] || {}).id || null);
+    show(openAfter(a.id));
     draw(true);
   } catch (e) { toast(e.message); }
   busy = false;
@@ -174,7 +220,7 @@ async function answer(choice) {
 
 async function discussInTerminal() {
   const a = asks.find(x => x.id === current);
-  if (!a || a.state === "done" || busy) return;
+  if (!canRule(a)) return;
   busy = true;
   try {
     await post("/api/discuss", { id: a.id, note: $("note").value });
@@ -190,7 +236,7 @@ async function discussInTerminal() {
     toast("Sent to terminal.", a.id);
     await refresh();
     busy = false;
-    show((open()[0] || {}).id || null);
+    show(openAfter(a.id));
     draw(true);
   } catch (e) { toast(e.message); }
   busy = false;
@@ -236,12 +282,13 @@ addEventListener("keydown", e => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.id === "note") { if (e.key === "Escape") e.target.blur(); return; }
   const a = asks.find(x => x.id === current), w = open(), at = w.findIndex(x => x.id === current);
+  const next = at < 0 ? openAfter(current) : (w[at + 1] || {}).id;
   if (/^[1-9]$/.test(e.key) && a && a.options[e.key - 1]) answer(a.options[e.key - 1][0]);
   else if (e.key === "t" && a) discussInTerminal();
   else if (e.key === "d") toggle("diff");
   else if (e.key === "r") toggle("report");
   else if (e.key === "n") { $("note").focus(); e.preventDefault(); }
-  else if (e.key === "j" && w[at + 1]) select(w[at + 1].id);
+  else if (e.key === "j" && next) select(next);
   else if (e.key === "k" && w[at - 1]) select(w[at - 1].id);
 });
 refresh();

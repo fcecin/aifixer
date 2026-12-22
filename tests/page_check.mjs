@@ -17,6 +17,7 @@ class El {
   replaceChildren(...nodes) { this.children = nodes; }
   setAttribute(name, value) { this.attributes[name] = value; }
   getBoundingClientRect() { return { left: 0, top: 0, bottom: 0, width: 0, height: 0 }; }
+  scrollIntoView() {}
   get firstElementChild() { return this.children[0]; }
   get lastElementChild() { return this.children.at(-1); }
   get textContent() { return this.children.map(c => typeof c === "string" ? c : c.textContent).join(""); }
@@ -25,6 +26,7 @@ class El {
 
 const elements = {}, $ = id => elements[id] ??= new El();
 for (const id of ["toast", "past"]) $(id).append(new El(), new El());
+Object.defineProperty($("note"), "scrollHeight", { get: () => $("trays").hidden ? 0 : 36 });
 let keydown, poll;
 const page = vm.createContext({
   document: { getElementById: $, createElement: () => new El(), querySelector: () => new El() },
@@ -59,6 +61,7 @@ function checkThatTheSheetIsClean(id) {
   assert.equal($("title").textContent, `Ask ${id}`);
   assert.ok($("diff").hidden, `${id} does not show the change of the ask before it`);
   assert.equal($("note").value, "", `${id} does not have the note for the ask before it`);
+  assert.equal($("note").style.height, "38px", `the note box of ${id} has its height`);
   assert.ok(!$("sheet").classes.has("filed"), `the sheet of ${id} is not folded away`);
 }
 
@@ -103,6 +106,57 @@ press("t");
 await until("C1 is marked discuss on disk", () => load("C1").state === "discuss");
 assert.deepEqual([load("C1").choice, load("C1").note], ["discuss", "let us talk about C1"]);
 await until("no ask waits", () => !$("empty").hidden);
+
+// The agent closes D2, which is on the sheet. The page goes on to the ask after it, and says what happened.
+let clock = 1e12;
+page.Date = { now: () => clock };
+for (const [i, id] of ["D1", "D2", "D3"].entries())
+  save({ ...load("C1"), id, title: `Ask ${id}`, order: i, state: "open", choice: null, note: "", thread: [] });
+const close = (id, outcome) => save({ ...load(id), state: "done", outcome });
+await poll();
+press("j");
+assert.equal($("title").textContent, "Ask D2");
+close("D2", "It stays.");
+await poll();
+checkThatTheSheetIsClean("D3");
+assert.equal($("left").children[0].textContent, 'Robo closed "Ask D2". It stays.');
+await poll();
+assert.ok(!$("left").hidden, "the message stays as long as D3 is on the sheet");
+
+// A key that was meant for D2 comes too late. It does not rule on D3.
+press("1");
+clock += 2000;
+press("2");
+await until("the ruling on D3 is on disk", () => load("D3").state === "answered");
+assert.equal(load("D3").choice, "notabug");
+await until("the page shows D1", () => $("title").textContent === "Ask D1");
+
+// The user writes a note for D1 when the agent closes it. The note can still go out.
+assert.ok($("left").hidden);
+close("D1", "Not needed.");
+$("note").value = "wait";
+await poll();
+assert.equal($("title").textContent, "Ask D1", "a note that is not sent yet keeps the closed ask on the sheet");
+assert.equal($("note").value, "wait");
+assert.ok(!$("trays").hidden, "the user can send the note");
+assert.match($("tray-row").textContent, /Not needed\./);
+await $("send-note").onclick();
+assert.equal(load("D1").thread.at(-1).text, "wait");
+assert.equal($("title").textContent, "Ask D1");
+save({ ...load("D3"), id: "D4", title: "Ask D4", state: "open", choice: null });
+await poll();
+press("j");
+assert.equal($("title").textContent, "Ask D4");
+close("D4", "Done.");
+await poll();
+assert.ok(!$("empty").hidden, "no ask waits");
+$("left").lastElementChild.onclick();
+assert.equal($("title").textContent, "Ask D4", "the button of the message shows the closed ask");
+assert.ok($("left").hidden);
+
+save({ id: "D4" }); // not an ask now
+await poll();
+assert.ok(!$("empty").hidden, "no ask waits");
 page.fetch = () => Promise.reject(new Error("the server stopped"));
 await poll();
 assert.match($("empty").textContent, /Tell Robo in the terminal to start it again/);

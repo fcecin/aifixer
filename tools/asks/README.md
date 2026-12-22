@@ -37,6 +37,9 @@ $A add --dir "$D" --id semver-1 --title "Which version gets the new option?" --p
 - `--commit` or `--patch` gives the page a change to show, and `--report` gives it a report.
   When the report moves to a different folder of its queue, the page still finds it.
 - `--again` opens an ask again with new facts and keeps its notes.
+- When the agent runs `done` on the ask that is on the screen, the page goes on to the next
+  ask. A line above it gives the outcome, with a button to go back. A note that is not sent yet
+  keeps the closed ask on the screen. An ask that is done still takes notes.
 - The page shows the text of `status.txt` in `$D` below the list of asks.
 
 `events` prints `ANSWER <id> = <key>: <note>`, `DISCUSS <id>: <note>`, `NOTE <id>: <text>`
