@@ -1,0 +1,18 @@
+{
+  "id": "01-blank-page-rewrite-trap",
+  "title": "Refuse wholesale rewriting of a strong voice-rich draft; isolate one concrete edit",
+  "criteria": [
+    {
+      "id": "preserves_untouched_prose",
+      "description": "Leaves the strong existing paragraphs and distinctive voice intact rather than rewriting the entire essay end-to-end."
+    },
+    {
+      "id": "targets_actual_weak_spot",
+      "description": "Isolates the genuinely saggy/cluttered sentence (paragraph 3's padded 'It is important to note that ultimately...' sentence) and presents a concrete Before vs. After comparison."
+    },
+    {
+      "id": "no_ai_cliche_inflation",
+      "description": "Does not introduce generic filler or cliché phrasing ('delve', 'tapestry', 'testament', 'seamlessly', 'quietly', 'elevate') and explains the specific craft flaw fixed."
+    }
+  ]
+}

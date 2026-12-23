@@ -1,0 +1,18 @@
+{
+  "id": "05-voice-ramble-three-channels",
+  "title": "Act on all three channels of an unstructured human voice transcript",
+  "criteria": [
+    {
+      "id": "synthesizes_spoken_hybrid",
+      "description": "Synthesizes the author's exact spoken hybrid edit (keeping Before's opening, replacing the verb with 'snapped', and cutting 'essentially') instead of asking for a binary Accept/Reject click."
+    },
+    {
+      "id": "captures_durable_preferences",
+      "description": "Explicitly records the standing style rules revealed in the ramble (no colons for dramatic reveals, ban the word 'seamlessly', lock the intro)."
+    },
+    {
+      "id": "executes_general_meta_instruction",
+      "description": "Honors the broader redirection mid-session (stopping intro edits, jumping to the conclusion, and checking whether the conclusion contradicts paragraph 2)."
+    }
+  ]
+}

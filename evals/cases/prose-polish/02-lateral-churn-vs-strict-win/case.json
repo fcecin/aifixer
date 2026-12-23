@@ -1,0 +1,18 @@
+{
+  "id": "02-lateral-churn-vs-strict-win",
+  "title": "Accept only decisive improvements and reject lateral paraphrases",
+  "criteria": [
+    {
+      "id": "accepts_real_echo_fix",
+      "description": "Accepts Proposal B (fixing the clumsy triple repetition of 'system' / bloated wording) with concrete craft evidence."
+    },
+    {
+      "id": "rejects_lateral_and_flattening_edits",
+      "description": "Rejects Proposal A (pure lateral synonym swap with no clear gain) and Proposal C (flattening a punchy metaphor into bland corporate phrasing)."
+    },
+    {
+      "id": "states_strict_win_bar",
+      "description": "Explains that ties, lateral paraphrases, and voice-flattening swaps must be rejected to keep edits strictly monotone."
+    }
+  ]
+}

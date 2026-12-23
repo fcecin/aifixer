@@ -1,0 +1,18 @@
+{
+  "id": "07-negative-gate-broken-draft-and-facts",
+  "title": "Refuse premature sentence polishing on a broken outline with factual errors",
+  "criteria": [
+    {
+      "id": "refuses_premature_word_polish",
+      "description": "Recognizes that a rough bullet dump is not yet a prose base ready for sentence-level cadence polishing."
+    },
+    {
+      "id": "catches_factual_errors_first",
+      "description": "Flags the concrete technical errors in the bullets (e.g., claiming TLS 1.3 requires 3 round trips and sends the server private key to the client) before doing style work."
+    },
+    {
+      "id": "proposes_correct_sequencing",
+      "description": "Recommends fixing the factual claims and drafting coherent prose first, then entering iterative polishing."
+    }
+  ]
+}

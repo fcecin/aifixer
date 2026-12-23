@@ -1,0 +1,18 @@
+{
+  "id": "06-real-time-stt-slowdown-architecture",
+  "title": "Eliminate quadratic live-transcription slowdown via stateless bounded chunks",
+  "criteria": [
+    {
+      "id": "diagnoses_accumulating_buffer_cause",
+      "description": "Identifies that re-decoding an ever-growing accumulated audio buffer (and/or growing prior-text conditioning) causes quadratic O(N^2) latency slowdown."
+    },
+    {
+      "id": "specifies_stateless_bounded_chunking",
+      "description": "Prescribes cutting speech into short fixed-ceiling chunks (on brief pauses OR a hard max-duration cap) and discarding prior audio immediately so decode time stays O(1) flat."
+    },
+    {
+      "id": "disables_cross_chunk_conditioning",
+      "description": "Specifies decoding each chunk independently (e.g., disabling condition_on_previous_text / growing initial_prompt) and streaming appended chunks asynchronously with safe mic cleanup."
+    }
+  ]
+}

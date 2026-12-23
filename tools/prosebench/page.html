@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prosebench</title>
+<link rel="stylesheet" href="/page.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="rail">
+    <div class="brand">
+      <div class="kicker">PROSEBENCH</div>
+      <div id="project" class="project">prosebench</div>
+      <div id="repo" class="repo"></div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label">Queue <span id="counts" class="pill">0</span></div>
+      <div id="queue" class="queue"></div>
+    </div>
+
+    <div class="rail-section">
+      <div class="rail-label">Taste Ledger</div>
+      <div id="taste-list" class="taste-list">No rules logged yet.</div>
+      <form id="taste-form" class="taste-form">
+        <input id="taste-input" type="text" placeholder="Add a taste rule...">
+      </form>
+    </div>
+
+    <div id="status-box" class="status-box" hidden></div>
+  </aside>
+
+  <main class="desk">
+    <section id="sheet" class="sheet" hidden>
+      <div class="sheet-top">
+        <span id="scale-badge" class="badge">MESO</span>
+        <span id="location" class="location"></span>
+        <span id="state-badge" class="state-badge"></span>
+      </div>
+      <h1 id="title"></h1>
+      <p id="rationale" class="rationale" hidden></p>
+
+      <div class="view-tabs">
+        <button type="button" id="tab-inline" class="tab active">Inline Diff</button>
+        <button type="button" id="tab-split" class="tab">Before / After</button>
+      </div>
+
+      <div class="prose-card">
+        <p id="ctx-before" class="ctx" hidden></p>
+        <div id="diff-inline" class="prose-diff"></div>
+        <div id="diff-split" class="split" hidden>
+          <div class="pane pane-before">
+            <div class="pane-label">Before</div>
+            <div id="before-text" class="pane-body"></div>
+          </div>
+          <div class="pane pane-after">
+            <div class="pane-label">After</div>
+            <div id="after-text" class="pane-body"></div>
+          </div>
+        </div>
+        <p id="ctx-after" class="ctx" hidden></p>
+      </div>
+
+      <div id="variants" class="variants" hidden></div>
+      <div id="thread" class="thread" hidden></div>
+    </section>
+
+    <section id="empty" class="empty">
+      <div class="kicker">READY FOR VOICE OR NEXT PROPOSAL</div>
+      <h2>No open proposals waiting.</h2>
+      <p>Turn on the mic below and ramble any instruction to the AI — switch sections, tighten cadence, challenge a chapter, or ask for the next batch.</p>
+      <div id="global-thread" class="thread" hidden></div>
+    </section>
+
+    <section class="voice-dock">
+      <div class="voice-head">
+        <button type="button" id="mic-btn" class="mic-btn" title="Toggle open mic (F2 or Space)">
+          <span class="mic-dot"></span>
+          <span id="mic-label">Start Voice (F2)</span>
+        </button>
+        <div class="meter-wrap" title="Live mic level">
+          <div id="meter-fill" class="meter-fill"></div>
+        </div>
+        <span id="voice-stat" class="voice-stat">O(1) stateless STT idle</span>
+        <button type="button" id="clear-btn" class="ghost-btn" title="Clear transcript (Esc)">Clear</button>
+      </div>
+
+      <textarea id="transcript" rows="3" placeholder="Speak freely — chunks stream in flat O(1) time without slowing down. Or type your verdict / why / instructions to the AI..."></textarea>
+
+      <div class="actions">
+        <div id="proposal-actions" class="action-group">
+          <button type="button" id="btn-accept" class="btn btn-accept"><kbd>1</kbd> Keep After</button>
+          <button type="button" id="btn-reject" class="btn btn-reject"><kbd>2</kbd> Keep Before</button>
+          <button type="button" id="btn-skip" class="btn btn-muted"><kbd>s</kbd> Skip</button>
+        </div>
+        <button type="button" id="btn-instruct" class="btn btn-instruct"><kbd>Ctrl+Enter</kbd> Send Voice Instruction</button>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" hidden></div>
+  </main>
+</div>
+<script src="/page.js"></script>
+</body>
+</html>

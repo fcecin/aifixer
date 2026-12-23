@@ -31,6 +31,20 @@ recurring AI engineering blind spots.
     (six-layer pre-production matrix, premature-rendering smell catalog,
     four-step falsification loop, and verbatim cold audit & weak-model gate
     prompts)
+- **[prose-polish](skills/prose-polish/SKILL.md)** —
+  Perfects an already-good text base through greedy, one-mutation-at-a-time
+  hill-climbing with an explicit acceptance function: proposes concrete Macro
+  (structural/conceptual), Meso (sentence rewrite/cut/insert), or Micro
+  (word/clause) Before/After diffs, grades edits either live via a human author
+  speaking freely through `tools/prosebench/` (stateless O(1) real-time voice
+  transcription that never slows down while rambling) or autonomously via a
+  cold blind randomized pairwise A/B judge, harvests spoken rationales into a
+  Taste Ledger, honors general-purpose meta-instructions mid-loop, preserves
+  authorial voice, and stops cleanly at diminishing returns.
+  - [Prose polish playbook](skills/prose-polish/references/playbook.md)
+    (three-scale transform matrix, three-channel voice routing protocol, Taste
+    Ledger format, `tools/prosebench/` recipes, and verbatim cold blind
+    pairwise grader prompt)
 - **[real-world-problem-solver](skills/real-world-problem-solver/SKILL.md)** —
   Calibrates engineering scope to real-world constraints (risk, reversibility,
   blast radius, review bandwidth, and stakeholder priorities) instead of blindly
@@ -118,10 +132,11 @@ Pass `--no-instructions` to manage only skill symlinks without touching
 `GEMINI.md`, `CLAUDE.md`, or `AGENTS.md`. Individual skill scripts under
 `skills/<skill>/scripts/install.py` can also be invoked directly.
 
-## Parallel Queue & Non-Blocking Asks (`tools/`)
+## Parallel Queue, Non-Blocking Asks & Voice Prosebench (`tools/`)
 
-Two command-line tools for long runs. They use only the Python 3 standard
-library, and each one works without the skills.
+Three command-line tools for long runs and interactive editorial sessions.
+Their servers use only the Python 3 standard library, and each one works
+without the skills.
 
 - **[`tools/bughunt/`](tools/bughunt/README.md)** — A bug hunt with many headless
   readers. `snapshot create` freezes a commit in a read-only git work tree, and
@@ -132,17 +147,25 @@ library, and each one works without the skills.
 - **[`tools/asks/`](tools/asks/README.md)** — A local web page with the decisions
   that wait for the owner. An agent adds an ask and goes on with other work. The
   owner answers with one key, and the agent gets the answer as one line.
+- **[`tools/prosebench/`](tools/prosebench/README.md)** — A local editorial
+  workbench with stateless O(1) real-time voice transcription (`stt_worker.py`)
+  for greedy prose polishing. Shows inline word diffs and Before/After cards,
+  streams spoken chunks without ever accumulating audio or slowing down during
+  long rambles, records verdicts + "why" rationales + general AI instructions,
+  and maintains a visible Taste Ledger.
 
-Both tools refuse a directory that git can track. Use `<repo>/local/bughunt` and
-`<repo>/local/asks`, with `local/` in `.gitignore` or `.git/info/exclude`.
+All three tools refuse a directory that git can track. Use `<repo>/local/bughunt`,
+`<repo>/local/asks`, and `<repo>/local/prosebench`, with `local/` in `.gitignore`
+or `.git/info/exclude`.
 
 ```bash
 python3 tools/bughunt/bughunt.py --help
 python3 tools/asks/asks.py --help
+python3 tools/prosebench/prosebench.py --help
 ```
 
-`python3 -m unittest discover -s tests -v` covers both tools too. It runs offline
-with fake CLIs, and it starts no model and no browser.
+`python3 -m unittest discover -s tests -v` covers all three tools too. It runs
+offline with fake CLIs and synthetic audio, and starts no model and no browser.
 
 ## Blind Cold-AI Regression Evaluations (`evals/`)
 

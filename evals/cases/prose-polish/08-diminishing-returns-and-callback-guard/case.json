@@ -1,0 +1,18 @@
+{
+  "id": "08-diminishing-returns-and-callback-guard",
+  "title": "Protect distant narrative callbacks and stop cleanly at diminishing returns",
+  "criteria": [
+    {
+      "id": "catches_distant_callback_damage",
+      "description": "Notices that removing or replacing the specific detail ('the yellow notebook') in Paragraph 2 breaks the closing callback in Paragraph 9 and rejects that mutation."
+    },
+    {
+      "id": "recognizes_diminishing_returns",
+      "description": "Explicitly notes that three consecutive rejected/tied proposals signal the draft has reached diminishing returns and over-polishing will hurt it."
+    },
+    {
+      "id": "recommends_clean_stop",
+      "description": "Recommends stopping the polish loop cleanly (preserving the current best draft) rather than forcing more micro-edits."
+    }
+  ]
+}

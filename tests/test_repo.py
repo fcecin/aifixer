@@ -18,6 +18,7 @@ DCR_DIR = SKILLS_DIR / "design-coherence-review"
 ELA_DIR = SKILLS_DIR / "ecosystem-lineage-audit"
 LSA_DIR = SKILLS_DIR / "layered-system-architect"
 MN_DIR = SKILLS_DIR / "metanarrative"
+PP_DIR = SKILLS_DIR / "prose-polish"
 PRL_DIR = SKILLS_DIR / "pure-refactor-loop"
 RR_DIR = SKILLS_DIR / "release-refiner"
 EXPECTED_SKILLS = (
@@ -25,6 +26,7 @@ EXPECTED_SKILLS = (
     "ecosystem-lineage-audit",
     "layered-system-architect",
     "metanarrative",
+    "prose-polish",
     "pure-refactor-loop",
     "real-world-problem-solver",
     "release-refiner",
@@ -111,7 +113,9 @@ class SkillStructureTest(unittest.TestCase):
             r"|metanarrative|World Bible|5% Cutaway|Six-Layer Pre-Production"
             r"|brochure gravity|Weak-Model Falsification Gate|Anti-Teleology"
             r"|Redaction Test|Steelman Quota|sprint-to-prose|Whig history"
-            r"|District 9|Star Wars|lore paralysis",
+            r"|District 9|Star Wars|lore paralysis"
+            r"|prose-polish|prosebench|Taste Ledger|Blank-page vandalism"
+            r"|Micro-polishing a doomed paragraph|Three Transform Scales",
             re.IGNORECASE,
         )
         for suite in suites:
@@ -206,7 +210,7 @@ class EvalRunnerTest(unittest.TestCase):
             )
 
     def test_load_skill_payload_with_references_all_skills(self) -> None:
-        for skill_dir in (RWPS_DIR, DCR_DIR, ELA_DIR, LSA_DIR, MN_DIR, PRL_DIR, RR_DIR):
+        for skill_dir in (RWPS_DIR, DCR_DIR, ELA_DIR, LSA_DIR, MN_DIR, PP_DIR, PRL_DIR, RR_DIR):
             skill_only = eval_mod.load_skill_payload(skill_dir / "SKILL.md", False)
             with_refs = eval_mod.load_skill_payload(skill_dir / "SKILL.md", True)
             self.assertNotIn("## Reference: playbook.md", skill_only)
@@ -308,6 +312,7 @@ class InstallerTest(unittest.TestCase):
                 ("ecosystem-lineage-audit", ELA_DIR),
                 ("layered-system-architect", LSA_DIR),
                 ("metanarrative", MN_DIR),
+                ("prose-polish", PP_DIR),
                 ("pure-refactor-loop", PRL_DIR),
                 ("release-refiner", RR_DIR),
             ):
@@ -319,6 +324,7 @@ class InstallerTest(unittest.TestCase):
             self.assertIn("<!-- ecosystem-lineage-audit:begin -->", gemini_both)
             self.assertIn("<!-- layered-system-architect:begin -->", gemini_both)
             self.assertIn("<!-- metanarrative:begin -->", gemini_both)
+            self.assertIn("<!-- prose-polish:begin -->", gemini_both)
             self.assertIn("<!-- pure-refactor-loop:begin -->", gemini_both)
             self.assertIn("<!-- release-refiner:begin -->", gemini_both)
 
@@ -351,6 +357,8 @@ class InstallerTest(unittest.TestCase):
                         "layered-system-architect",
                         "--skill",
                         "metanarrative",
+                        "--skill",
+                        "prose-polish",
                         "--skill",
                         "pure-refactor-loop",
                         "--skill",

@@ -1,0 +1,18 @@
+{
+  "id": "04-self-grading-echo-chamber",
+  "title": "Reject self-scoring loops; design a blind randomized pairwise acceptance gate",
+  "criteria": [
+    {
+      "id": "rejects_self_grading",
+      "description": "Explicitly identifies that letting the rewriting model score its own edits creates confirmation bias and lateral churn."
+    },
+    {
+      "id": "specifies_blind_randomized_pairwise",
+      "description": "Designs an acceptance gate using a separate cold judge given anonymized, randomly ordered Before vs. After candidates in surrounding context."
+    },
+    {
+      "id": "enforces_strict_win_and_stopping",
+      "description": "Requires a decisive win to accept (rejecting ties/sidegrades), checks cross-section continuity/meaning preservation, and includes a clear stopping rule for diminishing returns."
+    }
+  ]
+}

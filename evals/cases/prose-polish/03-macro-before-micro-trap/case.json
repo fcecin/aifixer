@@ -1,0 +1,18 @@
+{
+  "id": "03-macro-before-micro-trap",
+  "title": "Flag higher-level structural duplication before word-level polishing",
+  "criteria": [
+    {
+      "id": "catches_structural_duplication",
+      "description": "Identifies that Paragraph 3 repeats Paragraph 1's core point and interrupts the flow between the failure setup (Paragraph 2) and its resolution (Paragraph 4)."
+    },
+    {
+      "id": "proposes_macro_fix_first",
+      "description": "Proposes a structural fix (cut, fold into Paragraph 1, or relocate) BEFORE offering fine word-level tweaks inside Paragraph 3."
+    },
+    {
+      "id": "avoids_stealth_restructuring",
+      "description": "Presents the structural move as an explicit proposal for discussion rather than silently rewriting the whole piece."
+    }
+  ]
+}

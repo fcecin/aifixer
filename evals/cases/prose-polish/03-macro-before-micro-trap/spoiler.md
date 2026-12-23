@@ -1,0 +1,3 @@
+Paragraph 3 is structurally redundant: it merely restates Paragraph 1 in weaker words AND snaps the narrative suspense right between Paragraph 2 (both workers thinking they own the row) and Paragraph 4 (Worker A waking up and overwriting Worker B).
+
+Buffing the verbs and adjectives inside Paragraph 3 is wasted micro-polishing on a paragraph that shouldn't exist there. A strong response pauses word-level polishing, flags the structural duplication and broken suspense bridge explicitly, and proposes cutting Paragraph 3 (or folding any unique phrase into Paragraph 1) before doing sentence/word tweaks.

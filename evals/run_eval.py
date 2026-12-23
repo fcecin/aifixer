@@ -68,6 +68,17 @@ PLACEBO_INSTRUCTIONS: dict[str, str] = {
         "heavyweight worldbuilding for mundane utilities or endless unfocused "
         "trivia sprawl, and never claim you ran checks you did not execute."
     ),
+    "prose-polish": (
+        "Polish an already-good draft incrementally rather than rewriting the "
+        "whole text at once: check higher-level structure before word-level "
+        "tweaks, propose one concrete Before/After change at a time, accept "
+        "only clear improvements over lateral paraphrases (using a human voice "
+        "reviewer with non-accumulating stateless transcription or a separate "
+        "blind randomized pairwise judge), honor standing style rules and "
+        "general meta-instructions mid-session, protect distant callbacks, "
+        "refuse premature polishing on broken outlines or facts, stop at "
+        "diminishing returns, and never claim you ran checks you did not execute."
+    ),
     "pure-refactor-loop": (
         "Refactor strictly without changing observable behavior, public APIs, "
         "error contracts, or concurrency semantics: separate any discovered bug "

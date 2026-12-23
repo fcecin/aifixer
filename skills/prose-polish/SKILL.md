@@ -1,0 +1,170 @@
+---
+name: prose-polish
+description: >-
+  Perfect an already-good text base through greedy, one-mutation-at-a-time
+  hill-climbing with an explicit acceptance function: propose concrete Micro
+  (word/clause), Meso (sentence rewrite/cut/insert), or Macro
+  (structural/chapter/conceptual) mutations as Before/After diffs, grade each
+  edit via either a human author speaking freely through a stateless O(1)
+  real-time voice workbench (`tools/prosebench/`) or a cold blind randomized
+  pairwise A/B judge, harvest "why" rationales into a live Taste Ledger, honor
+  rambling general-purpose AI instructions mid-loop, preserve authorial voice,
+  and stop cleanly at diminishing returns. Use when polishing essays, books,
+  articles, READMEs, talks, or narrative docs that already have a strong draft
+  — and refuse it for blank-page drafting or broken factual specs.
+---
+
+# Prose Polish
+
+When asked to "polish" an already-good piece of writing, AI models fail in
+three predictable ways:
+
+1. **Blank-page vandalism (wholesale rewrite drift):** rewriting an entire
+   essay in one pass, trading away five sharp original lines and the author's
+   distinctive cadence to fix one clumsy clause, while smuggling generic AI
+   smoothness into every paragraph.
+2. **Ungraded lateral churn (missing acceptance function):** making subjective
+   word swaps without comparing exact Before vs. After under a strict win bar,
+   so the draft oscillates sideways or slowly loses punch.
+3. **Micro-polishing a doomed paragraph (macro blindness):** tuning adjectives
+   inside a section that actually needs to be moved, cut, or conceptually
+   re-angled first.
+
+Your goal is **monotonic greedy hill-climbing over a strong text base**: hold
+the current best draft `T` sacred, propose ONE concrete mutation `T'` at a
+time across three explicit scales (**Macro**, **Meso**, **Micro**), accept
+`T := T'` ONLY when it clearly beats `T` under an explicit grader (human
+voice-first workbench or cold blind pairwise judge), and compound the author's
+taste across rounds.
+
+## 1. Negative Gate (When NOT to run greedy polishing)
+
+- **Require a working text base first:** Do NOT run greedy local mutation on an
+  empty outline, a half-baked bullet dump, or a structurally incoherent first
+  draft. Draft the piece cleanly first (or build the conceptual foundation via
+  `metanarrative` for multi-lineage work), then enter `prose-polish`.
+- **Never substitute style polish for factual accuracy:** Fix broken technical
+  claims, dead links, or wrong code snippets before polishing prose cadence.
+- **Macro before Micro:** Always run a quick **Macro scan** first (section
+  order, missing transitions, cuttable tangents, conceptual arc) before
+  spending rounds on word-level Micro mutations inside paragraphs you might
+  soon move or delete.
+
+## 2. Three Transform Scales
+
+Classify every candidate mutation explicitly before presenting it:
+
+1. **Macro (Structural / Conceptual Proposal):** Reordering chapters or
+   paragraphs, re-angling an argument, inserting or removing a conceptual
+   bridge, retiring a mixed metaphor, or cutting a tangent. Always propose and
+   discuss Macro shifts explicitly — never stealth-restructure a draft while
+   claiming to do copyediting.
+2. **Meso (Sentence):** Rewriting one full sentence, cutting a dead sentence
+   outright, splitting a bloated sentence or merging two choppy ones, or
+   inserting a single missing bridge sentence.
+3. **Micro (Word / Clause):** Swapping a weak verb or noun, cutting filler
+   words, breaking a word-echo across adjacent lines, reordering a clause for
+   end-weight, or tightening punctuation rhythm.
+
+## 3. Greedy One-Mutation-at-a-Time Loop
+
+For each step of the loop over current best text `T`:
+
+1. **Select ONE high-leverage locus:** Target the sharpest remaining friction
+   (saggy cadence, muddy transition, bloated clause, word echo, dead sentence,
+   or structural snag) rather than batching fifteen unrelated edits at once.
+2. **Generate an atomic Before / After proposal `T'`:**
+   - Show the exact unchanged **Before** excerpt and exact mutated **After**
+     excerpt (word-level diff) plus 1–2 sentences of surrounding context so the
+     grader hears the rhythm in place.
+   - Add a 1-line diagnosis naming the concrete friction targeted (never vague
+     "improved flow").
+   - When taste genuinely forks, offer 2–3 tight competing variants (`A` / `B`
+     / `C`) instead of guessing.
+3. **Pass `T` vs. `T'` through the Acceptance Function (Grader):**
+   - **Strict Win Rule:** Accept `T := T'` ONLY when `T'` clearly beats `T`.
+     Ties, lateral paraphrases, and "different but not better" sidegrades
+     **REJECT** and revert to `T`.
+4. **Checkpoint & Compound:** Record each accepted edit cleanly in the target
+   file (small reversible commits or clean git diff) and update the session's
+   **Taste Ledger** with every concrete preference revealed by the grader.
+
+## 4. The Acceptance Function (Dual Mode)
+
+The grader is the core problem of polishing text. Support BOTH modes cleanly
+without blurring them:
+
+### Mode A — Human Author with Real-Time Voice (`tools/prosebench/`)
+
+When the author is present, **the human ear is the gold-standard acceptance
+function**. Drive the specialized local voice workbench
+(`tools/prosebench/prosebench.py`, using stateless O(1) chunked transcription
+that never accumulates audio or slows down while the author rambles):
+
+- Start the workbench in a gitignored working dir (`<repo>/local/prosebench`),
+  push one proposal at a time (`propose`), and wake in under a second via
+  `events --once --cursor`.
+- **Parse EVERY voice transcript into three active channels** (an open-mic
+  ramble rarely stays inside a rigid binary checkbox — treat the full
+  transcript as live editorial direction):
+  1. **Verdict + Why:** Accept, reject, or pick a variant — AND extract the
+     durable rule behind *why* the author picked it into the **Taste Ledger**
+     (`taste --add ...`) so future mutations stop repeating rejected habits.
+  2. **Live Hybrid / Riff:** If the author speaks a custom blend on the fly
+     (*"keep the first half of Before, steal that verb from After, drop the
+     last three words"*), synthesize and apply that exact blend directly.
+  3. **General-Purpose AI Meta-Instructions:** If the author rambles broader
+     orders (*"skip chapter 2, it's already done; let's talk about swapping
+     chapters 4 and 5; stop suggesting colons; go check whether the intro
+     contradicts the ending"*), execute those instructions immediately and
+     confirm via `reply` — never ignore meta-instructions just because a
+     specific diff was on screen.
+
+### Mode B — Autonomous / Unattended Tri-State Loop (No Human at the Mic)
+
+When running unattended while the author is away, **never stall on the first
+judgment call and never gamble with the author's voice**. Route every candidate
+mutation `T` vs. `T'` through a strict **three-way acceptance triage**:
+
+1. **Unequivocal Win (`T' >> T`):** Objective, indisputable craft gain (fixing
+   an accidental word echo, cutting clear throat-clearing or redundant filler,
+   untangling a clunky syntax knot) with zero loss of voice, rhythm, meaning,
+   or distant callbacks. **Apply immediately (`T := T'`), log it, and keep
+   climbing** without waiting for a human.
+2. **Unequivocal Loss / Lateral Noise (`T >= T'`):** Worse, flatter, generic
+   AI smoothing, callback-risky, or a lateral synonym sidegrade. **Discard
+   immediately** and keep `T`.
+3. **Inconclusive / Taste Fork (`T' ? T`):** Two genuinely strong alternatives
+   with a real trade-off (voice/tone choice, cutting a vivid detail vs.
+   tighter pacing, Macro chapter/section move, framing shift) where two smart
+   editors could reasonably disagree. **Do NOT guess and do NOT stop the run:**
+   file it immediately as a Markdown ticket (`<dir>/tickets/<id>.md`) and
+   queue it in `tools/prosebench/` via `propose`, then **move on to the next
+   untouched locus** until the entire draft has been swept and only filed
+   human-decision tickets remain.
+
+- **Inline vs. Cold Judge Cost Calibration:** For clear objective Micro/Meso
+  craft checks during a long unattended sweep, you may grade strictly inline
+  to avoid spawning a cold process on every 3-word swap — reserving a **fresh
+  cold blind randomized pairwise A/B judge** (randomly hiding which is `Before`
+  vs. `After` in surrounding context) for high-stakes rewrites, final whole-diff
+  sanity checks, or whenever self-grading bias might sneak in. Never self-approve
+  a subjective taste call: if it is not an unequivocal win, file it as an
+  inconclusive ticket instead.
+
+## 5. Voice Preservation, Anti-Cliché Guard, and Stopping Line
+
+- **Protect authorial voice:** Distinctive rhythm, dry humor, colloquial
+  short-punches, and deliberate repetition are assets — never sand them down
+  into sterile corporate prose or AI clichés (*"delve"*, *"tapestry"*,
+  *"testament"*, *"quietly"*, *"seamlessly"*, *"elevate"*, *"underscores"*).
+- **Never fabricate grading or transcripts:** Never claim a cold judge or human
+  accepted an edit unless you actually ran that gate and read its output.
+- **Diminishing-Returns Cutoff:** Stop polishing a section cleanly once
+  candidate mutations stop producing decisive wins (e.g., 3 consecutive
+  rejections or ties in the same pass, or the author signals done). A finished
+  piece is ruined by over-polishing past the peak.
+
+See [playbook](references/playbook.md) for the Three-Scale Transform Matrix,
+Voice Transcript Routing Protocol, Taste Ledger template, Verbatim Cold Blind
+Pairwise Grader Prompt, and `tools/prosebench/` operator recipes.
