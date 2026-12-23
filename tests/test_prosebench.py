@@ -47,14 +47,16 @@ class ProsebenchUnitTest(unittest.TestCase):
         self.assertIn(("del", "quietly"), tags)
         self.assertIn(("ins", "hard."), tags)
 
-        # Deterministic Prose X-Ray catches close word echoes, long sentences, and clichés.
+        # Deterministic Prose X-Ray catches close word echoes, long sentences, clichés, and spelled-out numbers.
         sample = (
-            "The system quietly monitors the system queue.\n\n"
+            "The system quietly monitors the system seam in twenty-four-byte chunks.\n\n"
             + " ".join(["word"] * 34) + ".\n"
         )
         xr = pb.xray_text(sample, echo_window=10, long_sentence=32)
         self.assertTrue(any(e["word"] == "system" for e in xr["echoes"]))
         self.assertTrue(any(c["phrase"] == "quietly" for c in xr["cliches"]))
+        self.assertTrue(any(c["phrase"] == "seam" for c in xr["cliches"]))
+        self.assertTrue(any("twenty-four-byte" in s["match"] for s in xr["spelled_tech_numbers"]))
         self.assertEqual(len(xr["long_sentences"]), 1)
 
         # Tracked git directory must be refused without --allow-tracked.

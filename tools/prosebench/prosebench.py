@@ -878,8 +878,16 @@ _XRAY_STOP = {
     "hasn't", "isn't", "couldn't", "we're", "we'd", "there's", "here's", "what's", "that's", "don't",
 }
 _XRAY_CLICHES = (
-    "delve", "tapestry", "testament", "seamlessly", "quietly", "elevate", "underscores",
+    "delve", "tapestry", "testament", "seam", "seams", "seamlessly", "quietly", "elevate", "underscores",
     "earns its keep", "load-bearing", "calm paper",
+)
+_XRAY_SPELLED_TECH_NUM = re.compile(
+    r"\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-[a-z]+)?|"
+    r"ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|"
+    r"hundred|thousand)(?:-(?:byte|bit|node|line|hour|minute|second|megabyte|kilobyte|gigabyte)s?|"
+    r"\s+(?:nanoseconds?|microseconds?|milliseconds?|seconds?|minutes?|hours?|months?|years?|"
+    r"bytes?|bits?|kilobytes?|megabytes?|gigabytes?|lines?|flags?|booleans?|seeds?|nodes?|listeners?))\b",
+    re.I,
 )
 
 
@@ -901,6 +909,7 @@ def xray_text(text: str, *, echo_window: int = 22, long_sentence: int = 32) -> d
     echoes = []
     long_sents = []
     cliches = []
+    spelled_nums = []
     for line_no, p in paras:
         words = re.findall(r"[A-Za-z][A-Za-z'-]*", p)
         last: dict[str, int] = {}
@@ -928,12 +937,15 @@ def xray_text(text: str, *, echo_window: int = 22, long_sentence: int = 32) -> d
         for phrase in _XRAY_CLICHES:
             if re.search(r"\b" + re.escape(phrase) + r"\b", low):
                 cliches.append({"line": line_no, "phrase": phrase})
+        for m in _XRAY_SPELLED_TECH_NUM.finditer(p):
+            spelled_nums.append({"line": line_no, "match": m.group(0)})
 
     return {
         "paragraphs": len(paras),
         "echoes": echoes,
         "long_sentences": long_sents,
         "cliches": cliches,
+        "spelled_tech_numbers": spelled_nums,
     }
 
 
@@ -953,6 +965,9 @@ def cmd_xray(args: argparse.Namespace) -> int:
     print(f"\nCliché / AI-ism hits: {len(report['cliches'])}")
     for c in report["cliches"]:
         print(f"  L{c['line']:03d}: {c['phrase']}")
+    print(f"\nSpelled-out technical numbers: {len(report['spelled_tech_numbers'])}")
+    for sn in report["spelled_tech_numbers"]:
+        print(f"  L{sn['line']:03d}: {sn['match']}")
     return 0
 
 

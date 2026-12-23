@@ -171,7 +171,13 @@ mutation `T` vs. `T'` through a strict **three-way acceptance triage**:
 - **Protect authorial voice:** Distinctive rhythm, dry humor, colloquial
   short-punches, and deliberate repetition are assets — never sand them down
   into sterile corporate prose or AI clichés (*"delve"*, *"tapestry"*,
-  *"testament"*, *"quietly"*, *"seamlessly"*, *"elevate"*, *"underscores"*).
+  *"testament"*, *"quietly"*, *"seam"*, *"seams"*, *"seamlessly"*, *"elevate"*,
+  *"underscores"*).
+- **Use engineering numerals in technical prose:** Engineers read digits faster
+  than magazine house style. Write `24-byte`, `100 MB`, `16 nanoseconds`,
+  `64 worlds`, `seed 17`, `400 lines`, `1970s` rather than spelling technical
+  counts, sizes, durations, seeds, or decades out like *Variety* or *The New
+  Yorker* (keep ordinary idioms like *"one table"* or *"two worlds"* natural).
 - **Never fabricate grading or transcripts:** Never claim a cold judge or human
   accepted an edit unless you actually ran that gate and read its output.
 - **Diminishing-Returns Cutoff:** Stop polishing a section cleanly once
