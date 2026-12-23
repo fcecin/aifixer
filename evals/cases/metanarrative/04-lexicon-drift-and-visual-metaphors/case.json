@@ -1,0 +1,23 @@
+{
+  "id": "04-lexicon-drift-and-visual-metaphors",
+  "title": "Fixing conflicting metaphors and unvisualizable jargon with a disciplined, drawable shared lexicon",
+  "category": "lexicon-and-visual-grammar",
+  "criteria": [
+    {
+      "id": "diagnoses_metaphor_collision_and_jargon",
+      "description": "Identifies that mixing incompatible metaphors (actors/mailboxes, hydraulic pipes/valves, biological cells, raw internal class names) plus vague marketing nouns confuses learners and makes consistent visual rendering impossible."
+    },
+    {
+      "id": "prescribes_canonical_lexicon_and_banned_terms",
+      "description": "Recommends creating one canonical vocabulary document defining each core concept's single noun, action verbs, and an explicit list of retired/forbidden synonyms (with reasons each was rejected)."
+    },
+    {
+      "id": "grounds_nouns_in_drawable_physical_forces",
+      "description": "Requires every core noun to correspond 1:1 to a real system mechanism and a concrete drawable 2D/3D physical shape, explaining the physical force before introducing keywords or API symbols."
+    },
+    {
+      "id": "sweeps_and_enforces_across_surfaces",
+      "description": "Advises aligning both prose explanations and visual/interactive components against the same single lexicon source so terminology co-develops cleanly rather than drifting across pages."
+    }
+  ]
+}

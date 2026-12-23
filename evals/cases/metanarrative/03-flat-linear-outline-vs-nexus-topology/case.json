@@ -1,0 +1,23 @@
+{
+  "id": "03-flat-linear-outline-vs-nexus-topology",
+  "title": "Replacing a forced linear chapter sequence with independent lineages, a collision map, and audience entry paths",
+  "category": "non-linear-nexus-topology",
+  "criteria": [
+    {
+      "id": "diagnoses_forced_linearity_failure",
+      "description": "Explains why forcing five distinct engineering streams into one chronological Chapter 1 -> Chapter 5 tunnel alienates specialists who arrive from different backgrounds and hides how the streams actually interact."
+    },
+    {
+      "id": "models_independent_lineages_and_collisions",
+      "description": "Recommends organizing the five streams as independent nodes plus an explicit causal intersection/collision map showing exactly how one stream's ceiling or breakthrough unlocks another (e.g., pure synchronous copy-on-write storage unlocking deterministic simulation)."
+    },
+    {
+      "id": "designs_audience_entry_paths",
+      "description": "Proposes distinct non-linear entry paths tailored to different listener backgrounds (e.g., database/storage engineer, embedded/IPC engineer, simulation/testing veteran) that start from their own pain point and cross 2-3 collision edges to the convergence point."
+    },
+    {
+      "id": "avoids_dumping_all_streams_at_once",
+      "description": "Emphasizes showing only the narrow slice relevant to a given entry path or question while keeping the full underlying graph available for follow-up pivots."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "02-teleology-and-strawman-history",
+  "title": "Diagnosing teleological strawman history and requiring fair, independent treatment of prior schools",
+  "category": "fair-history-and-rivals",
+  "criteria": [
+    {
+      "id": "diagnoses_strawman_and_teleological_framing",
+      "description": "Identifies that the draft flattens C++, CORBA/IDL, Qt signals/slots, and dependency injection into caricatures staged purely as failures leading inevitably to kestrel."
+    },
+    {
+      "id": "requires_strongest_case_for_each_predecessor",
+      "description": "Requires giving every prior school its strongest fair argument and explicit preserved insight (e.g., C++/static compilers proving invariants before runtime and RAII deterministic cleanup; CORBA glimpsing language-neutral typed contracts; Qt proving decoupled signals feel natural despite needing an external preprocessor)."
+    },
+    {
+      "id": "applies_independence_check",
+      "description": "Recommends testing each historical section with kestrel completely removed so that every lineage stands on its own real problems, breakthroughs, and exact technical ceiling rather than reading like a product pitch."
+    },
+    {
+      "id": "keeps_concrete_technical_ceilings",
+      "description": "Replaces mockery with exact structural ceilings (e.g., host compilers checking single-object lifetimes but not cross-component topologies; external preprocessors or runtime reflection trading away compile-time checks)."
+    }
+  ]
+}

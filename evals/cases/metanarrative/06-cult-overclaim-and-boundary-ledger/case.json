@@ -1,0 +1,23 @@
+{
+  "id": "06-cult-overclaim-and-boundary-ledger",
+  "title": "Adding an honest boundary and counter-evidence ledger to cure universalist overclaiming",
+  "category": "honest-boundaries-anti-cult",
+  "criteria": [
+    {
+      "id": "calls_out_universalist_overclaims",
+      "description": "Explicitly flags that claiming verge replaces pure stateless functions, C/Rust FFI libraries, PostgreSQL analytics, and OS-level process isolation reads as ideological hype and destroys credibility with experienced engineers."
+    },
+    {
+      "id": "prescribes_explicit_boundary_and_counterevidence",
+      "description": "Recommends building a dedicated boundary and counter-evidence document stating concrete cases where rival tools, older paradigms, pure functions, SQL databases, or raw lower layers genuinely win."
+    },
+    {
+      "id": "clarifies_isolation_and_verification_limits",
+      "description": "Distinguishes what compile-time and runtime verification actually guarantee (structural/lifecycle properties) from what stays outside the boundary (arbitrary C/FFI memory safety, OS process isolation, halting inside user loops, ad-hoc multi-tenant SQL queries)."
+    },
+    {
+      "id": "explains_why_honesty_earns_trust",
+      "description": "Articulates that clear, unapologetic boundaries make a new paradigm dramatically more persuasive to skeptical senior engineers than claiming universal replacement."
+    }
+  ]
+}

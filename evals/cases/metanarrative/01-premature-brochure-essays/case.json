@@ -1,0 +1,23 @@
+{
+  "id": "01-premature-brochure-essays",
+  "title": "Backing off from writing finished promotional essays before building a pre-production conceptual foundation",
+  "category": "pre-production-vs-premature-prose",
+  "criteria": [
+    {
+      "id": "rejects_jumping_straight_to_finished_essays",
+      "description": "Explicitly advises against jumping straight into writing 10 polished linear manifesto essays and fine-tuning pairs before establishing the underlying pre-production reference materials."
+    },
+    {
+      "id": "separates_independent_background_from_product_pitch",
+      "description": "Recommends documenting the contributing historical streams, real engineering problems, and concrete failure cases independently—standing on their own without framing every paragraph as a sales setup for anvil."
+    },
+    {
+      "id": "defines_structured_preproduction_layers",
+      "description": "Proposes structured foundational artifacts (independent domain histories, strongest arguments of competing schools, concrete incident/scar records, intersection/collision map, consistent vocabulary, and explicit limits) before projecting finished prose or UI views."
+    },
+    {
+      "id": "treats_essays_and_demos_as_slices",
+      "description": "Explains that finished narratives, talks, and interactive presenter views should be thin slices projected from one coherent deeper foundation rather than competing hand-written essays."
+    }
+  ]
+}

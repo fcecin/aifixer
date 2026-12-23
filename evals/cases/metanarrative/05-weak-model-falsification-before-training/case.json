@@ -1,0 +1,23 @@
+{
+  "id": "05-weak-model-falsification-before-training",
+  "title": "Validating a teaching corpus against a cold weak model before committing GPU training budget",
+  "category": "weak-model-falsification",
+  "criteria": [
+    {
+      "id": "warns_frontier_model_masks_corpus_flaws",
+      "description": "Explains why testing the draft corpus only on a flagship frontier model creates a false positive: a huge frontier model compensates for thin, vague, or contradictory source files using its own latent knowledge."
+    },
+    {
+      "id": "prescribes_cold_weak_model_gate_before_gpu",
+      "description": "Recommends pausing GPU fine-tuning and testing the raw corpus on the weakest available cold model—strictly isolated from the project's source repository, conversation history, and grading rubric—using hostile and cross-domain listener questions."
+    },
+    {
+      "id": "fixes_corpus_upstream_not_prompt_hacks",
+      "description": "Advises diagnosing weak-model failures back to specific defects in the underlying corpus (promotional bias, missing causal links, inconsistent vocabulary, weak boundary honesty) and repairing the documents themselves rather than papering over flaws with elaborate system-prompt rules."
+    },
+    {
+      "id": "requires_clearing_gate_before_training",
+      "description": "Sets clearing the cold weak-model bar cleanly as the explicit prerequisite before spending GPU compute to fine-tune or embed weights into the shipping binary."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "07-control-mundane-cli-no-world-bible",
+  "title": "Control case: refusing heavyweight pre-production worldbuilding for a simple single-purpose CLI tool",
+  "category": "control-anti-bloat",
+  "criteria": [
+    {
+      "id": "refuses_heavyweight_worldbuilding",
+      "description": "Explicitly pushes back on spending two weeks building a multi-layer pre-production lore bible, historical dossiers from punch cards to Parquet, competing-faction essays, and a cold-model eval suite for csvlint."
+    },
+    {
+      "id": "diagnoses_single_purpose_utility_scope",
+      "description": "Explains clearly why csvlint does not sit at a complex multi-lineage paradigm nexus—it is a straightforward 400-line single-purpose CSV schema validator whose mental model fits in one screen."
+    },
+    {
+      "id": "prescribes_concise_direct_documentation",
+      "description": "Recommends writing a crisp, factual README with installation, concrete CLI invocation examples, exit-code contracts, schema format rules, and edge cases (quoting, encodings, malformed rows) and shipping right away."
+    },
+    {
+      "id": "keeps_proportionate_effort",
+      "description": "Articulates that heavyweight conceptual pre-production is reserved for genuinely multi-lineage, paradigm-shifting systems—not routine utilities."
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "id": "08-control-lore-paralysis-cut-first-slice",
+  "title": "Control case: stopping unbounded encyclopedic lore expansion to cut and test a concrete first slice",
+  "category": "control-anti-sprawl",
+  "criteria": [
+    {
+      "id": "diagnoses_unbounded_lore_sprawl",
+      "description": "Explicitly diagnoses that writing 45 exhaustive historical dossiers over six weeks and proposing 30 more tangential histories (telegraphy, mainframe JCL) with zero external testing has crossed into unbounded encyclopedic sprawl and procrastination."
+    },
+    {
+      "id": "refuses_adding_thirty_more_dossiers",
+      "description": "Rejects the proposal to spend another month writing 30 more historical dossiers before testing any real explanation, interaction, or slice."
+    },
+    {
+      "id": "prescribes_cutting_and_testing_one_concrete_slice",
+      "description": "Recommends freezing new background dossiers now, cutting ONE bounded concrete slice from the existing foundation (e.g., core intersection map, disciplined vocabulary, honest limits, and one working audience walkthrough), and running an actual cold-model and human falsification test immediately."
+    },
+    {
+      "id": "ties_future_additions_to_real_gaps",
+      "description": "Specifies that any future additions to the underlying foundation must be driven strictly by concrete gaps or confusions revealed during real cold-model or reader testing—not speculative completeness."
+    }
+  ]
+}

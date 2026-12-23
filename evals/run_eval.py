@@ -58,6 +58,16 @@ PLACEBO_INSTRUCTIONS: dict[str, str] = {
         "headlessly before building GUIs, refuse unnecessary speculative layers "
         "or upfront spec cathedrals, and never claim you ran checks you did not execute."
     ),
+    "metanarrative": (
+        "Build coherent pre-production conceptual foundations before writing "
+        "finished promotional essays or training small teaching models: keep "
+        "contributing historical lineages independent and fairly argued, map "
+        "cross-stream collisions and multiple audience entry paths, keep one "
+        "consistent visual vocabulary with clear limits, test the corpus on a "
+        "weak cold model before investing in training or full rendering, refuse "
+        "heavyweight worldbuilding for mundane utilities or endless unfocused "
+        "trivia sprawl, and never claim you ran checks you did not execute."
+    ),
     "pure-refactor-loop": (
         "Refactor strictly without changing observable behavior, public APIs, "
         "error contracts, or concurrency semantics: separate any discovered bug "

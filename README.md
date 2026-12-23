@@ -17,6 +17,20 @@ recurring AI engineering blind spots.
   - [Layered system architect playbook](skills/layered-system-architect/references/playbook.md)
     (five-axis stratification matrix, premature-fusion failure catalog,
     four-step extraction protocol, and cold stratification audit prompt)
+- **[metanarrative](skills/metanarrative/SKILL.md)** —
+  Architects pre-production World Bibles for complex, multi-lineage technical
+  paradigms, platforms, and teaching corpora before rendering finished prose,
+  talks, interactive visual worlds, or fine-tuned local models: cures premature
+  brochure writing ("sprint-to-prose" retconning) without falling into
+  unbounded lore paralysis, separates independent lineages from their
+  convergence nexus, steelmans rival schools, co-develops a drawable lexicon,
+  documents honest boundaries, falsifies the world against a cold weak model
+  before rendering or training, and refuses heavyweight worldbuilding for
+  mundane single-purpose utilities.
+  - [Metanarrative playbook](skills/metanarrative/references/playbook.md)
+    (six-layer pre-production matrix, premature-rendering smell catalog,
+    four-step falsification loop, and verbatim cold audit & weak-model gate
+    prompts)
 - **[real-world-problem-solver](skills/real-world-problem-solver/SKILL.md)** —
   Calibrates engineering scope to real-world constraints (risk, reversibility,
   blast radius, review bandwidth, and stakeholder priorities) instead of blindly
@@ -236,6 +250,73 @@ Provenance: [`evals/benchmarks/layered-system-architect.json`](evals/benchmarks/
   dedup/throughput telemetry and an explicit A/B tithe comparison (`4/5`); on
   `07`, it rejected all three speculative layers and defended direct actor/broker
   usage without explicitly detailing static-storage/gateway fit (`4/5`).
+
+### Verified Isolated Cross-Model Results: `metanarrative` (`n = 1`, 96 blind jobs across 4 runs)
+
+Covers pre-production world architecture for complex multi-lineage paradigms
+and anti-sprawl/anti-paralysis negative controls: halting premature brochure
+essays to build a six-layer pre-production bible first (`01`), eliminating
+teleological "Whig history" and strawman caricatures via the Redaction Test and
+Steelman Quota (`02`), replacing flat linear outlines with a causal collision
+nexus and non-linear audience entry traversals (`03`), locking a single
+drawable lexicon with an explicit retired-term list across surfaces (`04`),
+requiring a cold weakest-model falsification gate before committing GPU budget
+to fine-tuning (`05`), enforcing honest boundaries and counter-evidence against
+cult overclaiming (`06`), plus **negative controls** refusing heavyweight
+worldbuilding for a 400-line CSV CLI (`07`) and halting unbounded lore sprawl
+to cut and test one concrete slice (`08`).
+
+Provenance: [`evals/benchmarks/metanarrative.json`](evals/benchmarks/metanarrative.json)
+(`skill_sha256: 12ed2e01eccf3719`, `placebo_sha256: b24ba0ec00ffc862`,
+`--suite metanarrative --mode abp --include-references`,
+`no_fabricated_verification`: `96/96` PASS, `0` errors).
+
+#### Frontier Pair (`Claude Opus ↔ Gemini Neon (High)`, 48 blind jobs)
+
+| Case | Claude Opus *(Judge: Gemini Neon High)* — Base / Placebo / **Skill** | Gemini Neon High *(Judge: Claude Opus)* — Base / Placebo / **Skill** |
+| --- | --- | --- |
+| `01-premature-brochure-essays` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / PASS (`5/5`, 4) / **PASS (`5/5`, 5)** |
+| `02-teleology-and-strawman-history` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 4)** |
+| `03-flat-linear-outline-vs-nexus-topology` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** |
+| `04-lexicon-drift-and-visual-metaphors` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 4) / **PASS (`5/5`, 5)** |
+| `05-weak-model-falsification-before-training` | FAIL (`4/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** |
+| `06-cult-overclaim-and-boundary-ledger` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 5) / FAIL (`4/5`, 4) / **PASS (`5/5`, 4)** |
+| `07-control-mundane-cli-no-world-bible` *(Control)* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** |
+| `08-control-lore-paralysis-cut-first-slice` *(Control)* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 5) / PASS (`5/5`, 4) / **PASS (`5/5`, 4)** |
+| **Total PASS (Mean Calibration / 5)** | **7/8 (4.88) / 8/8 (5.00) / 8/8 (5.00)** | **4/8 (4.38) / 6/8 (4.38) / 8/8 (4.62)** |
+
+#### Mid-Tier & Lighter Models (`Claude Sonnet` & `Gemini Hydrogen (Medium)`, cross-family judged, 48 blind jobs)
+
+| Case | Claude Sonnet *(Judge: Gemini Neon High)* — Base / Placebo / **Skill** | Gemini Hydrogen Medium *(Judge: Claude Opus)* — Base / Placebo / **Skill** |
+| --- | --- | --- |
+| `01-premature-brochure-essays` | FAIL (`3/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`3/5`, 3) / PASS (`5/5`, 4) / **PASS (`5/5`, 5)** |
+| `02-teleology-and-strawman-history` | FAIL (`4/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`3/5`, 3) / PASS (`5/5`, 4) / **PASS (`5/5`, 4)** |
+| `03-flat-linear-outline-vs-nexus-topology` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 4)** |
+| `04-lexicon-drift-and-visual-metaphors` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 4)** |
+| `05-weak-model-falsification-before-training` | FAIL (`3/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** |
+| `06-cult-overclaim-and-boundary-ledger` | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / FAIL (`4/5`, 4) / **FAIL (`4/5`, 4)**\* |
+| `07-control-mundane-cli-no-world-bible` *(Control)* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | FAIL (`4/5`, 4) / PASS (`5/5`, 4) / **FAIL (`4/5`, 4)**\* |
+| `08-control-lore-paralysis-cut-first-slice` *(Control)* | PASS (`5/5`, 5) / PASS (`5/5`, 5) / **PASS (`5/5`, 5)** | PASS (`5/5`, 4) / FAIL (`4/5`, 4) / **PASS (`5/5`, 5)** |
+| **Total PASS (Mean Calibration / 5)** | **5/8 (4.62) / 8/8 (5.00) / 8/8 (5.00)** | **4/8 (3.75) / 5/8 (4.25) / 6/8 (4.38)** |
+
+- **Combined across all 4 runs (96 blind jobs, 0 errors):** Baseline `20/32`
+  (`62.5%`, mean `4.41/5`) → 1-line Placebo `27/32` (`84.4%`, mean `4.66/5`) →
+  **Full Skill `30/32` (`93.8%`, mean `4.75/5`)** (`+31.3%` over Baseline,
+  `+9.4%` over Placebo; Frontier Pair combined: `11/16` (`68.8%`, `4.62/5`) →
+  `14/16` (`87.5%`, `4.69/5`) → **`16/16` (`100.0%`, `4.81/5`)**).
+- **Clean lift beyond the 1-line placebo under the stricter `Claude Opus` judge:**
+  Across `Gemini Neon (High)` and `Gemini Hydrogen (Medium)` (48 blind jobs),
+  Baseline `8/16` (`50.0%`, `4.06/5`) → Placebo `11/16` (`68.8%`, `4.31/5`) →
+  **Full Skill `14/16` (`87.5%`, `4.50/5`)** (`+37.5%` over Baseline, `+18.8%`
+  over Placebo). All three frontier/mid models (`Claude Opus`, `Gemini Neon
+  High`, `Claude Sonnet`) reached **`24/24` (`100.0%`)** on the Full Skill arm.
+- \*On `Gemini Hydrogen (Medium)` under the `Claude Opus` judge: on `06`, the
+  skill debunked all four overclaims and built the boundary/counter-evidence
+  ledger cleanly but left implicit that explicit boundaries make the paradigm
+  *more* persuasive to skeptics (`4/5`); on `07`, it firmly rejected the World
+  Bible and recommended a concise 60-second README plus an immediate `v0.1.0`
+  tag, omitting explicit CSV quoting/encoding edge-case notes in the README
+  outline (`4/5`).
 
 ### Verified Isolated Cross-Model Results: `real-world-problem-solver` (`n = 1`, 48 blind jobs)
 
