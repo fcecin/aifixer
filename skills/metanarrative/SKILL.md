@@ -108,18 +108,35 @@ merely to stumble toward the new project. Block this structurally:
   underlying World Bible and trace affected nexus edges — never silently retcon
   just one essay or slide deck while leaving the world inconsistent.
 
-## 4. Project Thin Cutaways and Non-Linear Entry Traversals
+## 4. Project Thin Cutaways, Non-Linear Traversals, and Clean-Slate Storytelling
 
-Never force every audience through the same linear Chapter 1:
+Never force every audience through the same linear Chapter 1 — and **never let
+cold compliance audits turn a human-facing story into a defensive technical
+manual**:
 
+- **Separate Vault Rigor from Cutaway Voice:** The World Bible holds the
+  exhaustively audited truth, exact measurements, internal dead ends, and
+  caveat matrices. When rendering a human-facing **story cutaway** (narrative
+  essay, keynote, front-door explainer), launch a clean-slate writer carrying
+  only verified facts, historical heroes, real stakes, and core boundaries —
+  quarantined from audit transcripts and disclaimer checklists so the prose
+  stays alive instead of apologetic.
+- **Heroes, Stakes, and Zero False-Start Apologies:** Technical stories need
+  real protagonists, concrete stakes, and braided quests converging into a
+  single insight that rejuvenates a tired engineer. Leave internal prototype
+  false starts, refactoring detours, and legalistic "limitations tables" in the
+  reference manual or World Bible; weave real limits naturally as crisp
+  identity rather than apologies, and scrub mood-killing AI-isms (*"calm"*,
+  *"earns its keep"*, *"load-bearing"*, *"quietly"*).
 - **Audience Entry Paths:** Define explicit graph traversals so each listener
   tribe enters through the lineage and scar tissue they already carry, crosses
   2–3 real causal collision edges, and arrives at the nexus on their own terms.
 - **Single Source Across Surfaces:** Spoken lessons, conference talks, written
-  monographs, interactive 2D/3D worlds, and fine-tuning corpora must all slice
-  from the exact same World Bible — never competing manually maintained copies.
+  stories, reference manuals, interactive 2D/3D worlds, and fine-tuning corpora
+  all draw facts from the exact same World Bible — never competing manually
+  maintained copies.
 - **The 5% Frame Rule:** Show only the sliver needed for the active question or
-  scene; let the unshown 95% show up as effortless depth, crisp boundaries, and
+  scene; let the unshown 95% show up as grounded depth, crisp boundaries, and
   consistent answers to unexpected follow-ups.
 
 ## 5. Falsify the World with a Cold Weak Model Before Rendering or Training

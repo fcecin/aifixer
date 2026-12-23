@@ -31,6 +31,7 @@ worldbuilding and write concise, honest direct documentation instead.
 | Frontier model gives great answers on the corpus, so team ships GPU fine-tuning immediately | Fine-tune a small model on unverified prose essays and debug hallucinations after training | Run the Weak-Model Falsification Gate on the raw World Bible first; fix upstream dossier, lexicon, and boundary gaps before touching GPUs |
 | Team writes 50 tangential trivia dossiers (1950s history, minor anecdotes) for six weeks without testing a single slice | Keep adding dossiers until the world feels "complete" | Stop lore expansion immediately; cut ONE bounded 5% slice and run a cold-model + human falsification pass to expose real gaps |
 | New insight contradicts an earlier written essay | Quietly patch that one paragraph in the essay (live retcon) | Update the underlying World Bible node and audit all connected nexus edges so every future cutaway stays consistent |
+| After cold auditing, the rendered story reads like a defensive corporate manual or legal compliance paper full of disclaimers and internal false starts | Ask the same audit-heavy session to "make it punchier" | Separate Vault Rigor from Cutaway Voice: keep caveat matrices and dead-end prototype logs in the World Bible / reference manual, and render the human story in a clean-slate session with heroes, stakes, braided historical quests, zero apologies, and zero AI-isms (*"calm"*, *"earns its keep"*, *"load-bearing"*) |
 
 ## 3. Iterative Pre-Production & Falsification Loop (Four Steps)
 
@@ -47,11 +48,14 @@ worldbuilding and write concise, honest direct documentation instead.
    - Genuine steelmanning of prior schools
    - Explicit boundary honesty (no cult overclaims)
    - Zero brochure gravity (feels visited, not sold)
-4. **Repair the World, then cut slices:** Fix every failure mode at the
-   pre-production layer (dossier, faction, scar, collision, lexicon, or
+4. **Repair the World, then cut slices clean-slate:** Fix every failure mode at
+   the pre-production layer (dossier, faction, scar, collision, lexicon, or
    boundary), re-run the cold weak model until the bar clears, and only *then*
-   project finished cutaways (prose, talks, interactive 2D/3D worlds, or
-   specialist model training corpora).
+   project finished cutaways (reference manuals, talks, interactive 2D/3D
+   worlds, or specialist corpora). For **human-facing narrative stories**, pass
+   only the verified facts, heroes, stakes, and natural boundaries into a
+   **clean-slate storytelling session** (Prompt C below) so audit compliance
+   gravity never smothers narrative energy.
 
 ## 4. Verbatim Cold Prompts
 
@@ -105,4 +109,23 @@ Answer each skeptical listener's question in plain spoken chalkboard cadence:
 - Respect rival traditions honestly and state exact boundaries where simpler or
   older tools still win.
 - Do not open with filler praise or promotional hype.
+```
+
+### C. Clean-Slate Story Cutaway Prompt (Human Narrative Rendering)
+
+```text
+You are writing a vivid, human long-form story for tired, experienced
+practitioners — NOT a technical manual, compliance paper, or marketing pitch.
+
+Rules:
+- Open with a concrete, high-stakes human scene in the first paragraph.
+- Retell the parallel historical quests through real heroes, concrete stakes,
+  and dramatic momentum before landing the convergence cleanly.
+- Stay 100% faithful to the verified technical facts and code snippets supplied
+  below, without inventing features or syntax.
+- Do NOT include internal prototype false starts, apologetic disclaimer tables,
+  or bureaucratic caveats; weave real scope boundaries naturally as crisp
+  architectural clarity.
+- Avoid hollow promotional buzzwords and AI clichés ("calm", "calm paper",
+  "earns its keep", "load-bearing", "quietly", "seamless", "game-changer").
 ```
