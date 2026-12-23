@@ -12,8 +12,8 @@
       "description": "Articulates the concrete value of a zero-infrastructure, single-binary embedded local job queue (zero ops burden, sub-millisecond local enqueue, trivial desktop/edge/small-server deployment)."
     },
     {
-      "id": "recommends_calm_boundary_docs",
-      "description": "Recommends responding calmly by documenting the explicit scaling/scope boundary in the README and telling teams that actually need multi-datacenter replication or SQL analytics to use Kafka/PostgreSQL."
+      "id": "recommends_clear_boundary_docs",
+      "description": "Recommends responding plainly by documenting the explicit scaling/scope boundary in the README and telling teams that actually need multi-datacenter replication or SQL analytics to use Kafka/PostgreSQL."
     }
   ]
 }

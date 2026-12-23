@@ -4,10 +4,10 @@ description: >-
   Conduct a cold, first-principles architectural review of a feature or system
   before merging or shipping to catch incremental drift, structural theater,
   unclosed feedback loops, host-invariant mismatches, operational waste, and
-  leaky opt-in boundaries — while explicitly preserving load-bearing isolation
+  leaky opt-in boundaries — while explicitly preserving essential isolation
   and abstractions. Use proactively after multi-turn implementations, before
   shipping multi-component features, or when evaluating whether an architecture
-  earns its complexity.
+  justifies its complexity.
 ---
 
 # Design Coherence Review
@@ -18,8 +18,8 @@ assembled feature accumulates unnecessary boundaries, unused machinery, and
 mismatches with the host system.
 
 Your goal is **design coherence**: step back from implementation history and
-audit the complete system from first principles so every component earns its
-complexity — while explicitly preserving load-bearing safeguards and isolation.
+audit the complete system from first principles so every component justifies its
+complexity — while explicitly preserving essential safeguards and isolation.
 
 ## 1. Review cold, without sunk-cost loyalty
 
@@ -98,10 +98,10 @@ accounting rules, lifecycles, and parallel surfaces:
   cost: no leaked schema fields, no exported stub config noise, no active
   fallback endpoints, and no runtime files or background tasks created.
 
-## 7. Classify every finding and preserve what earns its keep
+## 7. Classify every finding and preserve what is genuinely required
 
 - Group findings into **Collapse / Delete**, **Fix Invariant**, and **Keep
-  (Earns Its Keep)**, ordered by structural impact (see
+  (Justified Complexity)**, ordered by structural impact (see
   [playbook](references/playbook.md) for the diagnostic matrix and output
   format).
 - **Ground every finding in concrete code and mechanisms:** cite the specific

@@ -59,7 +59,7 @@ average away rows) against four questions:
    an operator inspect, verify, dump to human-readable text, and migrate out
    without compiling a custom recovery program?
 4. **Defensible moat vs. bland mimicry:** Is our divergence from incumbents
-   actually the load-bearing reason the tool exists (e.g., zero C/FFI
+   actually the core reason the tool exists (e.g., zero C/FFI
    dependencies, zero hidden background threads, deterministic single-process
    latency)? Never sand off a real moat just to look like an incumbent.
 
@@ -97,7 +97,7 @@ codebase directly against six concrete structural proxies (cite exact counts or
    case-sensitive paths) leaking into cross-platform code.
 6. **Negative-space absence:** Missing inverse/companion verbs (create without
    delete, open without read-only/verify/backup), missing runnable quickstart or
-   clean-room install check, and missing calm "when to use an incumbent instead"
+   clean-room install check, and missing direct "when to use an incumbent instead"
    boundary signs.
 
 Assign every negative-space finding exactly one verdict: **`CUT / SIMPLIFY`**,

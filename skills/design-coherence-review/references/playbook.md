@@ -53,7 +53,7 @@ exact failure paths are visible in code), and prioritized by structural impact:
 ### Fix Invariant (host-model mismatches, economics/cache bugs, opt-in leakage, fixture overfitting)
 1. **<Invariant / surface>:** <Trigger or failure mechanism> → <Concrete fix>.
 
-### Keep (Earns Its Keep)
+### Keep (Justified Complexity)
 - **<Boundary / abstraction / guard>:** <Concrete threat, multiplicity, or invariant it enforces — do not remove>.
 ```
 
@@ -66,6 +66,6 @@ a **separate cold pass** before committing or pushing:
   host constraints — not the step-by-step chat history of how earlier workarounds
   were justified.
 - Ask the reviewer to apply all seven lenses and explicitly distinguish
-  **Collapse / Delete**, **Fix Invariant**, and **Keep (Earns Its Keep)**.
+  **Collapse / Delete**, **Fix Invariant**, and **Keep (Justified Complexity)**.
 - Address structural collapses before micro-optimizations so dead components are
   deleted rather than polished.

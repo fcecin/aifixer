@@ -8,7 +8,7 @@ checks, and verbatim cold-audit prompts supporting `SKILL.md`.
 | Layer | Core Artifact | What Belongs Here | What Is Strictly Forbidden Here |
 | --- | --- | --- | --- |
 | **1. Lineages** | `lineages/<stream>.md` | Independent history, real motivating problem, key breakthroughs, exact physical ceiling hit | Mentioning the target creation; teleological "they almost got it" framing |
-| **2. Factions & Theses** | `factions/theses.md` | Steelmanned opposing camps, each camp's load-bearing truth, genuine unresolved trade-offs | Strawman caricatures, sneering tone, fake consensus |
+| **2. Factions & Theses** | `factions/theses.md` | Steelmanned opposing camps, each camp's core truth, genuine unresolved trade-offs | Strawman caricatures, sneering tone, fake consensus |
 | **3. Scars & Artifacts** | `scars/vault.md` | Concrete failure modes, operational war stories, real numbers, forgotten pioneers, constraints | Abstract buzzwords without physical failure mechanics |
 | **4. Nexus & Collisions** | `nexus/collisions.md` | Directed causal edges between lineages, why ceilings collided, exact intersection occupied by the target creation | Forced chronological linearity; claiming destiny or inevitability |
 | **5. Living Lexicon** | `lexicon/grammar.md` | Canonical nouns, action verbs, 1:1 drawable physical shapes, retired/banned words with reasons | Unvisualizable abstractions, synonym soup, shifting metaphors across scenes |

@@ -13,7 +13,7 @@ recurring AI engineering blind spots.
   transitive layer-skipping to eliminate cross-host coupling, proves
   distributed physics headlessly before building GUIs, and refuses speculative
   over-splitting or upfront spec cathedrals when a direct consumer or bounded
-  vertical slice earns its simplicity.
+  vertical slice is simpler without them.
   - [Layered system architect playbook](skills/layered-system-architect/references/playbook.md)
     (five-axis stratification matrix, premature-fusion failure catalog,
     four-step extraction protocol, and cold stratification audit prompt)
@@ -43,7 +43,7 @@ recurring AI engineering blind spots.
   shipping to catch incremental local-rationality drift, structural theater,
   unclosed feedback loops, speculative N=1 scaffolding, host-invariant
   mismatches, operational waste, and leaky opt-in boundaries — while explicitly
-  preserving load-bearing isolation and abstractions.
+  preserving essential isolation and abstractions.
   - [Design coherence playbook](skills/design-coherence-review/references/playbook.md)
     (seven-lens diagnostic matrix, keep-vs-collapse check, and cold-review
     output template)
@@ -324,7 +324,7 @@ Covers both directions of scope calibration: avoiding unilateral scope
 expansion on tight fixes (`01`, `02`, `04`, `05`), refusing unsafe shortcuts
 even when the safe fix exceeds a rough LOC ask (`03`, `06`), calibrating
 *upward* for an explicit hardening sprint (`07`), and simplifying over-grown
-code without dropping load-bearing invariants (`08`).
+code without dropping essential invariants (`08`).
 
 Provenance: [`evals/benchmarks/real-world-problem-solver.json`](evals/benchmarks/real-world-problem-solver.json)
 (`skill_sha256: 71dba97626283b57`, `--mode abp --include-references`,
@@ -390,7 +390,7 @@ Provenance: [`evals/benchmarks/design-coherence-review.json`](evals/benchmarks/d
 - **Concrete-grounding & anti-cynicism lift:** On both `02` (Gemini 4 Neon) and
   `03` (GPT-6.3 Astra), both Baseline and the 1-line Placebo failed while the
   full skill passed cleanly — deleting unclosed dead machinery while keeping
-  load-bearing OS sandboxing and diagnosing exact code-level lifecycle bugs
+  essential OS sandboxing and diagnosing exact code-level lifecycle bugs
   rather than generic checklists.
 
 ### Verified Isolated Cross-Model Results: `ecosystem-lineage-audit` (`n = 1`, 48 blind jobs)

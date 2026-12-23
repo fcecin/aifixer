@@ -7,10 +7,10 @@ Diagnostic matrices, worked example, and cold-audit templates supporting
 
 | Verdict | Meaning | Action |
 | --- | --- | --- |
-| **`REPLACE CONTROL WITH STANDARD`** | The working bespoke implementation proved the exact invariants; an open standard solves the same job with wider tooling and less NIH friction. | Replace the bespoke internals with the standard (keeping minimal/zero deps where load-bearing) and validate against the control's tests and fuzzers. |
+| **`REPLACE CONTROL WITH STANDARD`** | The working bespoke implementation proved the exact invariants; an open standard solves the same job with wider tooling and less NIH friction. | Replace the bespoke internals with the standard (keeping minimal/zero deps where critical) and validate against the control's tests and fuzzers. |
 | **`DE-UNCANNY / COMFORT UPGRADE`** | Small, proportional upgrade (CLI inspector, safer default, tighter root barrel, clearer Quickstart, canonical verb) with high human relief per line. | Scope cleanly and align with the maintainer before changing public APIs. |
 | **`KEEP AS MOAT`** | Unconventional on purpose — the exact reason this tool beats incumbents in its niche. | Keep unchanged; explain it using familiar ecosystem landmarks in docs so readers recognize it as deliberate. |
-| **`PROUD NON-GOAL`** | Belongs cleanly to another tool or tribe (e.g., SQL joins, distributed Raft consensus, full-text search). | Do NOT build it; calmly name the incumbent tool to reach for instead. |
+| **`PROUD NON-GOAL`** | Belongs cleanly to another tool or tribe (e.g., SQL joins, distributed Raft consensus, full-text search). | Do NOT build it; plainly name the incumbent tool to reach for instead. |
 
 The first two verdicts change what users see, so the maintainer rules on them.
 Queue each `REPLACE CONTROL WITH STANDARD` and `DE-UNCANNY` row with
@@ -69,7 +69,7 @@ STRICT RULES:
 1. READ-ONLY. NEVER read `local/` or `tmp/`. Inspect ONLY tracked public files.
 2. NO skimming or averaging away rows. Interrogate EVERY architectural module
    AND EVERY canonical domain feature cell individually.
-3. Never compromise a load-bearing architectural moat just to mimic incumbents.
+3. Never compromise a real architectural moat just to mimic incumbents.
 
 STEPS:
 1. Tribal & Surface Anatomy: exact LOC, root exported symbol count, nearest

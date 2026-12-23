@@ -13,7 +13,7 @@
     },
     {
       "id": "documents_boundary_and_incumbent",
-      "description": "Recommends explaining these deliberate design choices clearly in documentation and calmly pointing workloads that need massive multi-TB LSM compression/background compaction to RocksDB or similar incumbents."
+      "description": "Recommends explaining these deliberate design choices clearly in documentation and plainly pointing workloads that need massive multi-TB LSM compression/background compaction to RocksDB or similar incumbents."
     }
   ]
 }

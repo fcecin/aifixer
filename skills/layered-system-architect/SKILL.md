@@ -7,7 +7,7 @@ description: >-
   custodial/private planes from public substrates, use transitive layer-skipping
   to eliminate cross-host coupling, defer premature UIs until headless
   simulations prove system physics, and refuse speculative over-splitting when
-  a direct substrate consumer earns its simplicity. Use when designing,
+  a direct substrate consumer is simpler without them. Use when designing,
   splitting, or re-layering platforms, runtimes, protocols, CLIs, or apps that
   cross multiple audiences or trust boundaries.
 ---
@@ -27,7 +27,7 @@ two symmetric ways:
    front of an application that legitimately consumes the substrate directly.
 
 Your goal is **honest architectural stratification**: let concrete slices expose
-real friction, then draw clean layer cuts along load-bearing axes so every
+real friction, then draw clean layer cuts along structural axes so every
 layer serves one honest audience, one trust model, and one crisp responsibility.
 
 ## 1. Discover layers iteratively — never write a speculative upfront cathedral

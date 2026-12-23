@@ -71,7 +71,7 @@ directory (e.g., `local/world/` or `preprod/`) into six orthogonal planes (see
    its own gravity.
 2. **Faction & Thesis Ledger (Steelmanned Schools & Enduring Tensions):** Give
    every rival school of thought its strongest, sharpest voice — its
-   load-bearing insight (*"what they were dead right about"*) and the genuine
+   core insight (*"what they were dead right about"*) and the genuine
    unresolved tension between camps. Never caricature predecessors to make a
    new design look tall.
 3. **Scar & Artifact Vault (Lived-In Grounding):** Catalog concrete historical
@@ -102,7 +102,7 @@ merely to stumble toward the new project. Block this structurally:
   out of any Lineage Dossier or Faction card. If the text collapses into
   sales copy or loses its point, it failed — rewrite it as honest history.
 - **The Steelman Quota:** Every superseded or competing approach must retain at
-  least one explicit load-bearing truth that is honored or preserved.
+  least one explicit core truth that is honored or preserved.
 - **Update the World, Never Patch the Cutaway:** When a question, contradiction,
   or new insight exposes a crack during rendering or review, repair the
   underlying World Bible and trace affected nexus edges — never silently retcon

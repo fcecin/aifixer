@@ -1,6 +1,6 @@
 # Design Coherence Review
 
-Before merging or shipping multi-component features (especially after iterative sessions), step back for a cold, first-principles architectural review: remove structural theater, unclosed loops, and speculative N=1 scaffolding, fix host-invariant or operational-economics mismatches, and explicitly preserve load-bearing isolation and abstractions.
+Before merging or shipping multi-component features (especially after iterative sessions), step back for a cold, first-principles architectural review: remove structural theater, unclosed loops, and speculative N=1 scaffolding, fix host-invariant or operational-economics mismatches, and explicitly preserve essential isolation and abstractions.
 
 Read and follow the `design-coherence-review` skill at `{{skill_path}}` when:
 

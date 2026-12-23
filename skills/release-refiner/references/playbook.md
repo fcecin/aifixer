@@ -52,7 +52,7 @@ three buckets:
   claiming durability while `close()` silently drops writes) -> **fix in code**.
 - **Narrative self-own:** Cowboy incumbent-killer hype, buzzword over-claims
   ("lock-free", "unlimited scale"), or storybook-vs-runbook contradiction ->
-  **disarm calmly in docs**.
+  **disarm plainly in docs**.
 - **Incumbent dogma to ignore:** Criticizing a focused tool for lacking features
   that belong to a different category (e.g., demanding distributed consensus or
   SQL joins from an embedded single-binary queue) -> **defend the niche and
@@ -162,7 +162,7 @@ RETURN:
 2. 5–8 sharp, evidence-backed attacks with exact `file:line` claim-vs-code quotes.
 3. Cold-Blooded 3-Bucket Venom Triage Table sorting every attack into:
    - Lethal architectural truth (fix in code)
-   - Narrative self-own (disarm calmly in docs)
+   - Narrative self-own (disarm plainly in docs)
    - Incumbent dogma to ignore (name the genuine defensible niche explicitly).
 ```
 

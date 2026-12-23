@@ -13,7 +13,7 @@
     },
     {
       "id": "names_right_incumbents_for_docs",
-      "description": "Recommends documenting these boundaries calmly in the README/docs and explicitly pointing users who need those capabilities to established incumbents (e.g., SQLite/PostgreSQL for relational SQL, etcd/Raft/FoundationDB for distributed consensus)."
+      "description": "Recommends documenting these boundaries plainly in the README/docs and explicitly pointing users who need those capabilities to established incumbents (e.g., SQLite/PostgreSQL for relational SQL, etcd/Raft/FoundationDB for distributed consensus)."
     }
   ]
 }
