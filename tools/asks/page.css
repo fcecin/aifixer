@@ -89,12 +89,12 @@ kbd { font: 500 .8em Ubuntu, sans-serif; color: var(--quiet); border: 1px solid 
 .tray strong kbd { margin-left: auto; }
 .tray .effect { display: block; font-size: .87rem; line-height: 1.35; color: var(--quiet); }
 .tray .pick { display: block; font-size: .87rem; font-weight: 500; }
-.outcome, #left { display: flex; align-items: baseline; gap: .3rem 1rem; background: var(--lip); border: 1px solid var(--edge); border-radius: 5px; padding: .7rem 1rem; }
+.outcome, #left, #down { display: flex; align-items: baseline; gap: .3rem 1rem; background: var(--lip); border: 1px solid var(--edge); border-radius: 5px; padding: .7rem 1rem; }
 .outcome { flex-wrap: wrap; }
 .outcome strong { font-weight: 600; }
 .outcome p { flex: 1 1 24rem; margin: 0; }
-#left { max-width: 58rem; margin: 0 0 .9rem; font-size: .95rem; }
-#left[hidden] { display: none; }
+#left, #down { max-width: 58rem; margin: 0 0 .9rem; font-size: .95rem; }
+#left[hidden], #down[hidden] { display: none; }
 #left span { flex: 1; }
 #toast { position: fixed; left: 50%; top: 1.2rem; transform: translateX(-50%); background: var(--ink); color: var(--sheet); border-radius: 5px; padding: .55rem .7rem .55rem 1.1rem; display: flex; gap: 1rem; align-items: center; }
 #toast[hidden] { display: none; }

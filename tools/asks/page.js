@@ -63,6 +63,12 @@ function drawRail(status) {
   $("status").textContent = status;
 }
 
+// With no ask on the sheet, the text in its place says this.
+function drawDown(a) {
+  $("down").hidden = !down || !a;
+  $("down").textContent = `The asks server stopped, so ${agentName} gets no ruling and no note now. Tell ${agentName} in the terminal to start it again.`;
+}
+
 function drawLeft() {
   $("left").hidden = !left;
   if (!left) return;
@@ -177,7 +183,7 @@ function draw(force) {
   const key = JSON.stringify([asks, current, status, down, agentName, pageTitle, repoPath]);
   if (!force && key === drawn) return;
   drawn = key;
-  drawRail(status); drawLeft(); drawSheet(a); drawTrays(a);
+  drawRail(status); drawDown(a); drawLeft(); drawSheet(a); drawTrays(a);
   const item = document.querySelector("#queue [aria-current]");
   if (item && current !== marked) item.scrollIntoView({ block: "nearest" });
   marked = current;
