@@ -503,16 +503,33 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     p["state"] = "decided"
                     p["decided_at"] = now()
                     p["rev"] = int(p.get("rev") or 0) + 1
-                    if note:
-                        p.setdefault("thread", []).append({
-                            "by": "human",
-                            "kind": "decide",
-                            "choice": choice,
-                            "text": note,
-                            "at": p["decided_at"],
-                        })
+                    p.setdefault("thread", []).append({
+                        "by": "human",
+                        "kind": "decide",
+                        "choice": choice,
+                        "text": note if note else f"Decided: {choice}",
+                        "at": p["decided_at"],
+                    })
 
                 updated = _mutate_proposal(s.dir, pid, apply)
+                return self.send_json({"ok": True, "proposal": updated})
+
+            if url.path == "/api/reopen":
+                pid = validate_id(str(body.get("id") or ""))
+
+                def do_reopen(p: dict) -> None:
+                    p["state"] = "open"
+                    p["choice"] = None
+                    p["outcome"] = ""
+                    p["rev"] = int(p.get("rev") or 0) + 1
+                    p.setdefault("thread", []).append({
+                        "by": "human",
+                        "kind": "reopen",
+                        "text": "Reopened item",
+                        "at": now(),
+                    })
+
+                updated = _mutate_proposal(s.dir, pid, do_reopen)
                 return self.send_json({"ok": True, "proposal": updated})
 
             if url.path == "/api/instruct":
@@ -739,6 +756,9 @@ def _collect_events(d: str) -> list[tuple[str, str]]:
                 key = f"instruct:{pid}:{idx}"
                 text = (msg.get("text") or "").replace("\n", " ").strip()
                 events.append((key, f"INSTRUCT {pid} | {text}"))
+            elif msg.get("by") == "human" and msg.get("kind") == "reopen":
+                key = f"reopen:{pid}:{idx}"
+                events.append((key, f"REOPEN {pid}"))
     for entry in load_inbox(d):
         if entry.get("by") == "human":
             seq = entry.get("seq", 0)

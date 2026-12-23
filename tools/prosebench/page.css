@@ -117,7 +117,41 @@ html, body {
   box-shadow: 0 0 0 1px var(--accent);
 }
 
-.q-item.done { opacity: 0.6; }
+.q-item.decided { border-left: 3px solid var(--ok); }
+.q-item.decided.rejected { border-left-color: var(--del); }
+.q-item.done { opacity: 0.68; border-left: 3px solid var(--muted); }
+
+.verdict-banner {
+  margin: 0.55rem 0 0.75rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.verdict-banner.ok { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); }
+.verdict-banner.rej { background: var(--del-bg); border-color: var(--del); color: var(--del); }
+.verdict-banner.skip { background: var(--surface); border-color: var(--muted); color: var(--muted); }
+.reopen-btn {
+  background: #ffffff;
+  border: 1px solid currentColor;
+  color: inherit;
+  border-radius: 5px;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.closed-wrap summary { cursor: pointer; list-style: none; }
+.closed-wrap summary::-webkit-details-marker { display: none; }
+.closed-queue { max-height: 26vh; margin-top: 0.4rem; }
 
 .q-meta {
   display: flex;
@@ -498,10 +532,12 @@ h1 { font-size: 1.65rem; }
 }
 
 .btn-accept { border-color: var(--ok); color: var(--ok); }
-.btn-accept:hover { background: var(--ok); color: #ffffff; }
+.btn-accept:hover, .btn-accept.chosen { background: var(--ok); color: #ffffff; }
 .btn-reject { border-color: var(--del); color: var(--del); }
-.btn-reject:hover { background: var(--del); color: #ffffff; }
+.btn-reject:hover, .btn-reject.chosen { background: var(--del); color: #ffffff; }
 .btn-muted { color: var(--muted); }
+.btn-muted.chosen { background: var(--muted); color: #ffffff; border-color: var(--muted); }
+.variant-card.chosen { border-color: var(--ok); background: var(--ok-bg); }
 .btn-instruct { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 
 kbd {

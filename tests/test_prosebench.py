@@ -201,6 +201,54 @@ class ProsebenchUnitTest(unittest.TestCase):
                 self.assertIn("Ban the word quietly.", final_st["taste"])
                 self.assertEqual(final_st["proposals"][0]["state"], "done")
                 self.assertEqual(final_st["inbox"][-1]["by"], "agent")
+
+                # Reopen a closed item -> moves back to open + emits REOPEN event.
+                ev_proc3 = subprocess.Popen(
+                    [
+                        sys.executable, str(PROSEBENCH), "events",
+                        "--dir", str(d), "--once", "--cursor", str(cursor), "--interval", "0.1",
+                    ],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                code, _, reopen_raw = http_req(
+                    url + "api/reopen",
+                    method="POST",
+                    headers={"Content-Type": "application/json", "X-Prosebench": "1"},
+                    body={"id": "m1"},
+                )
+                self.assertEqual(code, 200)
+                reopened = json.loads(reopen_raw)["proposal"]
+                self.assertEqual(reopened["state"], "open")
+                self.assertIsNone(reopened["choice"])
+                out3, err3 = ev_proc3.communicate(timeout=5)
+                self.assertEqual(ev_proc3.returncode, 0, err3)
+                self.assertIn("REOPEN m1", out3)
+
+                # Decide again with empty note -> still logs a thread entry + emits a new DECIDE event.
+                ev_proc4 = subprocess.Popen(
+                    [
+                        sys.executable, str(PROSEBENCH), "events",
+                        "--dir", str(d), "--once", "--cursor", str(cursor), "--interval", "0.1",
+                    ],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                code, _, dec2_raw = http_req(
+                    url + "api/decide",
+                    method="POST",
+                    headers={"Content-Type": "application/json", "X-Prosebench": "1"},
+                    body={"id": "m1", "choice": "alt", "note": ""},
+                )
+                self.assertEqual(code, 200)
+                dec2 = json.loads(dec2_raw)["proposal"]
+                self.assertEqual(dec2["thread"][-1]["kind"], "decide")
+                self.assertIn("alt", dec2["thread"][-1]["text"])
+                out4, err4 = ev_proc4.communicate(timeout=5)
+                self.assertEqual(ev_proc4.returncode, 0, err4)
+                self.assertIn("DECIDE m1 = alt |", out4)
             finally:
                 srv.terminate()
                 try:

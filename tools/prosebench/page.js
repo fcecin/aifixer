@@ -89,9 +89,13 @@
   function render() {
     $("project").textContent = state.title || "prosebench";
     $("repo").textContent = state.repo || "";
-    const openCount = state.proposals.filter(p => p.state === "open").length;
+    const openItems = state.proposals.filter(p => p.state === "open");
+    const closedItems = state.proposals.filter(p => p.state !== "open");
+    const openCount = openItems.length;
     document.title = openCount ? `(${openCount}) ${state.title} · Prosebench` : `${state.title} · Prosebench`;
-    $("counts").textContent = `${openCount} open / ${state.proposals.length}`;
+    $("counts").textContent = String(openCount);
+    $("closed-counts").textContent = String(closedItems.length);
+    $("closed-wrap").hidden = closedItems.length === 0;
 
     $("taste-list").textContent = state.taste.trim() || "No rules logged yet.";
     if (state.status) {
@@ -101,21 +105,33 @@
       $("status-box").hidden = true;
     }
 
-    const q = $("queue");
-    q.replaceChildren();
-    for (const p of state.proposals) {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = `q-item ${p.id === activeId ? "active" : ""} ${p.state === "done" ? "done" : ""}`;
-      const meta = document.createElement("div");
-      meta.className = "q-meta";
-      meta.textContent = `${p.scale} · ${p.state}${p.choice ? " (" + p.choice + ")" : ""}`;
-      const label = document.createElement("div");
-      label.textContent = p.title;
-      btn.append(meta, label);
-      btn.addEventListener("click", () => { activeId = p.id; render(); });
-      q.append(btn);
+    function fillQueue(container, items, emptyText) {
+      container.replaceChildren();
+      if (!items.length && emptyText) {
+        const div = document.createElement("div");
+        div.className = "hint";
+        div.textContent = emptyText;
+        container.append(div);
+        return;
+      }
+      for (const p of items) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        const rejCls = p.choice === "reject" ? "rejected" : "";
+        btn.className = `q-item ${p.id === activeId ? "active" : ""} ${p.state} ${rejCls}`;
+        const meta = document.createElement("div");
+        meta.className = "q-meta";
+        const icon = p.state === "open" ? "○" : (p.choice === "reject" ? "✕" : (p.choice === "skip" ? "–" : "✓"));
+        meta.textContent = `${icon} ${p.scale} · ${p.state}${p.choice ? " (" + p.choice + ")" : ""}`;
+        const label = document.createElement("div");
+        label.textContent = p.title;
+        btn.append(meta, label);
+        btn.addEventListener("click", () => { activeId = p.id; render(); });
+        container.append(btn);
+      }
     }
+    fillQueue($("queue"), openItems, "All open items handled.");
+    fillQueue($("closed-queue"), closedItems, "");
 
     const p = currentProposal();
     if (!p) {
@@ -136,6 +152,32 @@
     $("location").textContent = [p.file, p.location].filter(Boolean).join(" · ");
     $("state-badge").textContent = p.state + (p.choice ? ` (${p.choice})` : "");
     $("title").textContent = p.title;
+
+    const vb = $("verdict-banner");
+    vb.replaceChildren();
+    if (p.state === "decided" || p.state === "done") {
+      const labelMap = { accept: "Keep After", reject: "Keep Before", skip: "Skipped" };
+      const chosenLabel = labelMap[p.choice] || `Variant: ${p.choice || p.state}`;
+      const cls = p.choice === "reject" ? "rej" : (p.choice === "skip" ? "skip" : "ok");
+      const verb = p.state === "done" ? "APPLIED" : "DECIDED";
+      vb.className = `verdict-banner ${cls}`;
+      const txt = document.createElement("span");
+      txt.textContent = `${p.choice === "reject" ? "✕" : (p.choice === "skip" ? "–" : "✓")} ${verb}: ${chosenLabel}`
+        + (p.outcome ? ` · ${p.outcome}` : "");
+      const reopenBtn = document.createElement("button");
+      reopenBtn.type = "button";
+      reopenBtn.className = "reopen-btn";
+      reopenBtn.textContent = "Reopen";
+      reopenBtn.addEventListener("click", () => reopen(p.id).catch(e => toast(e.message)));
+      vb.append(txt, reopenBtn);
+      vb.hidden = false;
+    } else {
+      vb.hidden = true;
+    }
+
+    $("btn-accept").classList.toggle("chosen", p.choice === "accept");
+    $("btn-reject").classList.toggle("chosen", p.choice === "reject");
+    $("btn-skip").classList.toggle("chosen", p.choice === "skip");
 
     if (p.rationale) {
       $("rationale").hidden = false;
@@ -164,7 +206,7 @@
       p.variants.forEach((v, idx) => {
         const card = document.createElement("button");
         card.type = "button";
-        card.className = "variant-card";
+        card.className = `variant-card ${p.choice === v.key ? "chosen" : ""}`;
         const head = document.createElement("div");
         head.className = "variant-head";
         const kbd = document.createElement("kbd");
@@ -292,26 +334,37 @@
     toast("No local faster-whisper or browser SpeechRecognition available; type directly.");
   }
 
+  async function reopen(id) {
+    await api("/api/reopen", { id });
+    toast(`Reopened ${id}`);
+    activeId = id;
+    await refresh();
+  }
+
   async function decide(choice) {
     const p = currentProposal();
     if (!p) return;
+    const prevIdx = state.proposals.findIndex(x => x.id === p.id);
     const note = $("transcript").value.trim();
     await api("/api/decide", { id: p.id, choice, note });
     $("transcript").value = "";
-    toast(`Recorded: ${choice}`);
+    toast(`Recorded: ${choice} (${p.id})`);
     await refresh();
-    const nextOpen = state.proposals.find(x => x.state === "open");
+    // Advance forward to the next open item after the current one; only wrap if none follow.
+    const after = state.proposals.slice(prevIdx + 1).find(x => x.state === "open");
+    const wrap = state.proposals.slice(0, Math.max(0, prevIdx)).find(x => x.state === "open");
+    const nextOpen = after || wrap;
     if (nextOpen) { activeId = nextOpen.id; render(); }
   }
 
   async function sendInstruction() {
     const text = $("transcript").value.trim();
-    if (!text) return toast("Speak or type an instruction first.");
+    if (!text) return toast("Speak or type a note first.");
     const p = currentProposal();
     const id = p ? p.id : "global";
     await api("/api/instruct", { id, text });
     $("transcript").value = "";
-    toast(`Sent voice instruction (${id})`);
+    toast(`Sent note (${id})`);
     await refresh();
   }
 

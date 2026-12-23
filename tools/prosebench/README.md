@@ -77,7 +77,7 @@ $P done  --dir "$D" --id p1 "Applied in essay.md."
 | `2` | Keep Before (reject + attach transcript as "why") |
 | `3`..`9` | Pick a competing variant when offered |
 | `s` | Skip without applying |
-| `Ctrl+Enter` | Send live transcript as a voice instruction without forcing accept/reject |
+| `Ctrl+Enter` | Send live transcript/typed text as a note or instruction without forcing accept/reject |
 | `Esc` | Clear the transcript box |
 
 ## Private by design

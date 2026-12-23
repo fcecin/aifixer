@@ -16,9 +16,14 @@
     </div>
 
     <div class="rail-section">
-      <div class="rail-label">Queue <span id="counts" class="pill">0</span></div>
+      <div class="rail-label">Open <span id="counts" class="pill">0</span></div>
       <div id="queue" class="queue"></div>
     </div>
+
+    <details id="closed-wrap" class="rail-section closed-wrap">
+      <summary class="rail-label">Closed <span id="closed-counts" class="pill">0</span></summary>
+      <div id="closed-queue" class="queue closed-queue"></div>
+    </details>
 
     <div class="rail-section">
       <div class="rail-label">Taste Ledger</div>
@@ -39,6 +44,7 @@
         <span id="state-badge" class="state-badge"></span>
       </div>
       <h1 id="title"></h1>
+      <div id="verdict-banner" class="verdict-banner" hidden></div>
       <p id="rationale" class="rationale" hidden></p>
 
       <div class="view-tabs">
@@ -94,7 +100,7 @@
           <button type="button" id="btn-reject" class="btn btn-reject"><kbd>2</kbd> Keep Before</button>
           <button type="button" id="btn-skip" class="btn btn-muted"><kbd>s</kbd> Skip</button>
         </div>
-        <button type="button" id="btn-instruct" class="btn btn-instruct"><kbd>Ctrl+Enter</kbd> Send Voice Instruction</button>
+        <button type="button" id="btn-instruct" class="btn btn-instruct"><kbd>Ctrl+Enter</kbd> Send Note</button>
       </div>
     </section>
 
