@@ -108,8 +108,12 @@ using three strict buckets:
 | **Unequivocal Loss / Lateral** | Flattens voice, adds AI clichés, risks a callback, or merely paraphrases sideways | Discard immediately; keep `T` |
 | **Inconclusive / Taste Fork** | Genuine editorial trade-off (tone shift, pacing vs. color, Macro reorder, metaphor/caption fork) where reasonable humans disagree | File immediately via `prosebench.py propose` (writes `tickets/<id>.md` + queues it for voice dispatch when the author returns), leave `T` untouched, and **keep sweeping the rest of the text** |
 
-Stop when every section has been swept and every remaining candidate is either
-a rejected lateral tweak or a filed inconclusive ticket waiting for the author.
+Stop when a full **forced-candidate pass** across every section yields **0 new
+unequivocal wins** — meaning every sentence either defeated its sharpest
+challenger (`LOSS`, local optimum confirmed) or has a filed inconclusive ticket
+waiting for the author (`TICKET`). Always log tested candidates per pass in
+`<dir>/rounds/pass-N.md` so you can verify true hill-climbing convergence and
+never ping-pong back to a previously rejected phrasing.
 
 When high-stakes passes warrant eliminating self-grading bias (or auditing the
 net diff at the end of a long run), flip a fair coin to assign `Before` and

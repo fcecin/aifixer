@@ -16,6 +16,7 @@
   prosebench.py taste   --dir D [--add RULE | --set FILE]
   prosebench.py status  --dir D [TEXT]
   prosebench.py list    --dir D
+  prosebench.py xray    FILE [--echo-window 22] [--long-sentence 32] [--json]
 
 Core server uses Python 3 standard library only. Real-time local voice runs in an
 isolated `stt_worker.py` child process (using `--stt-python` or `PROSEBENCH_STT_PYTHON`
@@ -864,6 +865,97 @@ def cmd_list(args: argparse.Namespace) -> int:
     return 0
 
 
+_XRAY_STOP = {
+    "the", "a", "an", "and", "or", "but", "if", "in", "on", "at", "to", "of", "for", "with", "by", "from",
+    "as", "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did",
+    "will", "would", "could", "should", "can", "may", "might", "that", "this", "these", "those", "it",
+    "its", "they", "them", "their", "he", "him", "his", "she", "her", "we", "us", "our", "you", "your",
+    "there", "here", "what", "which", "who", "whom", "when", "where", "why", "how", "not", "no", "so",
+    "than", "then", "into", "out", "up", "down", "over", "about", "just", "only", "also", "all", "one",
+    "two", "more", "most", "other", "some", "any", "every", "each", "such", "same", "own", "too", "very",
+    "even", "still", "now", "after", "before", "while", "until", "because",
+    "it's", "you've", "he'd", "they'd", "they'll", "you'd", "you'll", "can't", "didn't", "doesn't",
+    "hasn't", "isn't", "couldn't", "we're", "we'd", "there's", "here's", "what's", "that's", "don't",
+}
+_XRAY_CLICHES = (
+    "delve", "tapestry", "testament", "seamlessly", "quietly", "elevate", "underscores",
+    "earns its keep", "load-bearing", "calm paper",
+)
+
+
+def xray_text(text: str, *, echo_window: int = 22, long_sentence: int = 32) -> dict:
+    """Deterministic Prose X-Ray: close word echoes, long sentences, and cliché hits."""
+    paras: list[tuple[int, str]] = []
+    in_code = False
+    for line_no, raw in enumerate(text.splitlines(), 1):
+        s = raw.strip()
+        if s.startswith("```"):
+            in_code = not in_code
+            continue
+        if in_code or not s or s.startswith(("#", "![", "---")):
+            continue
+        clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
+        clean = re.sub(r"[`*]", "", clean)
+        paras.append((line_no, clean))
+
+    echoes = []
+    long_sents = []
+    cliches = []
+    for line_no, p in paras:
+        words = re.findall(r"[A-Za-z][A-Za-z'-]*", p)
+        last: dict[str, int] = {}
+        for idx, w in enumerate(words):
+            lw = w.lower()
+            if lw.endswith("'s"):
+                lw = lw[:-2]
+            if len(lw) < 4 or lw in _XRAY_STOP:
+                continue
+            if lw in last and idx - last[lw] <= echo_window:
+                lo = max(0, last[lw] - 2)
+                hi = min(len(words), idx + 3)
+                echoes.append({
+                    "line": line_no,
+                    "word": lw,
+                    "distance": idx - last[lw],
+                    "snippet": " ".join(words[lo:hi]),
+                })
+            last[lw] = idx
+        for sent in re.split(r"(?<=[.!?])\s+", p):
+            wc = len(sent.split())
+            if wc >= long_sentence:
+                long_sents.append({"line": line_no, "words": wc, "sentence": sent})
+        low = p.lower()
+        for phrase in _XRAY_CLICHES:
+            if re.search(r"\b" + re.escape(phrase) + r"\b", low):
+                cliches.append({"line": line_no, "phrase": phrase})
+
+    return {
+        "paragraphs": len(paras),
+        "echoes": echoes,
+        "long_sentences": long_sents,
+        "cliches": cliches,
+    }
+
+
+def cmd_xray(args: argparse.Namespace) -> int:
+    with open(args.file, encoding="utf-8") as f:
+        report = xray_text(f.read(), echo_window=args.echo_window, long_sentence=args.long_sentence)
+    if args.json:
+        print(json.dumps(report, indent=2, ensure_ascii=False))
+        return 0
+    print(f"Paragraphs scanned: {report['paragraphs']}")
+    print(f"\nClose content-word echoes (<= {args.echo_window} words): {len(report['echoes'])}")
+    for e in report["echoes"]:
+        print(f"  L{e['line']:03d} [{e['word']} d={e['distance']}]: ... {e['snippet']} ...")
+    print(f"\nLong sentences (>= {args.long_sentence} words): {len(report['long_sentences'])}")
+    for s in report["long_sentences"]:
+        print(f"  L{s['line']:03d} ({s['words']}w): {s['sentence']}")
+    print(f"\nCliché / AI-ism hits: {len(report['cliches'])}")
+    for c in report["cliches"]:
+        print(f"  L{c['line']:03d}: {c['phrase']}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(description=__doc__)
     sub = root.add_subparsers(dest="cmd", required=True)
@@ -938,6 +1030,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_list = sub.add_parser("list", help="List proposals")
     add_common(p_list)
     p_list.set_defaults(fn=cmd_list)
+
+    p_xray = sub.add_parser("xray", help="Deterministic Prose X-Ray (close echoes, long sentences, clichés)")
+    p_xray.add_argument("file", help="Markdown or text file to scan")
+    p_xray.add_argument("--echo-window", type=int, default=22)
+    p_xray.add_argument("--long-sentence", type=int, default=32)
+    p_xray.add_argument("--json", action="store_true")
+    p_xray.set_defaults(fn=cmd_xray)
 
     return root
 

@@ -70,9 +70,13 @@ Classify every candidate mutation explicitly before presenting it:
 
 For each step of the loop over current best text `T`:
 
-1. **Select ONE high-leverage locus:** Target the sharpest remaining friction
-   (saggy cadence, muddy transition, bloated clause, word echo, dead sentence,
-   or structural snag) rather than batching fifteen unrelated edits at once.
+1. **Sweep in tight section windows (Anti-Reverence / Forced-Candidate Rule):**
+   Never skim a long essay in one giant block and wave paragraphs through as
+   "already great." Work one section window at a time (roughly 10–25 sentences).
+   You cannot declare a sentence at a local optimum by eye: to claim a sentence
+   cannot be improved, you MUST actually **generate its sharpest concrete
+   challenger `T'`** and compare `Before` vs. `After` head-to-head. Only keep
+   `Before` *after* watching a concrete challenger lose or tie.
 2. **Generate an atomic Before / After proposal `T'`:**
    - Show the exact unchanged **Before** excerpt and exact mutated **After**
      excerpt (word-level diff) plus 1–2 sentences of surrounding context so the
@@ -84,10 +88,20 @@ For each step of the loop over current best text `T`:
 3. **Pass `T` vs. `T'` through the Acceptance Function (Grader):**
    - **Strict Win Rule:** Accept `T := T'` ONLY when `T'` clearly beats `T`.
      Ties, lateral paraphrases, and "different but not better" sidegrades
-     **REJECT** and revert to `T`.
-4. **Checkpoint & Compound:** Record each accepted edit cleanly in the target
-   file (small reversible commits or clean git diff) and update the session's
-   **Taste Ledger** with every concrete preference revealed by the grader.
+     **REJECT** and revert to `T` (or file as an **Inconclusive Ticket** if
+     both variants carry a genuine trade-off).
+4. **Multi-Pass Convergence & Audit Trail ("Move Furniture, Look Again"):**
+   After completing a full pass across all sections, re-read the updated text
+   fresh for Pass 2 (and Pass 3 if needed): clearing local clutter exposes
+   cross-paragraph word echoes, cadence imbalances, and sharper cuts that were
+   invisible earlier. Log every tested candidate (`WIN` / `LOSS` / `TICKET`)
+   under `<repo>/local/prosebench/rounds/` and prevent ping-pong oscillation
+   by never re-proposing an already-rejected variant. Stop only when a full
+   forced-candidate pass yields **0 new unequivocal wins** (every remaining
+   locus is either a defended local optimum or a filed inconclusive ticket).
+   Run `tools/prosebench/prosebench.py xray <file>` between passes to surface
+   close content-word echoes, long-sentence outliers, and banned AI-isms
+   mechanically instead of relying on tired eyes.
 
 ## 4. The Acceptance Function (Dual Mode)
 

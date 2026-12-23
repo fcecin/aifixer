@@ -52,6 +52,9 @@ $P propose --dir "$D" --id p1 --scale meso --title "Sharpen opening cadence" \
 # Record learned author preferences into the visible Taste Ledger
 $P taste --dir "$D" --add "Prefer concrete physical failures over vague adverbs."
 
+# Run deterministic Prose X-Ray (close word echoes, long sentences, AI clichés)
+$P xray docs/essay.md
+
 # Reply to a voice instruction or close an applied proposal
 $P reply --dir "$D" --id global "Switched to Chapter 3 and skipped the intro."
 $P done  --dir "$D" --id p1 "Applied in essay.md."
