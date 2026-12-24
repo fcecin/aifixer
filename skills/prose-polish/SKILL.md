@@ -185,7 +185,46 @@ mutation `T` vs. `T'` through a strict **three-way acceptance triage**:
   a subjective taste call: if it is not an unequivocal win, file it as an
   inconclusive ticket instead.
 
-## 5. Voice Preservation, Anti-Cliché Guard, and Stopping Line
+## 5. Solving the Cold-Amnesia vs. Warm-Poisoning Paradox
+
+Multi-pass editing hits a structural failure mode whenever you mix warm context
+and cold review:
+
+- **Warm context is poisoned:** The coordinator that worked through 30 rounds
+  knows every fine-grained author decision, yet accumulates sunk cost,
+  defensive attachment, and constraint clutter that blind it to its own
+  synthetic ticks.
+- **Cold agents are amnesic:** A fresh cold critic sees every synthetic flaw
+  clearly, yet knows nothing about deliberate author choices (an intentional
+  inside joke, a mandatory lineage bridge, a loved closing line) and blindly
+  tries to delete them.
+- **Dumping warm history into the cold agent re-poisons it:** Pasting long
+  global rule files or chat history into a cold critic straitjackets it back
+  into the warm agent's blind spots.
+
+Solve both halves with the **Two-Plane Quarantine Protocol**:
+
+1. **Keep the Cold Plane 100% Blind:** Hand cold critics and cold pairwise
+   judges **ONLY the artifact** (plus the generic craft lens). Never pass chat
+   history, prior rejections, or author pin-lists. Even learning that a cold
+   reader stumbles over an intentional inside joke is useful diagnostic signal.
+2. **Hold a Thin `Pinned Commitments` Section (Coordinator-Only):** Inside
+   `<dir>/taste.md`, separate durable style rules from a tiny
+   `## Pinned Commitments` section listing ONLY explicit, non-obvious author
+   overrides (1 line each: *what is pinned + why it is intentional* — never
+   bloated summaries or general vibes). Never pass this section to cold agents.
+3. **Reconcile Cold Findings Through Three Buckets:**
+   - **Uncontested Cold Hit** (touches no pin): cold eyes win — apply or
+     propose the fix cleanly.
+   - **Pin-Execution Hit** (cold critic flags *how* a pinned idea is written,
+     such as a mandatory historical bridge rendered as a robotic roll call):
+     **preserve the pinned element and fix its craft execution.**
+   - **Direct Pin Collision** (cold critic asks to delete a pinned element):
+     **keep the pin by default AND surface a 1-line Cold-Reader Friction Note**
+     to the author so neither fine-grained intent nor honest cold feedback is
+     silently lost.
+
+## 6. Voice Preservation, Anti-Cliché Guard, and Stopping Line
 
 - **Protect authorial voice:** Distinctive rhythm, dry humor, colloquial
   short-punches, and deliberate repetition are assets — never sand them down

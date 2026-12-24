@@ -95,7 +95,7 @@ lineage. That uniform museum-docent politeness is a dead giveaway.
   drop three famous names in a throwaway parenthetical — or cut them altogether.
   Uneven zoom proves a specific mind with real judgment is holding the pen.
 
-### Law 6: Metaphor Discipline (Orwell's Single-Strike Rule)
+### Law 6: Metaphor & Adjective Discipline (Orwell's Single-Strike Rule)
 
 Never decorate a literal mechanic that is already vivid on its own.
 
@@ -104,8 +104,16 @@ Never decorate a literal mechanic that is already vivid on its own.
 - Never stretch a conceit into an allegorical diorama across three paragraphs
   (guards, passports, luggage, border crossings) and never repeat a clever
   metaphor just to prove structural symmetry.
+- **Ban moralizing adjectives on technical nouns:** Do not slap virtue words
+  (*"honest wires"*, *"humble queue"*, *"virtuous protocol"*) onto system
+  components — name the actual mechanical property (`network semantics`,
+  `fallible boundaries`, `typed ports`).
+- **Ban stock non-domain props:** Never reach for generic industrial stakes
+  (*"reopened a valve"*, *"derailed a train"*) inside a software narrative when
+  a real software failure (double-charging a credit card, dropping a lock,
+  stale async overwrite) hits closer to home.
 
-### Law 7: The `24-byte` Invariant (Shop-Floor Numeracy Inside Literary Prose)
+### Law 7: The `24-byte` Invariant (Shop-Floor Numeracy & Zero-Context Precision)
 
 Adopt *The New Yorker*'s ear for syntax, compression, and dramatic pacing —
 while **explicitly rejecting** soft humanities copy-desk habits that sand down
@@ -118,6 +126,11 @@ engineering precision.
   concrete system calls into vague literary paraphrases. Specificity is the
   opposite of cliché, and exact numeracy proves the writer still has grease
   under their fingernails.
+- **Zero-Context Domain-Collision Check on Labels:** Never compress a caption,
+  heading, or legend label so aggressively that a reader misreads it in another
+  technical domain (e.g., labeling a statechart lineage `"tables"` reads like
+  SQL database tables). Use two plain words (`state machines`, `statecharts &
+  ports`, `network semantics`) over one ambiguous word.
 
 ### Law 8: Spiky Surprisal & Scene-Level Grounding
 

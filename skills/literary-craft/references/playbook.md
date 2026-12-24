@@ -21,6 +21,8 @@ synthetic, over-produced, or vaguely cringe-inducing.
 | Editorializing importance (*"changed everything"*, *"gives you chills"*) | Overheated thermostat; Goffman status cringe | Delete the emotional verdict; place the cold fact beside the strange outcome |
 | 5+ historical actors/tools each get 1 polite sentence | Wikipedia-docent uniform attention | Zoom deeply into 1–2 load-bearing cases; demote or cut the rest |
 | Multi-paragraph allegorical conceit (guards, passports, smugglers) | Metaphor inflation | Hit the physical image once and drop it, or state the literal mechanism directly |
+| Moralizing adjective on tech noun (*"honest wires"*) or off-domain prop (*"reopened a valve"*) | Cute personification / stock cliché | Name the actual mechanical property (`network semantics`, `fallible boundaries`) and use software-native stakes |
+| Over-compressed legend/heading colliding with another domain (`"tables"` for statecharts) | Zero-context ambiguity | Spend two exact words (`statecharts & ports`, `state machines`) instead of one colliding word |
 | `"twenty-four-byte"`, `"forty hours"`, `"out-of-memory condition"` | Soft humanities copy-desk smoothing | Restore shop-floor numerals and identifiers (`24-byte`, `40 hours`, `ENOMEM`) |
 | 30,000-foot montage (*"For decades, teams struggled..."*) | Averaged summary prose | Drop straight into one concrete timestamp, compiler diagnostic, or failing expression |
 | Smoothly sanded eccentric human draft | Over-helpful RLHF normalization | Revert lateral smoothing; keep the author's asymmetrical side-comments and rough edges |
@@ -107,10 +109,13 @@ synthetic, over-produced, or vaguely cringe-inducing.
 
 ---
 
-## 4. Cold Literary Critique Prompt (Verbatim)
+## 4. Cold Literary Critique Prompt (Verbatim — Strictly Quarantined)
 
-Hand any finished draft to a cold reviewer (no private notes, no chat history)
-with this prompt to catch structural AI tells before shipping:
+Hand any finished draft to a cold reviewer with **ONLY the draft text** —
+**NEVER** pass chat history, accumulated session constraints, or author
+pin-lists (dumping warm constraints into a cold critic re-poisons its judgment;
+instead, let the coordinator reconcile the cold report against any pinned
+author commitments afterward):
 
 ```text
 You are a ruthless literary-technical editor (in the tradition of John McPhee,

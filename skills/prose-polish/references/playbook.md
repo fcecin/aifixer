@@ -38,23 +38,34 @@ button — extract every actionable decision, preference, and redirection from i
 
 ---
 
-## 3. Session Taste Ledger (`taste.md`)
+## 3. Session Taste Ledger (`taste.md`) — Two-Plane Split
 
-Maintain a short, concrete bullet list in `<repo>/local/prosebench/taste.md`
-(never committed to the repo). Update it whenever the author explains *why*
-they kept or rejected a mutation, or states a standing rule:
+Maintain a short, concrete ledger in `<repo>/local/prosebench/taste.md` (never
+committed to the repo), split cleanly into two planes so cold critics stay
+un-poisoned while the coordinator never forgets fine-grained author decisions:
 
 ```markdown
+## Style & Craft Rules
 - Keep deadpan short sentences intact; do not pad them into compound sentences.
 - Never explain a visual illustration back to the reader in its caption.
 - Cut defensive caveats and "to be fair" throat-clearing.
-- Ban words: delve, tapestry, quietly, seamlessly, underscores.
+- Ban words: delve, tapestry, quietly, seam, seamlessly, underscores.
+- Use engineering numerals for technical counts/sizes/latencies (24-byte, 16 ns).
+
+## Pinned Commitments (Coordinator-Only — NEVER Pass to Cold Critics)
+- Keep the brief deadpan nod to the underlying async runtime (intentional author joke).
+- Keep the in-process storage lineage bridge before the copy-on-write section (author explicitly requested covering that history).
 - Intro is locked (do not propose further micro edits above Section 2).
 ```
 
-Feed `taste.md` to every subsequent mutation step (and to the cold pairwise
-judge in autonomous mode) so the loop learns the author's ear instead of
-repeating rejected styles.
+**Why the split fixes the Cold-Amnesia vs. Warm-Poisoning bug:** Never feed
+`Pinned Commitments` or chat history into a cold critic or blind pairwise judge
+— doing so straitjackets and re-poisons the cold agent. Instead, run the cold
+agent strictly blind on the artifact alone, then reconcile every cold finding
+against `Pinned Commitments` in the coordinator:
+- **Uncontested hit** (touches no pin) -> apply or propose cleanly.
+- **Pin-execution hit** (cold critic objects to *how* a pinned idea is written) -> keep the pinned idea intact and fix its craft execution.
+- **Direct pin collision** (cold critic wants to cut a pinned element) -> preserve the pin by default and surface a 1-line **Cold-Reader Friction Note** to the author.
 
 ---
 
@@ -118,16 +129,14 @@ never ping-pong back to a previously rejected phrasing.
 When high-stakes passes warrant eliminating self-grading bias (or auditing the
 net diff at the end of a long run), flip a fair coin to assign `Before` and
 `After` to `Candidate 1` and `Candidate 2`, and send ONLY this quarantined
-prompt to a fresh cold model:
+prompt to a fresh cold model. **Quarantine rule:** NEVER pass chat history,
+prior decisions, or `Pinned Commitments` into the cold judge — keep the cold
+judge strictly un-straitjacketed on the text itself:
 
 ```text
 You are a ruthless, cold editorial judge evaluating a single localized prose
 edit. You do NOT know which candidate is the original draft and which is the
 proposed edit. Do not guess which is newer; judge strictly on craft.
-
-<taste_ledger>
-{taste_rules_or_none}
-</taste_ledger>
 
 <context_before>
 {surrounding_before}
