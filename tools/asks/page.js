@@ -274,10 +274,12 @@ function sizeNote() {
   $("send-note").hidden = !n.value.trim();
 }
 $("note").oninput = sizeNote;
-$("send-note").onclick = async () => {
+async function sendNote() {
+  if (!$("note").value.trim() || !current) return;
   try { await post("/api/note", { id: current, note: $("note").value }); $("note").value = ""; sizeNote(); toast("Sent. The answer comes here."); await refresh(); }
   catch (e) { toast(e.message); }
-};
+}
+$("send-note").onclick = sendNote;
 $("show-diff").onclick = () => toggle("diff");
 $("show-report").onclick = () => toggle("report");
 $("toast").lastElementChild.onclick = async () => {
@@ -285,8 +287,12 @@ $("toast").lastElementChild.onclick = async () => {
   try { await post("/api/undo", { id }); $("toast").hidden = true; await refresh(); select(id); } catch (e) { toast(e.message); }
 };
 addEventListener("keydown", e => {
+  if (e.target.id === "note") {
+    if (e.key === "Escape" && !e.ctrlKey && !e.metaKey && !e.altKey) e.target.blur();
+    else if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.altKey) { e.preventDefault(); sendNote(); }
+    return;
+  }
   if (e.ctrlKey || e.metaKey || e.altKey) return;
-  if (e.target.id === "note") { if (e.key === "Escape") e.target.blur(); return; }
   const a = asks.find(x => x.id === current), w = open(), at = w.findIndex(x => x.id === current);
   const next = at < 0 ? openAfter(current) : (w[at + 1] || {}).id;
   if (/^[1-9]$/.test(e.key) && a && a.options[e.key - 1]) answer(a.options[e.key - 1][0]);

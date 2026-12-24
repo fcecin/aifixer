@@ -143,6 +143,17 @@ assert.match($("tray-row").textContent, /Not needed\./);
 await $("send-note").onclick();
 assert.equal(load("D1").thread.at(-1).text, "wait");
 assert.equal($("title").textContent, "Ask D1");
+
+// Ctrl+Enter in the note box sends the note; plain Enter does not.
+$("note").value = "via ctrl enter";
+let prevented = false;
+keydown({ key: "Enter", target: { id: "note" }, preventDefault() { prevented = true; } });
+assert.equal(prevented, false);
+assert.equal($("note").value, "via ctrl enter");
+keydown({ key: "Enter", ctrlKey: true, target: { id: "note" }, preventDefault() { prevented = true; } });
+assert.equal(prevented, true);
+await until("Ctrl+Enter note is on disk", () => load("D1").thread.at(-1).text === "via ctrl enter");
+assert.equal($("note").value, "");
 save({ ...load("D3"), id: "D4", title: "Ask D4", state: "open", choice: null });
 await poll();
 press("j");
