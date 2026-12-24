@@ -2,13 +2,24 @@
   const $ = id => document.getElementById(id);
   const HDR = { "Content-Type": "application/json", "X-Prosebench": "1" };
 
-  let state = { proposals: [], inbox: [], taste: "", voice: { available: false, state: "idle" } };
+  let state = {
+    proposals: [],
+    inbox: [],
+    taste: "",
+    voice: { available: false, state: "idle" },
+    preview: { enabled: false },
+  };
+  // viewMode: "read" | "talk" | "proposal"
+  let viewMode = null;
   let activeId = null;
   let splitMode = false;
   let voiceLive = false;
   let browserRec = null;
   let es = null;
   let toastTimer = null;
+  let quotedText = "";
+  let loadedPreviewMtime = null;
+  let pendingScrollY = null;
 
   function toast(msg) {
     const el = $("toast");
@@ -36,20 +47,99 @@
   }
 
   function currentProposal() {
-    if (!activeId) return null;
+    if (viewMode !== "proposal" || !activeId) return null;
     return state.proposals.find(p => p.id === activeId) || null;
   }
 
   function selectDefault() {
-    const open = state.proposals.find(p => p.state === "open");
-    if (activeId && state.proposals.some(p => p.id === activeId)) {
-      const cur = currentProposal();
-      if (cur && cur.state === "done" && open && !$("transcript").value.trim()) {
-        activeId = open.id;
-      }
+    if (viewMode === "read" && state.preview && state.preview.enabled) return;
+    if (viewMode === "talk") return;
+    if (viewMode === "proposal" && activeId && state.proposals.some(p => p.id === activeId)) {
       return;
     }
-    activeId = open ? open.id : (state.proposals[0] ? state.proposals[0].id : null);
+    const open = state.proposals.find(p => p.state === "open");
+    if (open) {
+      viewMode = "proposal";
+      activeId = open.id;
+    } else if (state.preview && state.preview.enabled) {
+      viewMode = "read";
+      activeId = null;
+    } else {
+      viewMode = "talk";
+      activeId = null;
+    }
+  }
+
+  function setQuote(text) {
+    quotedText = (text || "").replace(/\s+/g, " ").trim();
+    if (quotedText.length > 600) quotedText = quotedText.slice(0, 597).trim() + "...";
+    renderQuoteBar();
+  }
+
+  function renderQuoteBar() {
+    if (quotedText) {
+      $("quote-bar").hidden = false;
+      $("quote-text").textContent = `"${quotedText}"`;
+    } else {
+      $("quote-bar").hidden = true;
+      $("quote-text").textContent = "";
+    }
+  }
+
+  function bindPreviewSelection() {
+    const frame = $("preview-frame");
+    try {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      if (!win || !doc) return;
+      if (pendingScrollY !== null) {
+        win.scrollTo(0, pendingScrollY);
+        pendingScrollY = null;
+      }
+      const capture = () => {
+        try {
+          const sel = (win.getSelection() || "").toString().trim();
+          if (sel && sel.length >= 2) {
+            setQuote(sel);
+          }
+        } catch (_) {}
+      };
+      doc.addEventListener("mouseup", capture);
+      doc.addEventListener("keyup", capture);
+      doc.addEventListener("keydown", ev => {
+        if (ev.key === "F2") {
+          ev.preventDefault();
+          toggleVoice().catch(e => toast(e.message));
+        } else if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) {
+          ev.preventDefault();
+          sendInstruction().catch(e => toast(e.message));
+        }
+      });
+    } catch (_) {}
+  }
+
+  function syncPreview(forceReload = false) {
+    const pv = state.preview || {};
+    if (!pv.enabled) return;
+    const frame = $("preview-frame");
+    $("preview-name").textContent = pv.name || "HTML";
+    $("preview-popout").href = pv.url;
+    const mtime = pv.mtime || 0;
+    if (loadedPreviewMtime === null || forceReload || loadedPreviewMtime !== mtime) {
+      const wasLoaded = loadedPreviewMtime !== null;
+      if (wasLoaded) {
+        try {
+          pendingScrollY = frame.contentWindow ? frame.contentWindow.scrollY : 0;
+        } catch (_) {
+          pendingScrollY = null;
+        }
+      }
+      loadedPreviewMtime = mtime;
+      frame.src = `${pv.url}?t=${mtime || Date.now()}`;
+      if (wasLoaded && !forceReload) {
+        toast("Document reloaded");
+      }
+    }
   }
 
   function renderDiff(ops) {
@@ -96,6 +186,12 @@
     $("counts").textContent = String(openCount);
     $("closed-counts").textContent = String(closedItems.length);
     $("closed-wrap").hidden = closedItems.length === 0;
+    $("inbox-counts").textContent = String((state.inbox || []).length);
+
+    const pvEnabled = Boolean(state.preview && state.preview.enabled);
+    $("nav-read").hidden = !pvEnabled;
+    $("nav-read").classList.toggle("active", viewMode === "read");
+    $("nav-talk").classList.toggle("active", viewMode === "talk");
 
     $("taste-list").textContent = state.taste.trim() || "No rules logged yet.";
     if (state.status) {
@@ -118,37 +214,71 @@
         const btn = document.createElement("button");
         btn.type = "button";
         const rejCls = p.choice === "reject" ? "rejected" : "";
-        btn.className = `q-item ${p.id === activeId ? "active" : ""} ${p.state} ${rejCls}`;
+        const isActive = viewMode === "proposal" && p.id === activeId;
+        btn.className = `q-item ${isActive ? "active" : ""} ${p.state} ${rejCls}`;
         const meta = document.createElement("div");
         meta.className = "q-meta";
         const icon = p.state === "open" ? "○" : (p.choice === "reject" ? "✕" : (p.choice === "skip" ? "–" : "✓"));
-        meta.textContent = `${icon} ${p.scale} · ${p.state}${p.choice ? " (" + p.choice + ")" : ""}`;
+        const tag = p.origin === "human" ? "YOU · " : "";
+        meta.textContent = `${icon} ${tag}${p.scale} · ${p.state}${p.choice ? " (" + p.choice + ")" : ""}`;
         const label = document.createElement("div");
         label.textContent = p.title;
         btn.append(meta, label);
-        btn.addEventListener("click", () => { activeId = p.id; render(); });
+        btn.addEventListener("click", () => {
+          viewMode = "proposal";
+          activeId = p.id;
+          render();
+        });
         container.append(btn);
       }
     }
     fillQueue($("queue"), openItems, "All open items handled.");
     fillQueue($("closed-queue"), closedItems, "");
 
+    renderQuoteBar();
+
+    $("desk").classList.toggle("reading", viewMode === "read");
+    $("reader-pane").hidden = viewMode !== "read";
+    $("talk-pane").hidden = viewMode !== "talk";
+
+    if (viewMode === "read") {
+      $("sheet").hidden = true;
+      $("proposal-actions").hidden = true;
+      $("target-pill").textContent = "Reader -> General / New Item";
+      $("send-label").textContent = "Send to General";
+      syncPreview(false);
+      return;
+    }
+
+    if (viewMode === "talk") {
+      $("sheet").hidden = true;
+      $("proposal-actions").hidden = true;
+      $("target-pill").textContent = "General Talk";
+      $("send-label").textContent = "Send to General";
+      renderThread($("global-thread"), state.inbox);
+      return;
+    }
+
     const p = currentProposal();
     if (!p) {
       $("sheet").hidden = true;
-      $("empty").hidden = false;
+      $("talk-pane").hidden = false;
       $("proposal-actions").hidden = true;
+      $("target-pill").textContent = "General Talk";
+      $("send-label").textContent = "Send to General";
       renderThread($("global-thread"), state.inbox);
       return;
     }
 
     $("sheet").hidden = false;
-    $("empty").hidden = true;
-    $("proposal-actions").hidden = false;
+    const hasChoices = Boolean(p.after || (p.variants && p.variants.length));
+    $("proposal-actions").hidden = !hasChoices;
+    $("target-pill").textContent = `Item: ${p.id}`;
+    $("send-label").textContent = "Send Note";
 
     const sb = $("scale-badge");
-    sb.textContent = p.scale.toUpperCase();
-    sb.className = `badge ${p.scale}`;
+    sb.textContent = (p.scale || "meso").toUpperCase();
+    sb.className = `badge ${p.scale || "meso"}`;
     $("location").textContent = [p.file, p.location].filter(Boolean).join(" · ");
     $("state-badge").textContent = p.state + (p.choice ? ` (${p.choice})` : "");
     $("title").textContent = p.title;
@@ -186,18 +316,28 @@
       $("rationale").hidden = true;
     }
 
+    const hasProseCard = Boolean(p.before || p.after || p.context_before || p.context_after);
+    $("prose-card").hidden = !hasProseCard;
+    $("view-tabs").hidden = !hasChoices;
+
     $("ctx-before").hidden = !p.context_before;
     $("ctx-before").textContent = p.context_before || "";
     $("ctx-after").hidden = !p.context_after;
     $("ctx-after").textContent = p.context_after || "";
 
-    renderDiff(p.diff || []);
-    $("before-text").textContent = p.before || "";
-    $("after-text").textContent = p.after || "";
-    $("diff-inline").hidden = splitMode;
-    $("diff-split").hidden = !splitMode;
-    $("tab-inline").classList.toggle("active", !splitMode);
-    $("tab-split").classList.toggle("active", splitMode);
+    if (p.before && !p.after && p.origin === "human") {
+      $("diff-inline").textContent = p.before;
+      $("diff-inline").hidden = false;
+      $("diff-split").hidden = true;
+    } else {
+      renderDiff(p.diff || []);
+      $("before-text").textContent = p.before || "";
+      $("after-text").textContent = p.after || "";
+      $("diff-inline").hidden = splitMode;
+      $("diff-split").hidden = !splitMode;
+      $("tab-inline").classList.toggle("active", !splitMode);
+      $("tab-split").classList.toggle("active", splitMode);
+    }
 
     const vBox = $("variants");
     vBox.replaceChildren();
@@ -228,115 +368,97 @@
     renderThread($("thread"), p.thread);
   }
 
-  async function refresh() {
-    try {
-      state = await api("/api/state");
-      selectDefault();
-      updateVoiceUi(state.voice);
-      render();
-    } catch (_e) {
-      /* transient poll hiccup */
-    }
-  }
-
-  function updateVoiceUi(v) {
+  function updateVoiceUI(v) {
     if (!v) return;
-    const running = v.state === "ready" || v.state === "loading" || v.state === "starting";
-    if (!browserRec) voiceLive = running;
-    $("mic-btn").classList.toggle("live", voiceLive);
-    $("mic-label").textContent = voiceLive ? "Stop Voice (F2)" : "Start Voice (F2)";
-    if (browserRec) {
-      $("voice-stat").textContent = "Browser Speech live (no local whisper)";
-    } else if (v.state === "loading" || v.state === "starting") {
-      $("voice-stat").textContent = `Loading ${v.model} (O(1) stateless)...`;
-    } else if (v.state === "ready") {
-      const ms = v.chunk_count ? ` · chunk #${v.chunk_count} (${v.last_chunk_ms} ms)` : "";
-      $("voice-stat").textContent = `O(1) ${v.engine || "whisper"} (${v.model})${ms}`;
-    } else if (v.state === "error") {
-      $("voice-stat").textContent = `Voice error: ${v.error}`;
-    } else if (!v.available) {
-      const hasWeb = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
-      $("voice-stat").textContent = hasWeb ? "Browser Speech ready (click Start Voice)" : "Text mode (install faster-whisper for local mic)";
+    const live = v.state === "listening" || v.state === "starting";
+    voiceLive = live;
+    $("mic-btn").classList.toggle("live", live);
+    $("mic-label").textContent = live ? "Stop Voice (F2)" : "Start Voice (F2)";
+    if (v.state === "listening") {
+      const ms = v.last_chunk_ms ? ` · last chunk ${v.last_chunk_ms} ms` : "";
+      $("voice-stat").textContent = `O(1) local STT (${v.model || "whisper"})${ms}`;
+    } else if (v.state === "starting") {
+      $("voice-stat").textContent = "Loading local whisper model...";
+    } else if (v.error) {
+      $("voice-stat").textContent = v.error;
+    } else if (v.available) {
+      $("voice-stat").textContent = `O(1) stateless STT ready (${v.model || "whisper"})`;
     } else {
-      $("voice-stat").textContent = `O(1) ${v.model} ready (max ${v.max_chunk_sec}s chunks)`;
+      $("voice-stat").textContent = "Type or use browser mic fallback";
     }
   }
 
-  function connectSse() {
-    if (typeof EventSource === "undefined") return;
+  function connectSSE() {
+    if (es) es.close();
     es = new EventSource("/api/voice/stream");
     es.onmessage = ev => {
       try {
         const msg = JSON.parse(ev.data);
-        if (msg.type === "hello") {
-          updateVoiceUi(msg.voice);
+        if (msg.type === "hello" && msg.voice) {
+          updateVoiceUI(msg.voice);
         } else if (msg.type === "status") {
           state.voice = Object.assign({}, state.voice, msg);
-          updateVoiceUi(state.voice);
+          updateVoiceUI(state.voice);
         } else if (msg.type === "level") {
-          const pct = Math.min(100, Math.round((msg.rms / 2400) * 100));
+          const pct = Math.min(100, Math.round((msg.rms || 0) / 28));
           $("meter-fill").style.width = `${pct}%`;
-        } else if (msg.type === "chunk") {
+        } else if (msg.type === "chunk" && msg.text) {
           appendTranscript(msg.text);
-          state.voice.chunk_count = msg.seq;
-          state.voice.last_chunk_ms = msg.decode_ms;
-          updateVoiceUi(state.voice);
+          state.voice.last_chunk_ms = msg.decode_ms || 0;
+          updateVoiceUI(state.voice);
         } else if (msg.type === "error") {
-          state.voice.state = "error";
-          state.voice.error = msg.message;
-          updateVoiceUi(state.voice);
-          toast(msg.message);
+          toast(`Voice: ${msg.message}`);
+          updateVoiceUI({ state: "error", error: msg.message });
         }
-      } catch (_e) {}
+      } catch (_) {}
     };
   }
 
-  async function toggleVoice() {
-    if (voiceLive) {
-      if (browserRec) {
-        browserRec.stop();
-        browserRec = null;
-        voiceLive = false;
-        $("meter-fill").style.width = "0%";
-        updateVoiceUi(state.voice);
-        return;
+  function toggleBrowserFallback() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) return false;
+    if (browserRec) {
+      browserRec.stop();
+      browserRec = null;
+      updateVoiceUI({ state: "idle", available: false });
+      return true;
+    }
+    browserRec = new SR();
+    browserRec.continuous = true;
+    browserRec.interimResults = false;
+    browserRec.onresult = ev => {
+      for (let i = ev.resultIndex; i < ev.results.length; i++) {
+        if (ev.results[i].isFinal) {
+          appendTranscript(ev.results[i][0].transcript.trim());
+        }
       }
-      const res = await api("/api/voice/stop", {});
-      state.voice = res.voice;
-      voiceLive = false;
-      $("meter-fill").style.width = "0%";
-      updateVoiceUi(state.voice);
+    };
+    browserRec.onerror = () => { browserRec = null; updateVoiceUI({ state: "idle" }); };
+    browserRec.onend = () => { browserRec = null; updateVoiceUI({ state: "idle" }); };
+    browserRec.start();
+    updateVoiceUI({ state: "listening", model: "browser" });
+    return true;
+  }
+
+  async function toggleVoice() {
+    if (browserRec) {
+      toggleBrowserFallback();
       return;
     }
     if (state.voice && state.voice.available) {
-      const res = await api("/api/voice/start", {});
+      const res = await api(voiceLive ? "/api/voice/stop" : "/api/voice/start", {});
       state.voice = res.voice;
-      voiceLive = true;
-      updateVoiceUi(state.voice);
+      updateVoiceUI(state.voice);
       return;
     }
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SR) {
-      browserRec = new SR();
-      browserRec.continuous = true;
-      browserRec.interimResults = false;
-      browserRec.onresult = ev => {
-        for (let i = ev.resultIndex; i < ev.results.length; i++) {
-          if (ev.results[i].isFinal) appendTranscript(ev.results[i][0].transcript.trim());
-        }
-      };
-      browserRec.onend = () => { if (browserRec) try { browserRec.start(); } catch (_e) {} };
-      browserRec.start();
-      voiceLive = true;
-      updateVoiceUi(state.voice);
-      return;
-    }
+    if (toggleBrowserFallback()) return;
     toast("No local faster-whisper or browser SpeechRecognition available; type directly.");
   }
 
   async function reopen(id) {
     await api("/api/reopen", { id });
     toast(`Reopened ${id}`);
+    viewMode = "proposal";
     activeId = id;
     await refresh();
   }
@@ -350,31 +472,52 @@
     $("transcript").value = "";
     toast(`Recorded: ${choice} (${p.id})`);
     await refresh();
-    // Advance forward to the next open item after the current one; only wrap if none follow.
     const after = state.proposals.slice(prevIdx + 1).find(x => x.state === "open");
     const wrap = state.proposals.slice(0, Math.max(0, prevIdx)).find(x => x.state === "open");
     const nextOpen = after || wrap;
-    if (nextOpen) { activeId = nextOpen.id; render(); }
+    if (nextOpen) {
+      viewMode = "proposal";
+      activeId = nextOpen.id;
+      render();
+    }
+  }
+
+  async function fileNewItem() {
+    const text = $("transcript").value.trim();
+    if (!text && !quotedText) return toast("Highlight text in the document or speak/type a note first.");
+    const res = await api("/api/new", { text, quote: quotedText });
+    $("transcript").value = "";
+    setQuote("");
+    const pid = res.proposal ? res.proposal.id : "item";
+    toast(`Filed new item (${pid})`);
+    await refresh();
   }
 
   async function sendInstruction() {
     const text = $("transcript").value.trim();
-    if (!text) return toast("Speak or type a note first.");
+    if (!text && !quotedText) return toast("Speak or type a note first.");
     const p = currentProposal();
     const id = p ? p.id : "global";
-    await api("/api/instruct", { id, text });
+    await api("/api/instruct", { id, text, quote: quotedText });
     $("transcript").value = "";
-    toast(`Sent note (${id})`);
+    setQuote("");
+    toast(id === "global" ? "Sent to General" : `Sent note (${id})`);
     await refresh();
   }
 
+  $("nav-read").addEventListener("click", () => { viewMode = "read"; activeId = null; render(); });
+  $("nav-talk").addEventListener("click", () => { viewMode = "talk"; activeId = null; render(); });
+  $("btn-reload-preview").addEventListener("click", () => { syncPreview(true); toast("Reloaded document"); });
+  $("preview-frame").addEventListener("load", bindPreviewSelection);
+  $("clear-quote-btn").addEventListener("click", () => setQuote(""));
   $("tab-inline").addEventListener("click", () => { splitMode = false; render(); });
   $("tab-split").addEventListener("click", () => { splitMode = true; render(); });
   $("mic-btn").addEventListener("click", () => toggleVoice().catch(e => toast(e.message)));
-  $("clear-btn").addEventListener("click", () => { $("transcript").value = ""; });
+  $("clear-btn").addEventListener("click", () => { $("transcript").value = ""; setQuote(""); });
   $("btn-accept").addEventListener("click", () => decide("accept").catch(e => toast(e.message)));
   $("btn-reject").addEventListener("click", () => decide("reject").catch(e => toast(e.message)));
   $("btn-skip").addEventListener("click", () => decide("skip").catch(e => toast(e.message)));
+  $("btn-new-item").addEventListener("click", () => fileNewItem().catch(e => toast(e.message)));
   $("btn-instruct").addEventListener("click", () => sendInstruction().catch(e => toast(e.message)));
   $("taste-form").addEventListener("submit", async ev => {
     ev.preventDefault();
@@ -402,18 +545,32 @@
       return;
     }
     if (inInput) return;
-    if (ev.key === " ") { ev.preventDefault(); toggleVoice().catch(e => toast(e.message)); }
-    else if (ev.key === "1") decide("accept").catch(e => toast(e.message));
-    else if (ev.key === "2") decide("reject").catch(e => toast(e.message));
-    else if (ev.key === "s") decide("skip").catch(e => toast(e.message));
-    else if (ev.key >= "3" && ev.key <= "9") {
+    if (viewMode === "proposal") {
+      if (ev.key === " ") { ev.preventDefault(); toggleVoice().catch(e => toast(e.message)); return; }
       const p = currentProposal();
-      const idx = Number(ev.key) - 3;
-      if (p && p.variants && p.variants[idx]) decide(p.variants[idx].key).catch(e => toast(e.message));
+      const hasChoices = Boolean(p && (p.after || (p.variants && p.variants.length)));
+      if (!hasChoices) return;
+      if (ev.key === "1") decide("accept").catch(e => toast(e.message));
+      else if (ev.key === "2") decide("reject").catch(e => toast(e.message));
+      else if (ev.key === "s") decide("skip").catch(e => toast(e.message));
+      else if (ev.key >= "3" && ev.key <= "9") {
+        const idx = Number(ev.key) - 3;
+        if (p.variants && p.variants[idx]) decide(p.variants[idx].key).catch(e => toast(e.message));
+      }
     }
   });
 
-  connectSse();
+  async function refresh() {
+    try {
+      state = await api("/api/state");
+      selectDefault();
+      render();
+      updateVoiceUI(state.voice);
+      if (viewMode === "read") syncPreview(false);
+    } catch (_) {}
+  }
+
+  connectSSE();
   refresh();
-  setInterval(refresh, 2500);
+  setInterval(refresh, 1500);
 })();

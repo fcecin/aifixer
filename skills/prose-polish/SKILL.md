@@ -116,8 +116,17 @@ function**. Drive the specialized local voice workbench
 that never accumulates audio or slows down while the author rambles):
 
 - Start the workbench in a gitignored working dir (`<repo>/local/prosebench`),
-  push one proposal at a time (`propose`), and wake in under a second via
-  `events --once --cursor`.
+  pass `--preview <rendered-html-or-md>` whenever a readable artifact exists so
+  the author can read the live auto-reloading document inside the studio and
+  highlight any passage to quote it straight into a voice note, push proposals
+  (`propose`), and wake in under a second via `events --once --cursor`.
+- **Support two-way human findings (`NEW <id>` + `Talk / General`):** Polishing
+  is not only *AI proposes → human grades*. When the author spots something
+  while reading and clicks **+ File New Item** (`NEW h-001 | quote=... | ...`)
+  or talks in **Talk / General** (`INSTRUCT global`), treat it as top priority:
+  reply directly or upgrade `h-001` (`propose --id h-001 --again ...`) with
+  concrete Before/After mutations and variants, and rebuild any HTML preview so
+  the embedded Reader auto-reloads in place.
 - **Parse EVERY voice transcript into three active channels** (an open-mic
   ramble rarely stays inside a rigid binary checkbox — treat the full
   transcript as live editorial direction):

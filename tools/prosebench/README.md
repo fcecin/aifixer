@@ -37,8 +37,9 @@ falls back cleanly to browser Web Speech API or direct typing.
 P="python3 <aifixer>/tools/prosebench/prosebench.py"
 D="<repo>/local/prosebench"   # git must ignore local/
 
-# Start the workbench server (background shell)
-$P serve --dir "$D" --repo <repo> --title "my-essay" --stt-python /path/to/venv/bin/python
+# Start the workbench server with optional live document preview (HTML or Markdown)
+$P serve --dir "$D" --repo <repo> --title "my-essay" \
+  --preview <repo>/build/essay.html --stt-python /path/to/venv/bin/python
 
 # Wake the agent as soon as the author decides or sends a voice instruction
 $P events --dir "$D" --once --cursor "$D/events.cursor"
@@ -65,6 +66,8 @@ $P done  --dir "$D" --id p1 "Applied in essay.md."
 `events` prints one line per new human action:
 
 - `DECIDE <id> = accept|reject|skip|<variant_key> | <voice_or_typed_note>`
+- `NEW <id> | [quote=<passage> | ]<voice_or_typed_note>` (human-filed finding from **Read Document** or **Talk / General**)
+- `REOPEN <id>` (author reopened a closed item from the **Closed** history queue)
 - `INSTRUCT <id> | <voice_or_typed_instructions>` (free-form riffing or direction on a proposal)
 - `INSTRUCT global | <voice_or_typed_instructions>` (general-purpose instruction to the AI at any time)
 

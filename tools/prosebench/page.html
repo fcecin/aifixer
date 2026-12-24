@@ -15,6 +15,17 @@
       <div id="repo" class="repo"></div>
     </div>
 
+    <div class="nav-modes">
+      <button type="button" id="nav-read" class="mode-btn" hidden>
+        <span>Read Document</span>
+        <span id="preview-name" class="pill">HTML</span>
+      </button>
+      <button type="button" id="nav-talk" class="mode-btn">
+        <span>Talk / General</span>
+        <span id="inbox-counts" class="pill">0</span>
+      </button>
+    </div>
+
     <div class="rail-section">
       <div class="rail-label">Open <span id="counts" class="pill">0</span></div>
       <div id="queue" class="queue"></div>
@@ -36,50 +47,69 @@
     <div id="status-box" class="status-box" hidden></div>
   </aside>
 
-  <main class="desk">
-    <section id="sheet" class="sheet" hidden>
-      <div class="sheet-top">
-        <span id="scale-badge" class="badge">MESO</span>
-        <span id="location" class="location"></span>
-        <span id="state-badge" class="state-badge"></span>
-      </div>
-      <h1 id="title"></h1>
-      <div id="verdict-banner" class="verdict-banner" hidden></div>
-      <p id="rationale" class="rationale" hidden></p>
-
-      <div class="view-tabs">
-        <button type="button" id="tab-inline" class="tab active">Inline Diff</button>
-        <button type="button" id="tab-split" class="tab">Before / After</button>
-      </div>
-
-      <div class="prose-card">
-        <p id="ctx-before" class="ctx" hidden></p>
-        <div id="diff-inline" class="prose-diff"></div>
-        <div id="diff-split" class="split" hidden>
-          <div class="pane pane-before">
-            <div class="pane-label">Before</div>
-            <div id="before-text" class="pane-body"></div>
-          </div>
-          <div class="pane pane-after">
-            <div class="pane-label">After</div>
-            <div id="after-text" class="pane-body"></div>
+  <main id="desk" class="desk">
+    <div class="desk-scroll">
+      <section id="reader-pane" class="reader-pane" hidden>
+        <div class="reader-bar">
+          <span class="reader-hint">Highlight any text in the document to quote it into your voice/text note below.</span>
+          <div class="reader-controls">
+            <button type="button" id="btn-reload-preview" class="ghost-btn">Reload</button>
+            <a id="preview-popout" class="ghost-btn" target="_blank" rel="noopener">Open in tab</a>
           </div>
         </div>
-        <p id="ctx-after" class="ctx" hidden></p>
-      </div>
+        <iframe id="preview-frame" class="preview-frame" title="Live document preview"></iframe>
+      </section>
 
-      <div id="variants" class="variants" hidden></div>
-      <div id="thread" class="thread" hidden></div>
-    </section>
+      <section id="sheet" class="sheet" hidden>
+        <div class="sheet-top">
+          <span id="scale-badge" class="badge">MESO</span>
+          <span id="location" class="location"></span>
+          <span id="state-badge" class="state-badge"></span>
+        </div>
+        <h1 id="title"></h1>
+        <div id="verdict-banner" class="verdict-banner" hidden></div>
+        <p id="rationale" class="rationale" hidden></p>
 
-    <section id="empty" class="empty">
-      <div class="kicker">READY FOR VOICE OR NEXT PROPOSAL</div>
-      <h2>No open proposals waiting.</h2>
-      <p>Turn on the mic below and ramble any instruction to the AI — switch sections, tighten cadence, challenge a chapter, or ask for the next batch.</p>
-      <div id="global-thread" class="thread" hidden></div>
-    </section>
+        <div id="view-tabs" class="view-tabs">
+          <button type="button" id="tab-inline" class="tab active">Inline Diff</button>
+          <button type="button" id="tab-split" class="tab">Before / After</button>
+        </div>
+
+        <div id="prose-card" class="prose-card">
+          <p id="ctx-before" class="ctx" hidden></p>
+          <div id="diff-inline" class="prose-diff"></div>
+          <div id="diff-split" class="split" hidden>
+            <div class="pane pane-before">
+              <div class="pane-label">Before</div>
+              <div id="before-text" class="pane-body"></div>
+            </div>
+            <div class="pane pane-after">
+              <div class="pane-label">After</div>
+              <div id="after-text" class="pane-body"></div>
+            </div>
+          </div>
+          <p id="ctx-after" class="ctx" hidden></p>
+        </div>
+
+        <div id="variants" class="variants" hidden></div>
+        <div id="thread" class="thread" hidden></div>
+      </section>
+
+      <section id="talk-pane" class="talk-pane" hidden>
+        <div class="kicker">GENERAL TALK &amp; NEW THOUGHTS</div>
+        <h2>Talk about the piece, the process, or file a new item.</h2>
+        <p class="talk-lead">Speak or type freely below. Use <strong>+ File New Item</strong> to open a tracked ticket (with an optional highlighted quote from Read Document), or <strong>Send to General</strong> to discuss directly with the AI.</p>
+        <div id="global-thread" class="thread" hidden></div>
+      </section>
+    </div>
 
     <section class="voice-dock">
+      <div id="quote-bar" class="quote-bar" hidden>
+        <div class="quote-label">QUOTED</div>
+        <div id="quote-text" class="quote-text"></div>
+        <button type="button" id="clear-quote-btn" class="ghost-btn" title="Remove quoted passage">×</button>
+      </div>
+
       <div class="voice-head">
         <button type="button" id="mic-btn" class="mic-btn" title="Toggle open mic (F2 or Space)">
           <span class="mic-dot"></span>
@@ -89,18 +119,22 @@
           <div id="meter-fill" class="meter-fill"></div>
         </div>
         <span id="voice-stat" class="voice-stat">O(1) stateless STT idle</span>
+        <span id="target-pill" class="target-pill">General</span>
         <button type="button" id="clear-btn" class="ghost-btn" title="Clear transcript (Esc)">Clear</button>
       </div>
 
-      <textarea id="transcript" rows="3" placeholder="Speak freely — chunks stream in flat O(1) time without slowing down. Or type your verdict / why / instructions to the AI..."></textarea>
+      <textarea id="transcript" rows="3" placeholder="Speak freely — chunks stream in flat O(1) time without slowing down. Or type a note, question, or new finding..."></textarea>
 
       <div class="actions">
-        <div id="proposal-actions" class="action-group">
+        <div id="proposal-actions" class="action-group" hidden>
           <button type="button" id="btn-accept" class="btn btn-accept"><kbd>1</kbd> Keep After</button>
           <button type="button" id="btn-reject" class="btn btn-reject"><kbd>2</kbd> Keep Before</button>
           <button type="button" id="btn-skip" class="btn btn-muted"><kbd>s</kbd> Skip</button>
         </div>
-        <button type="button" id="btn-instruct" class="btn btn-instruct"><kbd>Ctrl+Enter</kbd> Send Note</button>
+        <div class="action-group action-right">
+          <button type="button" id="btn-new-item" class="btn btn-new">+ File New Item</button>
+          <button type="button" id="btn-instruct" class="btn btn-instruct"><kbd>Ctrl+Enter</kbd> <span id="send-label">Send Note</span></button>
+        </div>
       </div>
     </section>
 

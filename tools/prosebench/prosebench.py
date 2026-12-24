@@ -34,6 +34,7 @@ import difflib
 import html
 import http.server
 import json
+import mimetypes
 import os
 import queue
 import re
@@ -43,7 +44,7 @@ import sys
 import threading
 import time
 import webbrowser
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 try:
     import fcntl
@@ -57,7 +58,7 @@ import gitguard  # noqa: E402
 LOCK = threading.RLock()
 PAGE_OPEN = 20
 POP_GAP = 600
-VALID_SCALES = ("micro", "meso", "macro")
+VALID_SCALES = ("micro", "meso", "macro", "note")
 
 
 def now() -> str:
@@ -385,7 +386,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         host = (self.headers.get("Host") or "").rsplit(":", 1)[0]
         return host in ("127.0.0.1", "localhost")
 
-    def send_raw(self, code: int, body: bytes | str, content_type: str) -> None:
+    def send_raw(
+        self,
+        code: int,
+        body: bytes | str,
+        content_type: str,
+        csp: str | None = None,
+    ) -> None:
         data = body if isinstance(body, bytes) else body.encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", content_type)
@@ -394,11 +401,52 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header(
             "Content-Security-Policy",
-            "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
-            "img-src 'self' data:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+            csp
+            or (
+                "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; "
+                "img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'; "
+                "frame-ancestors 'none'"
+            ),
         )
         self.end_headers()
         self.wfile.write(data)
+
+    def _serve_preview(self, relpath: str) -> None:
+        s = self.server
+        if not s.preview_dir_real:
+            return self.send_raw(404, "Preview not configured.", "text/plain; charset=utf-8")
+        rel = unquote(relpath).lstrip("/")
+        if not rel:
+            rel = os.path.basename(s.preview_path)
+        candidate = os.path.realpath(os.path.join(s.preview_dir_real, rel))
+        try:
+            inside = os.path.commonpath([s.preview_dir_real, candidate]) == s.preview_dir_real
+        except ValueError:
+            inside = False
+        if not inside:
+            return self.send_raw(403, "Forbidden preview path.", "text/plain; charset=utf-8")
+        if not os.path.isfile(candidate):
+            return self.send_raw(404, "Preview asset not found.", "text/plain; charset=utf-8")
+        preview_csp = (
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; "
+            "style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+            "font-src 'self' data:; frame-ancestors 'self'"
+        )
+        ext = os.path.splitext(candidate)[1].lower()
+        if candidate == s.preview_path_real and ext in (".md", ".markdown", ".txt"):
+            return self.send_raw(
+                200,
+                _render_plain_preview(candidate),
+                "text/html; charset=utf-8",
+                csp=preview_csp,
+            )
+        mime, _ = mimetypes.guess_type(candidate)
+        if not mime:
+            mime = "application/octet-stream"
+        if mime.startswith("text/") or mime in ("application/javascript", "image/svg+xml"):
+            mime += "; charset=utf-8"
+        with open(candidate, "rb") as f:
+            return self.send_raw(200, f.read(), mime, csp=preview_csp)
 
     def send_json(self, value: dict, code: int = 200) -> None:
         self.send_raw(code, json.dumps(value, ensure_ascii=False), "application/json; charset=utf-8")
@@ -418,6 +466,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 name, kind = static[url.path]
                 with open(os.path.join(HERE, name), "rb") as f:
                     return self.send_raw(200, f.read(), kind + "; charset=utf-8")
+            if url.path == "/preview" or url.path.startswith("/preview/"):
+                rel = url.path[len("/preview"):]
+                return self._serve_preview(rel)
             if url.path == "/api/state":
                 s.seen = time.time()
                 items = list_proposals(s.dir)
@@ -434,8 +485,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     "status": status,
                     "taste": load_taste(s.dir),
                     "proposals": items,
-                    "inbox": load_inbox(s.dir)[-30:],
+                    "inbox": load_inbox(s.dir)[-40:],
                     "voice": s.voice.info(),
+                    "preview": _preview_info(s),
                 })
             if url.path == "/api/voice/stream":
                 return self._handle_sse()
@@ -532,18 +584,75 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 updated = _mutate_proposal(s.dir, pid, do_reopen)
                 return self.send_json({"ok": True, "proposal": updated})
 
+            if url.path == "/api/new":
+                text = str(body.get("text") or "").strip()
+                quote_txt = str(body.get("quote") or "").strip()
+                raw_title = str(body.get("title") or "").strip()
+                scale = str(body.get("scale") or "note").strip().lower()
+                if scale not in VALID_SCALES:
+                    scale = "note"
+                if not text and not quote_txt:
+                    raise ValueError("provide a note or highlighted quote")
+                title = raw_title or (text if text else quote_txt).splitlines()[0].strip()
+                if len(title) > 72:
+                    title = title[:69].rstrip() + "..."
+                ts = now()
+                with locked(s.dir):
+                    existing = list_proposals(s.dir)
+                    used = {p["id"] for p in existing}
+                    num = 1
+                    while f"h-{num:03d}" in used:
+                        num += 1
+                    pid = f"h-{num:03d}"
+                    order = (existing[-1]["order"] + 1) if existing else 1
+                    item = {
+                        "id": pid,
+                        "order": order,
+                        "origin": "human",
+                        "scale": scale,
+                        "title": title,
+                        "file": os.path.basename(s.preview_path) if s.preview_path else "",
+                        "location": "Reader note" if quote_txt else "Author note",
+                        "context_before": "",
+                        "before": quote_txt,
+                        "after": "",
+                        "context_after": "",
+                        "rationale": text,
+                        "variants": [],
+                        "pick": "",
+                        "state": "open",
+                        "choice": None,
+                        "note": "",
+                        "outcome": "",
+                        "created_at": ts,
+                        "updated_at": ts,
+                        "rev": 1,
+                        "thread": [{
+                            "by": "human",
+                            "kind": "new",
+                            "quote": quote_txt,
+                            "text": text or f"Flagged passage: {quote_txt}",
+                            "at": ts,
+                        }],
+                    }
+                    save_json(proposal_path(s.dir, pid), item)
+                    write_ticket_md(s.dir, item)
+                return self.send_json({"ok": True, "proposal": item})
+
             if url.path == "/api/instruct":
                 pid = str(body.get("id") or "global").strip() or "global"
                 text = str(body.get("text") or "").strip()
-                if not text:
+                quote_txt = str(body.get("quote") or "").strip()
+                if not text and not quote_txt:
                     raise ValueError("instruction text required")
+                full_text = f'"{quote_txt}"\n\n{text}'.strip() if quote_txt else text
                 ts = now()
                 if pid == "global":
                     entry = append_inbox(s.dir, {
                         "by": "human",
                         "kind": "instruct",
                         "target": "global",
-                        "text": text,
+                        "text": full_text,
                         "at": ts,
                     })
                     return self.send_json({"ok": True, "entry": entry})
@@ -553,7 +662,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                     p.setdefault("thread", []).append({
                         "by": "human",
                         "kind": "instruct",
-                        "text": text,
+                        "text": full_text,
                         "at": ts,
                     })
                     p["rev"] = int(p.get("rev") or 0) + 1
@@ -650,9 +759,90 @@ def _require_private(args: argparse.Namespace) -> None:
     )
 
 
+def _preview_info(server: ThreadedHTTPServer) -> dict:
+    path = getattr(server, "preview_path_real", "")
+    if not path:
+        return {"enabled": False}
+    try:
+        mtime = os.stat(path).st_mtime_ns
+    except OSError:
+        mtime = 0
+    name = os.path.basename(server.preview_path)
+    return {
+        "enabled": True,
+        "url": "/preview/" + quote(name),
+        "name": name,
+        "mtime": mtime,
+    }
+
+
+def _render_plain_preview(path: str) -> str:
+    """Render a plain Markdown or text document into a clean warm-paper HTML preview."""
+    with open(path, encoding="utf-8") as f:
+        raw = f.read()
+    blocks: list[str] = []
+    in_code = False
+    code_buf: list[str] = []
+    para_buf: list[str] = []
+
+    def flush_para() -> None:
+        if para_buf:
+            text = html.escape(" ".join(para_buf))
+            text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+            text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+            text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
+            blocks.append(f"<p>{text}</p>")
+            para_buf.clear()
+
+    for line in raw.splitlines():
+        s = line.strip()
+        if s.startswith("```"):
+            flush_para()
+            if in_code:
+                blocks.append("<pre><code>" + html.escape("\n".join(code_buf)) + "</code></pre>")
+                code_buf.clear()
+                in_code = False
+            else:
+                in_code = True
+            continue
+        if in_code:
+            code_buf.append(line)
+            continue
+        if not s:
+            flush_para()
+            continue
+        m = re.match(r"^(#{1,4})\s+(.*)$", s)
+        if m:
+            flush_para()
+            lvl = len(m.group(1))
+            blocks.append(f"<h{lvl}>{html.escape(m.group(2))}</h{lvl}>")
+            continue
+        para_buf.append(s)
+    flush_para()
+    if code_buf:
+        blocks.append("<pre><code>" + html.escape("\n".join(code_buf)) + "</code></pre>")
+    title = html.escape(os.path.basename(path))
+    return (
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        f"<title>{title}</title><style>"
+        "body{margin:0;padding:3rem 1.5rem 5rem;background:#fcfbf7;color:#1b1917;"
+        "font-family:'Iowan Old Style',Palatino,Georgia,serif;font-size:19px;line-height:1.72}"
+        "article{max-width:38rem;margin:0 auto}h1,h2,h3{font-weight:400}"
+        "pre{background:#f3efe6;border-left:2px solid #9b3d1f;padding:1rem;overflow-x:auto}"
+        "code{font-family:ui-monospace,Menlo,monospace;font-size:.82em;background:#f3efe6;padding:.08em .28em}"
+        "pre code{background:none;padding:0}"
+        "</style></head><body><article>"
+        + "\n".join(blocks)
+        + "</article></body></html>"
+    )
+
+
 def cmd_serve(args: argparse.Namespace) -> int:
     _require_private(args)
     os.makedirs(args.dir, exist_ok=True)
+    preview_path = os.path.abspath(args.preview) if args.preview else ""
+    if preview_path and not os.path.isfile(preview_path):
+        raise ValueError(f"--preview file not found: {preview_path}")
     server = None
     for port in list(range(args.port, args.port + 20)) + [0]:
         try:
@@ -668,6 +858,9 @@ def cmd_serve(args: argparse.Namespace) -> int:
     server.repo_display = os.path.abspath(args.repo) if args.repo else os.path.dirname(server.dir)
     server.page_title = args.title or os.path.basename(server.repo_display.rstrip(os.sep)) or "prosebench"
     server.url = f"http://127.0.0.1:{actual_port}/"
+    server.preview_path = preview_path
+    server.preview_path_real = os.path.realpath(preview_path) if preview_path else ""
+    server.preview_dir_real = os.path.dirname(server.preview_path_real) if preview_path else ""
     server.seen = 0.0
     server.popped = 0.0
     server.no_open = args.no_open
@@ -716,6 +909,7 @@ def cmd_propose(args: argparse.Namespace) -> int:
         item = {
             "id": pid,
             "order": order,
+            "origin": existing.get("origin", "agent") if existing else "agent",
             "scale": args.scale,
             "title": args.title,
             "file": args.file or "",
@@ -756,6 +950,12 @@ def _collect_events(d: str) -> list[tuple[str, str]]:
                 key = f"instruct:{pid}:{idx}"
                 text = (msg.get("text") or "").replace("\n", " ").strip()
                 events.append((key, f"INSTRUCT {pid} | {text}"))
+            elif msg.get("by") == "human" and msg.get("kind") == "new":
+                key = f"new:{pid}:{idx}"
+                qtxt = (msg.get("quote") or "").replace("\n", " ").strip()
+                text = (msg.get("text") or "").replace("\n", " ").strip()
+                detail = f"quote={qtxt} | {text}" if qtxt else text
+                events.append((key, f"NEW {pid} | {detail}"))
             elif msg.get("by") == "human" and msg.get("kind") == "reopen":
                 key = f"reopen:{pid}:{idx}"
                 events.append((key, f"REOPEN {pid}"))
@@ -1002,6 +1202,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve = sub.add_parser("serve", help="Run the localhost editorial voice workbench")
     add_common(p_serve)
     p_serve.add_argument("--repo", default="", help="Repository or document root shown in sidebar")
+    p_serve.add_argument("--preview", default="", help="Optional HTML or Markdown file to live-preview inside the workbench")
     p_serve.add_argument("--port", type=int, default=8775)
     p_serve.add_argument("--title", default="")
     p_serve.add_argument("--model", default=os.environ.get("PROSEBENCH_MODEL", "small"))

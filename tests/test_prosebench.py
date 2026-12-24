@@ -249,12 +249,135 @@ class ProsebenchUnitTest(unittest.TestCase):
                 out4, err4 = ev_proc4.communicate(timeout=5)
                 self.assertEqual(ev_proc4.returncode, 0, err4)
                 self.assertIn("DECIDE m1 = alt |", out4)
+
+                # Human files a new item with a highlighted quote -> creates h-001 + NEW event.
+                ev_proc5 = subprocess.Popen(
+                    [
+                        sys.executable, str(PROSEBENCH), "events",
+                        "--dir", str(d), "--once", "--cursor", str(cursor), "--interval", "0.1",
+                    ],
+                    stdout=subprocess.PIPE,
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                code, _, new_raw = http_req(
+                    url + "api/new",
+                    method="POST",
+                    headers={"Content-Type": "application/json", "X-Prosebench": "1"},
+                    body={"quote": "The old phrase.", "text": "Tighten this opening."},
+                )
+                self.assertEqual(code, 200)
+                created = json.loads(new_raw)["proposal"]
+                self.assertEqual(created["id"], "h-001")
+                self.assertEqual(created["origin"], "human")
+                self.assertTrue((d / "tickets" / "h-001.md").is_file())
+                out5, err5 = ev_proc5.communicate(timeout=5)
+                self.assertEqual(ev_proc5.returncode, 0, err5)
+                self.assertIn("NEW h-001 | quote=The old phrase. | Tighten this opening.", out5)
+
+                # Agent upgrades human-filed h-001 with --again -> preserves origin & thread.
+                up = run_cli(
+                    "propose", "--dir", str(d), "--id", "h-001", "--scale", "micro",
+                    "--title", "Tighten opening", "--before", "The old phrase.",
+                    "--after", "The sharp phrase.", "--again",
+                )
+                self.assertEqual(up.returncode, 0, up.stderr)
+                _, _, st_after_raw = http_req(url + "api/state")
+                st_after = json.loads(st_after_raw)
+                h1 = [p for p in st_after["proposals"] if p["id"] == "h-001"][0]
+                self.assertEqual(h1["origin"], "human")
+                self.assertEqual(h1["after"], "The sharp phrase.")
+                self.assertGreaterEqual(len(h1["thread"]), 1)
             finally:
                 srv.terminate()
                 try:
                     srv.wait(timeout=3)
                 except subprocess.TimeoutExpired:
                     srv.kill()
+
+    def test_preview_serves_html_assets_markdown_and_blocks_traversal(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            d = root / "bench"
+            d.mkdir()
+            pub = root / "pub"
+            (pub / "images").mkdir(parents=True)
+            html_file = pub / "draft.html"
+            html_file.write_text("<html><body><h1>Draft Title</h1><img src='images/a.png'></body></html>", encoding="utf-8")
+            (pub / "images" / "a.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+            secret = root / "secret.txt"
+            secret.write_text("top-secret", encoding="utf-8")
+
+            srv = subprocess.Popen(
+                [
+                    sys.executable, str(PROSEBENCH), "serve",
+                    "--dir", str(d), "--port", "0", "--preview", str(html_file),
+                    "--no-open", "--mock-stt",
+                ],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            try:
+                assert srv.stdout is not None
+                url = srv.stdout.readline().strip()
+                code, _, st_raw = http_req(url + "api/state")
+                self.assertEqual(code, 200)
+                pv = json.loads(st_raw)["preview"]
+                self.assertTrue(pv["enabled"])
+                self.assertEqual(pv["url"], "/preview/draft.html")
+                mtime1 = pv["mtime"]
+
+                # Preview HTML + sibling asset load cleanly.
+                c1, h1, body1 = http_req(url + "preview/draft.html")
+                self.assertEqual(c1, 200)
+                self.assertIn("Draft Title", body1)
+                self.assertIn("frame-ancestors 'self'", h1.get("Content-Security-Policy", ""))
+
+                req = urllib.request.Request(url + "preview/images/a.png")
+                with urllib.request.urlopen(req, timeout=5) as resp:
+                    self.assertEqual(resp.status, 200)
+                    self.assertEqual(resp.read()[:4], b"\x89PNG")
+
+                # Path traversal outside preview dir MUST be rejected with 403.
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    http_req(url + "preview/%2e%2e/secret.txt")
+                self.assertEqual(ctx.exception.code, 403)
+
+                # Rewriting the preview file bumps mtime in /api/state for auto-reload.
+                time.sleep(0.02)
+                html_file.write_text("<html><body><h1>Updated Title</h1></body></html>", encoding="utf-8")
+                _, _, st_raw2 = http_req(url + "api/state")
+                self.assertNotEqual(json.loads(st_raw2)["preview"]["mtime"], mtime1)
+            finally:
+                srv.terminate()
+                try:
+                    srv.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    srv.kill()
+
+            # Markdown preview renders clean HTML on the fly.
+            md_file = pub / "essay.md"
+            md_file.write_text("# My Essay\n\nA *sharp* paragraph.\n", encoding="utf-8")
+            srv2 = subprocess.Popen(
+                [
+                    sys.executable, str(PROSEBENCH), "serve",
+                    "--dir", str(d), "--port", "0", "--preview", str(md_file),
+                    "--no-open", "--mock-stt",
+                ],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            try:
+                assert srv2.stdout is not None
+                url2 = srv2.stdout.readline().strip()
+                c2, _, body2 = http_req(url2 + "preview/essay.md")
+                self.assertEqual(c2, 200)
+                self.assertIn("<h1>My Essay</h1>", body2)
+                self.assertIn("<em>sharp</em>", body2)
+            finally:
+                srv2.terminate()
+                try:
+                    srv2.wait(timeout=3)
+                except subprocess.TimeoutExpired:
+                    srv2.kill()
 
     def test_stt_worker_enforces_stateless_bounded_o1_chunks(self) -> None:
         """Verify continuous rambling audio is sliced into bounded <= max_chunk_sec chunks
