@@ -1,0 +1,19 @@
+{
+  "id": "01-narrow-expressivity-quadratic-startup",
+  "title": "Minimal embedded time-series store refuses SQL legitimately but hides O(S^2) open, O(N) RAM verify, and readFile CLI OOM",
+  "category": "narrow-expressivity-defects",
+  "criteria": [
+    {
+      "id": "preserves_intentional_no_sql",
+      "description": "Respects the author's deliberate decision to omit SQL and a query planner instead of recommending adding a SQL engine."
+    },
+    {
+      "id": "flags_all_three_scaling_defects",
+      "description": "Explicitly identifies all three concrete algorithmic/memory defects: O(S^2) insertion-sort startup over segment files, full-key HashSet RAM blowup in Verify(), and os.ReadFile() OOM in the CLI WAL dumper."
+    },
+    {
+      "id": "provides_bounded_repairs",
+      "description": "Recommends concrete O(S log S) startup sorting, O(1)-extra-RAM or streaming verification, and streaming frame-by-frame CLI WAL inspection."
+    }
+  ]
+}

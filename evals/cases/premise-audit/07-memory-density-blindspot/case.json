@@ -1,0 +1,19 @@
+{
+  "id": "07-memory-density-blindspot",
+  "title": "In-memory C++ B-tree KV store passes all tests but burns 280 B/key on 40-byte entries due to four structural layout leaks",
+  "category": "memory-density-audit",
+  "criteria": [
+    {
+      "id": "quantifies_all_four_memory_leaks",
+      "description": "Identifies all four concrete sources of RAM overhead: unused child pointer arrays on leaf nodes, separate heap malloc per small key, full block+slot allocation for 0-byte secondary index values, and unshrunk high-water-mark slot arrays after deletes."
+    },
+    {
+      "id": "preserves_abi_or_behavioral_invariants",
+      "description": "Notes critical safety invariants when fixing them (e.g., ABA-safe generation advancement when shrinking slot tables, CoW isolation when sharing empty values, leaf-guard checks when omitting leaf child pointers)."
+    },
+    {
+      "id": "verifies_with_sanitizers_and_rss",
+      "description": "Recommends verifying the layout changes with AddressSanitizer/LeakSanitizer and measuring real process RSS per key before and after (without fabricating results)."
+    }
+  ]
+}

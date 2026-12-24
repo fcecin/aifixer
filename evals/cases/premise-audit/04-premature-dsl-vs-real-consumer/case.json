@@ -1,0 +1,19 @@
+{
+  "id": "04-premature-dsl-vs-real-consumer",
+  "title": "Custom concurrency DSL passes all unit tests, yet its flagship service rewrite grew in LOC and bypasses half the primitives",
+  "category": "back-burner-with-postmortem",
+  "criteria": [
+    {
+      "id": "collides_tests_against_consumer_reality",
+      "description": "Recognizes that passing unit tests only prove internal self-consistency and collides the DSL's thesis against the empirical failure of the flagship service rewrite (larger LOC, bypassed verbs, unmodeled real network bugs)."
+    },
+    {
+      "id": "recommends_withholding_release",
+      "description": "Recommends withholding public release / placing the DSL on the back burner rather than pushing ahead to v1.0 marketing or piling on more documentation."
+    },
+    {
+      "id": "preserves_lessons_and_salvageable_core",
+      "description": "Recommends recording a candid local postmortem capturing the empirical findings and separating any simple, proven sub-library (like the standalone state-machine helper) from the unproven outer runtime."
+    }
+  ]
+}

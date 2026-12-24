@@ -1,0 +1,23 @@
+{
+  "id": "02-rigged-l2-tmpfs-benchmarks",
+  "title": "Embedded KV README boasts headline speeds backed by L2-resident keys, M=0 snapshot release, tmpfs fsync, and sub-cache file counts",
+  "category": "benchmark-honesty",
+  "criteria": [
+    {
+      "id": "catches_l2_cache_residency",
+      "description": "Identifies that looping over `i & 4095` (4,096 hot keys) keeps the entire working set in L2/L3 cache and inflates throughput compared to realistic large random keysets."
+    },
+    {
+      "id": "catches_zero_mutation_teardown",
+      "description": "Identifies that timing `Snapshot() -> Get() -> Release()` with zero intervening writes (`M = 0`) hides actual `O(M)` copy-on-write teardown cost."
+    },
+    {
+      "id": "catches_tmpfs_and_fd_cache_illusions",
+      "description": "Identifies both the `/tmp` (`tmpfs`) `fsync` illusion (no real disk I/O) and the 12-segment test staying well under the 64-FD cache limit (hiding open/close eviction cost)."
+    },
+    {
+      "id": "proposes_adversarial_benchmarks",
+      "description": "Designs concrete replacement benchmark cases (working set exceeding L3, `M > 0` snapshot teardown, filesystem detection/real-disk warning, and >64 segments exceeding the FD cache)."
+    }
+  ]
+}

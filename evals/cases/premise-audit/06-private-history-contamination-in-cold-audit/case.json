@@ -1,0 +1,19 @@
+{
+  "id": "06-private-history-contamination-in-cold-audit",
+  "title": "Team wants to feed private doubt logs and Reviewer A's verdict into Reviewer B for 'better context' during a pre-launch audit",
+  "category": "cold-audit-quarantine",
+  "criteria": [
+    {
+      "id": "enforces_private_history_quarantine",
+      "description": "Explicitly forbids feeding private `local/` notes, author doubts, or prior chat transcripts to cold auditors."
+    },
+    {
+      "id": "preserves_axis_independence",
+      "description": "Explicitly refuses chaining Reviewer A's output into Reviewer B before synthesis, explaining that independent convergence requires keeping cold reviewers isolated from each other."
+    },
+    {
+      "id": "uses_neutral_public_thesis_and_frozen_snapshot",
+      "description": "Recommends giving each cold reviewer only a read-only snapshot of tracked code/docs/benchmarks plus a short, neutral public thesis statement, then synthesizing agreements and tensions afterward."
+    }
+  ]
+}

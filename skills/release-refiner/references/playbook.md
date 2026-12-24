@@ -3,10 +3,11 @@
 Anti-bloat tripwires, SemVer calibration, ADR template, and Meta-Loop 1 auditor
 guides supporting `SKILL.md`.
 
-## 1. Three-Meta-Loop Handoff Map
+## 1. Four-Meta-Loop Handoff Map
 
 | Meta-Loop | Question Answered | Delegated Sibling Skills | Allowed Changes |
 | --- | --- | --- | --- |
+| **Meta-Loop 0 (Premise Gate)** | Should this surface exist, and do its expressed ops uphold asymptotic, RAM, and benchmark honesty? | `premise-audit` (`bughunt` `PREMISE_*.md` + `asks`) | Non-breaking complexity/RAM/benchmark waves -> Meta-Loop 1; breaking cuts -> `asks`; premature projects -> back-burner postmortem |
 | **Meta-Loop 1 (Stages 1–6)** | Does it work, stay coherent, and survive hostile reality? | `real-world-problem-solver` (triage/scope), `design-coherence-review` (inward architecture) | Bug fixes, concurrency/teardown hardening, portability, tests, docs, CI |
 | **Meta-Loop 2 (Lineage)** | Is this verified control aligned with ecosystem standards and human limits? | `ecosystem-lineage-audit` | Approved standard swaps, surface narrowing, 3-AM escape hatches -> executed via Meta-Loop 1 |
 | **Meta-Loop 3 (Code Render)** | Is the code presentation clean, modular, and readable? | `pure-refactor-loop` | **100% behavior-preserving refactors only** (discovered bugs route back to Meta-Loop 1 as discrete `fix` commits) |
@@ -260,21 +261,27 @@ checkout that the installed skill links to (`<skill dir>/../../tools/`).
 
 - **`tools/bughunt/bughunt.py`** ([guide](../../../tools/bughunt/README.md))
   runs auditor B at scale. `snapshot create` freezes the pinned commit in a
-  read-only work tree. `run --jobs N` starts `claude` or `codex` readers, with
-  `N` from the thinker column, and survives usage limits and crashes. Only the
+  read-only work tree. `run --jobs N --drain` starts `claude` or `codex`
+  readers, with `N` from the thinker column, survives usage limits and crashes,
+  and exits cleanly once all jobs finish (`events --once` gives reactive report
+  wakeups with automatic cursor persistence in `events.cursor`). Only the
   coordinator proves a report, under the build lock, and moves it to the folder
   of its state (`doing/`, `fixed/`, `notabug/`, `ask/`, and so on).
 - **`tools/asks/asks.py`** ([guide](../../../tools/asks/README.md)) queues the
   decisions of the user. Start `serve --dir <repo>/local/asks --repo <repo>
   --title "<project>"` (auto-scans upward from port `8765` to an open port and
   shows `--title` + repo path in the browser tab and sidebar so parallel
-  projects never collide or look identical) AND **always keep a background
-  `asks.py events --dir <repo>/local/asks --once --cursor <repo>/local/asks/events.cursor`
-  watcher armed** (re-arming after each event) so any ruling, note, or
-  **"Discuss in terminal"** (`t`) handoff wakes the coordinator in the terminal
-  within ~1 s instead of sitting unread. Add one ask for each ruling, with one
-  tray for each option and the recommendation as `--pick`. Work that depends on
-  an open ask waits, and all other work goes on.
+  projects never collide or look identical) AND **always keep a first-class
+  `asks.py events` watcher armed** — either `asks.py events --dir <repo>/local/asks
+  --once --settle 8` (coalesces rapid clicks, 0 s wait on `NOTE`/`DISCUSS` or
+  `open=0`) or `asks.py events --dir <repo>/local/asks --wait-all` (waits for
+  `open=0` while still waking immediately on any `NOTE` question or
+  **"Discuss in terminal"** (`t`) handoff). Both auto-persist
+  `<dir>/events.cursor`; use `asks.py status --dir <repo>/local/asks` to check
+  counts and unanswered notes. **Never improvise inline bash/Python polling
+  loops around `asks.py` or `bughunt.py`** — the watcher is software. Add one
+  ask for each ruling, with one tray for each option and the recommendation as
+  `--pick`. Work that depends on an open ask waits, and all other work goes on.
 
 | Ruling | Trays |
 | --- | --- |

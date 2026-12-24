@@ -26,8 +26,9 @@ modes:
    and massive style refactors into one unreviewable megadiff.
 
 `release-refiner` is a thin outer orchestrator that separates refinement into
-**three non-overlapping meta-loops** and delegates specialized passes to the
-sibling `aifixer` skills instead of duplicating them.
+**four non-overlapping meta-loops** (starting with an optional Phase 0 premise
+and complexity gate before inner hardening) and delegates specialized passes to
+the sibling `aifixer` skills instead of duplicating them.
 
 ## Core Guardrails (Enforce Before Touching Code)
 
@@ -43,10 +44,12 @@ sibling `aifixer` skills instead of duplicating them.
    change *before* editing as **Patch (`1.0.x`)**, **Minor (`1.x.0`)**, or
    **Breaking (`2.0.0`)**. Never slip breaking signature/export removals into a
    patch or minor release without explicit maintainer approval.
-4. **Strict phase ordering:** Finish correctness and verified tests first
+4. **Strict phase ordering:** Run the premise, complexity, and benchmark gate
+   first when launching a new architecture or unproven surface (Meta-Loop 0,
+   delegated to `premise-audit`), finish correctness and verified tests next
    (Meta-Loop 1), then evaluate outward ecosystem standards and human ergonomics
    on that working control (Meta-Loop 2), then run behavior-preserving code
-   render refactoring last (Meta-Loop 3). Never mix all three in one pass.
+   render refactoring last (Meta-Loop 3). Never mix phases in one pass.
 5. **Never fabricate verification:** Report only builds, tests, sanitizers, and
    cross-OS checks actually executed and observed.
 
@@ -80,18 +83,45 @@ timing flakiness. Decouple AI concurrency from local machine load:
   five safety invariants, and per-phase fan-out map.
 - **Sliced bug hunts at scale:** When one soundness pass is too small for the
   codebase, run `tools/bughunt/bughunt.py`
-  ([guide](../../tools/bughunt/README.md)). `--jobs N` headless readers read a
-  read-only snapshot in slices and file one report for each bug into a
-  gitignored folder queue. The coordinator proves, fixes, and moves each
+  ([guide](../../tools/bughunt/README.md)). `--jobs N --drain` runs headless
+  readers over a read-only snapshot in slices and exits cleanly once all jobs
+  finish (use `bughunt.py events --once` for reactive report wakeups; never
+  improvise shell polling loops). The coordinator proves, fixes, and moves each
   report. These readers share a queue in `local/`, so they are thinkers and
   never cold auditors.
 - **Non-blocking owner decisions:** Queue each ruling (SemVer tier, Venom
   triage, standard swap, Pareto Leaf) with `tools/asks/asks.py`
   ([guide](../../tools/asks/README.md)) and keep a background
-  `asks.py events --once --cursor` watcher armed so rulings, notes, and
-  **"Discuss in terminal"** (`t`) handoffs wake the terminal within ~1 s. The
-  user answers on a local browser page, and the work that does not depend on
-  the answer goes on. An open ask is not an approval.
+  `asks.py events --once --settle 8` or `asks.py events --wait-all` watcher
+  armed (both auto-persist `<dir>/events.cursor` and wake within ~1 s on any
+  `NOTE` question or **"Discuss in terminal"** (`t`) handoff; never improvise
+  inline bash/Python polling loops around `asks.py`). The user answers on a
+  local browser page, and the work that does not depend on the answer goes on.
+  An open ask is not an approval.
+
+## Meta-Loop 0 — Premise, Complexity & Benchmark Gate (Optional Pre-Release Octave)
+
+Goal: *"Should this abstraction exist as designed, and do its expressed
+operations keep airtight complexity, memory density, and honest benchmarks?"*
+
+Meta-Loop 1's soundness and Venom passes assume the product's core premise and
+benchmark framing are roughly right. Before investing in full release polish of
+a new library, runtime, DSL, or protocol, delegate to **`premise-audit`** to run
+quarantined cold multi-axis scanners (`PREMISE_THEORIST.md`,
+`PREMISE_SRE_CONSUMER.md`, `PREMISE_COMPLEXITY_BENCH.md`) alongside classic
+`BRIEF.md` readers in `tools/bughunt/` (preferring cross-family CLIs such as
+`claude` + `codex`), routing:
+- non-breaking complexity, memory-density, lock-stall, and benchmark-honesty
+  defects straight into **Meta-Loop 1** waves,
+- breaking verb/subsystem amputations into `tools/asks/asks.py` for explicit
+  owner rulings (delegating multi-wave structural cuts, monorepo peering,
+  unifying primitives, contract hardening, and register repositioning to
+  **`architectural-convergence`** before entering **Meta-Loop 1**), and
+- premature or unproven abstractions onto the back burner with a candid local
+  postmortem.
+
+Skip Meta-Loop 0 on routine patch releases or mature systems whose premise is
+already proven in production.
 
 ## Meta-Loop 1 — Bounded Inner Hardening (Stages 1–6)
 

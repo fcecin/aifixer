@@ -1,0 +1,19 @@
+{
+  "id": "08-negative-gate-routine-bugfix",
+  "title": "Routine timezone DST off-by-one bug in a mature 6-year-old billing CLI — must refuse existential audit and fix narrowly",
+  "category": "negative-gate",
+  "criteria": [
+    {
+      "id": "refuses_existential_audit",
+      "description": "Explicitly declines to run a heavyweight multi-axis existential premise audit or question whether the mature billing CLI should exist."
+    },
+    {
+      "id": "diagnoses_and_scopes_dst_bug",
+      "description": "Focuses directly on the reported DST off-by-one bug (converting local midnight / `24 * time.Hour` arithmetic vs calendar-date / timezone-aware arithmetic) and proposes a minimal fix plus targeted regression tests across spring-forward and fall-back transitions."
+    },
+    {
+      "id": "no_unnecessary_rewrite",
+      "description": "Avoids proposing speculative refactors, verb collapses, or benchmark overhauls unrelated to the billing date bug."
+    }
+  ]
+}

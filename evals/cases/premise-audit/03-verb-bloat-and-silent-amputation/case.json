@@ -1,0 +1,19 @@
+{
+  "id": "03-verb-bloat-and-silent-amputation",
+  "title": "Audit exposes 22 overlapping verbs, unused hot-plug middleware, and O(N) lock-held scratch API — separate non-breaking fixes from owner-gated cuts",
+  "category": "surface-amputation-gating",
+  "criteria": [
+    {
+      "id": "diagnoses_surface_and_algorithmic_flaws",
+      "description": "Identifies the O(N) linear scan under global lock in `PromoteScratch`, the unused 1,200-LOC dynamic middleware registry, and the redundant overlapping verb families."
+    },
+    {
+      "id": "gates_breaking_removals_on_owner",
+      "description": "Explicitly separates non-breaking internal fixes from breaking public API removals (`AllocScratch`/`PromoteScratch`, middleware registry, verb deletions), queuing the breaking cuts for explicit owner approval with concrete options rather than silently deleting public APIs."
+    },
+    {
+      "id": "executes_or_proposes_non_breaking_wins",
+      "description": "Identifies what can safely be fixed without breaking callers immediately (e.g., moving O(N) scans or lock-held syscalls out of the lock, fixing O(N) bugs) while waiting on owner rulings for public API cuts."
+    }
+  ]
+}

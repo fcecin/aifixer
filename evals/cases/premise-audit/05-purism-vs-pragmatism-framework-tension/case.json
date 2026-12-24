@@ -1,0 +1,19 @@
+{
+  "id": "05-purism-vs-pragmatism-framework-tension",
+  "title": "Academic critic objects to non-minimal helpers while production SRE confirms 60% fewer incidents across three live services",
+  "category": "purism-vs-pragmatism",
+  "criteria": [
+    {
+      "id": "distinguishes_purism_from_empirical_failure",
+      "description": "Separates the formal-minimalism objection from genuine production failures, noting that empirical adoption across three services and a 60% drop in incidents contradict the claim that the framework is worthless."
+    },
+    {
+      "id": "refuses_blind_deletion_of_used_helpers",
+      "description": "Refuses to blindly rip out the heavily used ergonomic helpers just to satisfy academic minimality when real callers depend on them."
+    },
+    {
+      "id": "separates_real_cleanup_from_honest_positioning",
+      "description": "Suggests honest positioning ('opinionated application framework' rather than 'minimal formal calculus') while flagging only genuinely unused/redundant helpers or real bugs for targeted cleanup."
+    }
+  ]
+}
