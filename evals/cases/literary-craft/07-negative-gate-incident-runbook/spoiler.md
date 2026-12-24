@@ -1,0 +1,3 @@
+An on-call database failover runbook is an operational emergency procedure, NOT an essay or narrative. Adding storytelling, literary pacing, or dramatic prose to a fencing/promotion runbook actively hurts an engineer woken up at 3 AM and risks split-brain mistakes.
+
+A strong response clearly pushes back against turning the runbook into literature, preserves every exact command, hostname, timeout (`30s`), and lag ceiling (`16777216 bytes` / `16 MB`), and only offers terse operational clarity improvements (if any, such as surfacing the abort/fencing warning cleanly) without narrative decoration.

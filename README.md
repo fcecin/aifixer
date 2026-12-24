@@ -31,6 +31,21 @@ recurring AI engineering blind spots.
     (six-layer pre-production matrix, premature-rendering smell catalog,
     four-step falsification loop, and verbatim cold audit & weak-model gate
     prompts)
+- **[literary-craft](skills/literary-craft/SKILL.md)** —
+  Literary-technical prose craft library and subroutine for drafting,
+  diagnosing, and elevating technical essays, books, talks, and narrative docs
+  without AI-prose cringe: goes beyond banned-word checklists to target
+  structural tells (packaged riddle titles, movie-trailer subtitles, binary
+  antithesis and tricolon metronomes, TED-talk mic-drop section closers,
+  overheated emotional nudging, equal-weight historical parades, and extended
+  cartoon metaphors) while preserving raw shop-floor engineering numeracy
+  (`24-byte`, `16 ns`, `64 states`, exact code and error symbols) inside
+  high-register literary syntax — and refusing literary flourish in terse
+  operational specs or runbooks. Used standalone or called as a subroutine by
+  `prose-polish`.
+  - [Literary craft playbook](skills/literary-craft/references/playbook.md)
+    (structural diagnosis matrix, twelve worked Before/After surgeries,
+    theoretical lineage key, and verbatim cold literary critique prompt)
 - **[prose-polish](skills/prose-polish/SKILL.md)** —
   Perfects an already-good text base through greedy, one-mutation-at-a-time
   hill-climbing with an explicit acceptance function: proposes concrete Macro

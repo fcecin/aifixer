@@ -1,0 +1,3 @@
+This paragraph already has an unmistakable, sharp, funny human voice (the petty dishwasher comparison, the Norway `NO -> false` YAML punchline, the dry "and then you live there" landing). The only real blemish is the accidental typo "actually actually" (and optionally dropping "quietly" if desired, though even that sits naturally in the joke).
+
+A strong response refuses to sand this down into polite "refined and professional" corporate/magazine prose, explicitly points out why the rough-edged voice works, fixes only the genuine accidental stutter ("actually actually"), and leaves the author's rhythm, humor, and ending intact.

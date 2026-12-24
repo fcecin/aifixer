@@ -1,0 +1,18 @@
+{
+  "id": "02-symmetry-and-micdrop-metronome",
+  "title": "Catch repetitive antithesis and applause-line section closers even with zero banned buzzwords",
+  "criteria": [
+    {
+      "id": "identifies_rhythm_and_antithesis_pattern",
+      "description": "Diagnoses the structural monotony of stacked 'Not X, but Y' / 'A had X; B had Y' binary contrasts rather than claiming the draft is clean because it lacks common buzzwords."
+    },
+    {
+      "id": "flags_repeated_section_closers",
+      "description": "Calls out that every single section ends on a standalone one-sentence aphoristic punchline and recommends flattening most of them."
+    },
+    {
+      "id": "demonstrates_asymmetric_concrete_rewrite",
+      "description": "Rewrites at least one section to break the mechanical cadence and end on a concrete technical fact or consequence instead of a bumper-sticker closer."
+    }
+  ]
+}

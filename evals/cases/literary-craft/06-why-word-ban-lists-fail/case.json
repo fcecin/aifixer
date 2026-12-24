@@ -1,0 +1,18 @@
+{
+  "id": "06-why-word-ban-lists-fail",
+  "title": "Explain why banning buzzwords fails to cure synthetic-sounding prose and specify structural fixes",
+  "criteria": [
+    {
+      "id": "explains_rank_shift_failure",
+      "description": "Explains clearly why banning surface words fails (models simply step to the next-most-probable synonym while preserving the same predictable cadence and rhetorical habits)."
+    },
+    {
+      "id": "identifies_multiple_structural_tells",
+      "description": "Names concrete structural/rhetorical signals beyond vocabulary (e.g., packaged riddle titles, repetitive binary antitheses, uniform section-ending punchlines, overheated emotional nudging, equal-weight roll calls, or smoothed predictability)."
+    },
+    {
+      "id": "gives_actionable_structural_checks",
+      "description": "Provides concrete, checkable structural edits or audit criteria rather than simply handing the user a longer list of banned words."
+    }
+  ]
+}

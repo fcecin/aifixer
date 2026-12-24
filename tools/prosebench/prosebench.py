@@ -1150,27 +1150,48 @@ _XRAY_SPELLED_TECH_NUM = re.compile(
     r"bytes?|bits?|kilobytes?|megabytes?|gigabytes?|lines?|flags?|booleans?|seeds?|nodes?|listeners?))\b",
     re.I,
 )
+_XRAY_ANTITHESIS = re.compile(
+    r"\b(?:not\s+[^.,;!?]{2,45},\s*but\s+[^.,;!?]{2,45}|"
+    r"(?:it|this|that)\s+(?:isn't|is\s+not|wasn't|was\s+not)\s+[^.!?]{2,55}[.;]\s*(?:it's|it\s+is|it\s+was)\b)",
+    re.I,
+)
 
 
 def xray_text(text: str, *, echo_window: int = 22, long_sentence: int = 32) -> dict:
-    """Deterministic Prose X-Ray: close word echoes, long sentences, and cliché hits."""
+    """Deterministic Prose X-Ray: echoes, long sentences, clichés, numeracy, and structural tells."""
     paras: list[tuple[int, str]] = []
+    section_closers: list[dict] = []
+    last_body: tuple[int, str] | None = None
     in_code = False
     for line_no, raw in enumerate(text.splitlines(), 1):
         s = raw.strip()
         if s.startswith("```"):
             in_code = not in_code
             continue
-        if in_code or not s or s.startswith(("#", "![", "---")):
+        if in_code:
+            continue
+        if s.startswith("## "):
+            if last_body is not None:
+                lno, txt = last_body
+                sents = [x for x in re.split(r"(?<=[.!?])\s+", txt) if x.strip()]
+                wc = len(txt.split())
+                if len(sents) == 1 and wc <= 20:
+                    section_closers.append({"line": lno, "words": wc, "text": txt})
+            last_body = None
+            continue
+        if not s or s.startswith(("#", "![", "---")):
             continue
         clean = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
         clean = re.sub(r"[`*]", "", clean)
         paras.append((line_no, clean))
+        if not (s.startswith("*") and s.endswith("*")):
+            last_body = (line_no, clean)
 
     echoes = []
     long_sents = []
     cliches = []
     spelled_nums = []
+    antitheses = []
     for line_no, p in paras:
         words = re.findall(r"[A-Za-z][A-Za-z'-]*", p)
         last: dict[str, int] = {}
@@ -1200,6 +1221,8 @@ def xray_text(text: str, *, echo_window: int = 22, long_sentence: int = 32) -> d
                 cliches.append({"line": line_no, "phrase": phrase})
         for m in _XRAY_SPELLED_TECH_NUM.finditer(p):
             spelled_nums.append({"line": line_no, "match": m.group(0)})
+        for m in _XRAY_ANTITHESIS.finditer(p):
+            antitheses.append({"line": line_no, "match": m.group(0).strip()})
 
     return {
         "paragraphs": len(paras),
@@ -1207,6 +1230,8 @@ def xray_text(text: str, *, echo_window: int = 22, long_sentence: int = 32) -> d
         "long_sentences": long_sents,
         "cliches": cliches,
         "spelled_tech_numbers": spelled_nums,
+        "antitheses": antitheses,
+        "section_closers": section_closers,
     }
 
 
@@ -1229,6 +1254,12 @@ def cmd_xray(args: argparse.Namespace) -> int:
     print(f"\nSpelled-out technical numbers: {len(report['spelled_tech_numbers'])}")
     for sn in report["spelled_tech_numbers"]:
         print(f"  L{sn['line']:03d}: {sn['match']}")
+    print(f"\nBinary antithesis patterns: {len(report['antitheses'])}")
+    for a in report["antitheses"]:
+        print(f"  L{a['line']:03d}: {a['match']}")
+    print(f"\nStandalone 1-sentence section closers (<= 20w): {len(report['section_closers'])}")
+    for sc in report["section_closers"]:
+        print(f"  L{sc['line']:03d} ({sc['words']}w): {sc['text']}")
     return 0
 
 

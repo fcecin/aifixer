@@ -1,0 +1,18 @@
+{
+  "id": "01-title-and-subtitle-packaging",
+  "title": "Diagnose and replace a packaged paradox title and movie-trailer subtitle",
+  "criteria": [
+    {
+      "id": "diagnoses_structural_packaging",
+      "description": "Identifies why both the title ('The Packet That Routed Itself') and the three-beat subtitle feel synthetic or pre-packaged rather than merely swapping one adjective."
+    },
+    {
+      "id": "proposes_plain_understated_titles",
+      "description": "Proposes concrete replacement titles that are plain, grounded, or deadpan without reusing the 'The X That Y'd Itself' or clever-riddle pattern."
+    },
+    {
+      "id": "fixes_or_drops_trailer_subtitle",
+      "description": "Rewrites the movie-trailer subtitle into a flat factual description or recommends dropping the subtitle altogether."
+    }
+  ]
+}

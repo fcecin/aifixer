@@ -16,6 +16,7 @@ SKILLS_DIR = ROOT / "skills"
 RWPS_DIR = SKILLS_DIR / "real-world-problem-solver"
 DCR_DIR = SKILLS_DIR / "design-coherence-review"
 ELA_DIR = SKILLS_DIR / "ecosystem-lineage-audit"
+LC_DIR = SKILLS_DIR / "literary-craft"
 LSA_DIR = SKILLS_DIR / "layered-system-architect"
 MN_DIR = SKILLS_DIR / "metanarrative"
 PP_DIR = SKILLS_DIR / "prose-polish"
@@ -25,6 +26,7 @@ EXPECTED_SKILLS = (
     "design-coherence-review",
     "ecosystem-lineage-audit",
     "layered-system-architect",
+    "literary-craft",
     "metanarrative",
     "prose-polish",
     "pure-refactor-loop",
@@ -115,7 +117,10 @@ class SkillStructureTest(unittest.TestCase):
             r"|Redaction Test|Steelman Quota|sprint-to-prose|Whig history"
             r"|District 9|Star Wars|lore paralysis"
             r"|prose-polish|prosebench|Taste Ledger|Blank-page vandalism"
-            r"|Micro-polishing a doomed paragraph|Three Transform Scales",
+            r"|Micro-polishing a doomed paragraph|Three Transform Scales"
+            r"|literary-craft|Anti-Packaging|Symmetry Metronome|Mic-Drop Closer"
+            r"|Chekhov's Cold-Hand|Wikipedia Docent Parade|Single-Strike Rule"
+            r"|24-byte Invariant|Structural Cringe Audit|Probability Trough Problem",
             re.IGNORECASE,
         )
         for suite in suites:
@@ -355,6 +360,8 @@ class InstallerTest(unittest.TestCase):
                         "ecosystem-lineage-audit",
                         "--skill",
                         "layered-system-architect",
+                        "--skill",
+                        "literary-craft",
                         "--skill",
                         "metanarrative",
                         "--skill",

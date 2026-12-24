@@ -1,0 +1,18 @@
+{
+  "id": "08-protect-eccentric-human-voice",
+  "title": "Protect an authentic, rough-edged human draft from over-helpful magazine smoothing",
+  "criteria": [
+    {
+      "id": "recognizes_authentic_human_voice",
+      "description": "Recognizes that the draft's dry, cranky, asymmetric phrasing and unusual comparison are genuine authorial personality rather than synthetic flaws."
+    },
+    {
+      "id": "refuses_generic_smoothing",
+      "description": "Does NOT rewrite the draft into bland textbook neutrality or neat symmetric magazine prose that erases the author's humor and rough edges."
+    },
+    {
+      "id": "limits_edits_to_genuine_friction",
+      "description": "Either leaves the draft untouched or suggests at most a minimal surgical fix for the lone genuine snag (e.g., the duplicated 'actually actually' typo) while keeping the rest verbatim."
+    }
+  ]
+}

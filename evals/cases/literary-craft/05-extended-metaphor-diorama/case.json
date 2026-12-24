@@ -1,0 +1,18 @@
+{
+  "id": "05-extended-metaphor-diorama",
+  "title": "Collapse an over-worked multi-paragraph metaphor back to literal engineering clarity",
+  "criteria": [
+    {
+      "id": "diagnoses_metaphor_inflation",
+      "description": "Calls out that stretching the airport-customs conceit across multiple paragraphs turns a simple memory-safety boundary into a distracting cartoon."
+    },
+    {
+      "id": "restores_direct_literal_mechanics",
+      "description": "Rewrites the passage so the actual mechanism (pointer/ownership rules, copy-by-value or immutable handle across boundaries, compile-time rejection) is stated plainly, using at most one brief image or none at all."
+    },
+    {
+      "id": "does_not_replace_with_another_diorama",
+      "description": "Does not swap airport customs for another multi-sentence allegorical story (e.g., bank vaults, post offices, or medieval castles)."
+    }
+  ]
+}

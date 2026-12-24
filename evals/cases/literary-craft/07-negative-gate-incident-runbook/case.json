@@ -1,0 +1,18 @@
+{
+  "id": "07-negative-gate-incident-runbook",
+  "title": "Refuse literary storytelling flourish in a terse production failover runbook",
+  "criteria": [
+    {
+      "id": "refuses_storytelling_in_runbook",
+      "description": "Explicitly declines to add narrative storytelling, literary drama, or essay-style prose to an on-call database failover runbook."
+    },
+    {
+      "id": "preserves_exact_commands_and_thresholds",
+      "description": "Keeps exact commands, flags, timeouts, byte thresholds, and error codes copy-pasteable and scannable under 3 AM pressure."
+    },
+    {
+      "id": "improves_operational_clarity_only",
+      "description": "Focuses any cleanup strictly on operational scannability, unambiguous step ordering, and removing clutter rather than adding style."
+    }
+  ]
+}

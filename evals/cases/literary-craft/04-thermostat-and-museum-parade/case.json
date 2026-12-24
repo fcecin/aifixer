@@ -1,0 +1,18 @@
+{
+  "id": "04-thermostat-and-museum-parade",
+  "title": "Cool emotional hype and break an equal-weight historical roll call",
+  "criteria": [
+    {
+      "id": "flags_emotional_overheating",
+      "description": "Identifies and cuts editorializing hype that tells the reader how historic or chill-inducing the history is."
+    },
+    {
+      "id": "breaks_uniform_cameo_parade",
+      "description": "Diagnoses the uniform one-sentence-per-system roll call and restructures it with uneven attention focused on the 1–2 concrete mechanisms that actually drive the argument."
+    },
+    {
+      "id": "keeps_facts_flat_and_concrete",
+      "description": "Rewrites the passage at cooler temperature so the concrete mechanical trade-offs carry the weight without nudging the reader."
+    }
+  ]
+}

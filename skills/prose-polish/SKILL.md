@@ -37,6 +37,16 @@ time across three explicit scales (**Macro**, **Meso**, **Micro**), accept
 voice-first workbench or cold blind pairwise judge), and compound the author's
 taste across rounds.
 
+**Separation of concerns (mechanics vs. craft):** `prose-polish` owns the
+**optimization loop** (selecting fragments, comparing Before/After, gating
+acceptance, tracking the Taste Ledger, stopping at convergence). For **what
+those fragments want to be** — eliminating structural AI tells beyond banned
+words (packaged riddle titles, symmetry metronomes, mic-drop section endings,
+overheated emotional nudging, uniform historical parades, and keeping raw
+engineering numeracy) — call the sibling craft library
+[`literary-craft`](../literary-craft/SKILL.md) as a subroutine when generating
+challengers `T'` or diagnosing why a passage feels flat.
+
 ## 1. Negative Gate (When NOT to run greedy polishing)
 
 - **Require a working text base first:** Do NOT run greedy local mutation on an

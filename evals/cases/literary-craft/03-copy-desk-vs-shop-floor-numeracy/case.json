@@ -1,0 +1,18 @@
+{
+  "id": "03-copy-desk-vs-shop-floor-numeracy",
+  "title": "Restore concrete engineering numerals and symbols softened by humanities copy-editing",
+  "criteria": [
+    {
+      "id": "restores_numeric_engineering_notation",
+      "description": "Converts spelled-out technical measurements and counts back into crisp numerals and units (e.g., 64-byte, 12 ns, 4096 pages, 3 threads, 100 MB)."
+    },
+    {
+      "id": "restores_exact_system_identifiers",
+      "description": "Replaces vague softened paraphrases with exact technical symbols/identifiers (e.g., ENOMEM, SIGBUS, mmap) where appropriate for an engineering audience."
+    },
+    {
+      "id": "keeps_literary_sentence_craft",
+      "description": "Preserves the clean rhythm and readability of the prose rather than turning it into dry bulleted jargon."
+    }
+  ]
+}

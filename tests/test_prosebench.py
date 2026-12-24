@@ -51,9 +51,14 @@ class ProsebenchUnitTest(unittest.TestCase):
         self.assertEqual(sw.clean_stream_case("SO I'M NOT SURE I LIKE IT"), "So I'm not sure I like it")
         self.assertEqual(sw.clean_stream_case("Already Mixed Case"), "Already Mixed Case")
 
-        # Deterministic Prose X-Ray catches close word echoes, long sentences, clichés, and spelled-out numbers.
+        # Deterministic Prose X-Ray catches close word echoes, long sentences, clichés,
+        # spelled-out technical numbers, binary antitheses, and standalone mic-drop closers.
         sample = (
-            "The system quietly monitors the system seam in twenty-four-byte chunks.\n\n"
+            "## Part One\n\n"
+            "The system quietly monitors the system seam in twenty-four-byte chunks. "
+            "It wasn't a hardware bug; it was a cultural bug.\n\n"
+            "Silence never scales.\n\n"
+            "## Part Two\n\n"
             + " ".join(["word"] * 34) + ".\n"
         )
         xr = pb.xray_text(sample, echo_window=10, long_sentence=32)
@@ -61,6 +66,9 @@ class ProsebenchUnitTest(unittest.TestCase):
         self.assertTrue(any(c["phrase"] == "quietly" for c in xr["cliches"]))
         self.assertTrue(any(c["phrase"] == "seam" for c in xr["cliches"]))
         self.assertTrue(any("twenty-four-byte" in s["match"] for s in xr["spelled_tech_numbers"]))
+        self.assertGreaterEqual(len(xr["antitheses"]), 1)
+        self.assertEqual(len(xr["section_closers"]), 1)
+        self.assertEqual(xr["section_closers"][0]["text"], "Silence never scales.")
         self.assertEqual(len(xr["long_sentences"]), 1)
 
         # Tracked git directory must be refused without --allow-tracked.

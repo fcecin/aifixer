@@ -58,6 +58,16 @@ PLACEBO_INSTRUCTIONS: dict[str, str] = {
         "headlessly before building GUIs, refuse unnecessary speculative layers "
         "or upfront spec cathedrals, and never claim you ran checks you did not execute."
     ),
+    "literary-craft": (
+        "Write and critique serious technical prose with literary restraint "
+        "and engineering precision: fix structural synthetic tells (packaged "
+        "titles, repetitive antitheses, applause-line section endings, "
+        "overheated claims, equal-weight roll calls, and over-extended "
+        "metaphors) rather than only banning buzzwords, preserve exact "
+        "numerals and technical symbols, protect authentic author voice, "
+        "refuse storytelling flourish in terse operational specs or runbooks, "
+        "and never claim you ran checks you did not execute."
+    ),
     "metanarrative": (
         "Build coherent pre-production conceptual foundations before writing "
         "finished promotional essays or training small teaching models: keep "
