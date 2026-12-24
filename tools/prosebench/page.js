@@ -372,14 +372,14 @@
 
   function updateVoiceUI(v) {
     if (!v) return;
-    const live = v.state === "listening" || v.state === "starting";
+    const live = v.state === "listening" || v.state === "ready" || v.state === "starting" || v.state === "loading";
     voiceLive = live;
     $("mic-btn").classList.toggle("live", live);
     $("mic-label").textContent = live ? "Stop Voice (F2)" : "Start Voice (F2)";
-    if (v.state === "listening") {
+    if (v.state === "listening" || v.state === "ready") {
       const ms = v.last_chunk_ms ? ` · last chunk ${v.last_chunk_ms} ms` : "";
-      $("voice-stat").textContent = `O(1) local STT (${v.model || "whisper"})${ms}`;
-    } else if (v.state === "starting") {
+      $("voice-stat").textContent = `Listening · O(1) local STT (${v.model || "whisper"})${ms}`;
+    } else if (v.state === "starting" || v.state === "loading") {
       $("voice-stat").textContent = "Loading local whisper model...";
     } else if (v.error) {
       $("voice-stat").textContent = v.error;

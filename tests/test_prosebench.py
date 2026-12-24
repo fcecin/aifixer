@@ -290,15 +290,24 @@ class ProsebenchUnitTest(unittest.TestCase):
                 )
                 self.assertEqual(c_s1, 200)
                 self.assertEqual(c_s2, 200)
-                c_st, _, _ = http_req(url + "api/state")
-                self.assertEqual(c_st, 200)
-                c_stop, _, _ = http_req(
+                # Mock worker must normalize ready -> listening and stop -> idle.
+                v_state = ""
+                for _ in range(30):
+                    c_st, _, st_body = http_req(url + "api/state")
+                    self.assertEqual(c_st, 200)
+                    v_state = json.loads(st_body)["voice"]["state"]
+                    if v_state == "listening":
+                        break
+                    time.sleep(0.05)
+                self.assertEqual(v_state, "listening")
+                c_stop, _, stop_body = http_req(
                     url + "api/voice/stop",
                     method="POST",
                     headers={"Content-Type": "application/json", "X-Prosebench": "1"},
                     body={},
                 )
                 self.assertEqual(c_stop, 200)
+                self.assertEqual(json.loads(stop_body)["voice"]["state"], "idle")
 
                 # Agent upgrades human-filed h-001 with --again -> preserves origin & thread.
                 up = run_cli(

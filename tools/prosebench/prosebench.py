@@ -355,8 +355,13 @@ class VoiceManager:
                 continue
             mtype = msg.get("type")
             with self.lock:
+                if self.proc is not proc:
+                    return
                 if mtype == "status":
-                    self.state = msg.get("state", self.state)
+                    raw_state = str(msg.get("state") or self.state)
+                    norm = {"ready": "listening", "stopped": "idle"}.get(raw_state, raw_state)
+                    self.state = norm
+                    msg["state"] = norm
                     if msg.get("engine"):
                         self.engine = msg["engine"]
                 elif mtype == "chunk":
@@ -371,7 +376,10 @@ class VoiceManager:
                 self.proc = None
                 if self.state not in ("error",):
                     self.state = "idle"
-        self._broadcast({"type": "status", "state": self.state})
+                end_state = self.state
+            else:
+                return
+        self._broadcast({"type": "status", "state": end_state})
 
     def stop(self) -> dict:
         with self.lock:
