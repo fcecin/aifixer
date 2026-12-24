@@ -99,18 +99,29 @@ timing flakiness. Decouple AI concurrency from local machine load:
   local browser page, and the work that does not depend on the answer goes on.
   An open ask is not an approval.
 
-## Meta-Loop 0 — Premise, Complexity & Benchmark Gate (Optional Pre-Release Octave)
+## Meta-Loop 0 — Premise, Complexity & Benchmark Gate (Mandatory on Extraction / Pivot)
 
-Goal: *"Should this abstraction exist as designed, and do its expressed
-operations keep airtight complexity, memory density, and honest benchmarks?"*
+Goal: *"Should this abstraction exist as designed, does it shed host-application
+fossils, and do its expressed operations keep airtight complexity, memory
+density, and honest benchmarks?"*
+
+**Extraction / Pivot Reset Gate:** Whenever code is extracted, generalized, or
+pivoted from a host application into a standalone library, runtime, DSL, or
+tool, **prior audit rounds run inside the host application are void** and
+Meta-Loop 0 is **mandatory** (never optional) before inner correctness rounds
+or publication. Code that was sound inside one host routinely carries
+fossilized host vocabulary (closed enums encoding host-only tiers, bespoke
+error-prefix knobs, leaked internal re-exports, or single-consumer hooks) that
+correctness tests will never flag.
 
 Meta-Loop 1's soundness and Venom passes assume the product's core premise and
 benchmark framing are roughly right. Before investing in full release polish of
-a new library, runtime, DSL, or protocol, delegate to **`premise-audit`** to run
-quarantined cold multi-axis scanners (`PREMISE_THEORIST.md`,
-`PREMISE_SRE_CONSUMER.md`, `PREMISE_COMPLEXITY_BENCH.md`) alongside classic
-`BRIEF.md` readers in `tools/bughunt/` (preferring cross-family CLIs such as
-`claude` + `codex`), routing:
+a new or newly extracted library, runtime, DSL, or protocol, delegate to
+**`premise-audit`** to run quarantined cold multi-axis scanners
+(`PREMISE_THEORIST.md`, `PREMISE_SRE_CONSUMER.md`,
+`PREMISE_COMPLEXITY_BENCH.md`) alongside classic `BRIEF.md` readers in
+`tools/bughunt/` (preferring cross-family CLIs such as `claude` + `codex`),
+routing:
 - non-breaking complexity, memory-density, lock-stall, and benchmark-honesty
   defects straight into **Meta-Loop 1** waves,
 - breaking verb/subsystem amputations into `tools/asks/asks.py` for explicit
@@ -156,10 +167,15 @@ architecture?"*
 4. **Stage 4 — Bounded Blind Diff Convergence:** Run a cold reviewer on
    `base..HEAD`. Fix real user-reachable `Critical / High / Medium` defects
    (never stop early while real crashes, races, leaks, or broken cross-OS builds
-   remain), **AND enforce the Anti-Bloat Tripwires** ([playbook](references/playbook.md)):
-   stop immediately if core files are clean and new rounds only poke
-   unreachable inputs, push an auxiliary helper past proportionality, churn one
-   helper for 3–4 rounds, or complain about deferred external blockers.
+   remain), **AND enforce the Anti-Bloat & Correctness-Tunnel Tripwires**
+   ([playbook](references/playbook.md)): stop immediately if core files are
+   clean and new rounds only poke unreachable inputs, push an auxiliary helper
+   past proportionality, churn one helper for 3–4 rounds, complain about
+   deferred external blockers, **or if more than 3 inner correctness rounds have
+   run on a newly built or extracted library without running Meta-Loop 0
+   (`premise-audit`) and Meta-Loop 2 (`ecosystem-lineage-audit`)** — passing
+   thousands of fuzz probes proves internal consistency, not clean domain
+   generalization or healthy public ergonomics.
 5. **Stage 5 — Full Post-Final-Edit Verification Matrix:** Re-run full tests,
    sanitizers, warnings-as-errors, cross-OS builds, docs/examples, and clean-room
    packaging after the final edit.

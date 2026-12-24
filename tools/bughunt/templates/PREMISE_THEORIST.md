@@ -34,10 +34,17 @@ subsystem boundaries in full. Answer four hard questions with concrete `file:lin
    - leaky (exposes internal allocation, locking, or encoding layout to callers),
    - speculative (N=1 indirection with zero real consumers), or
    - deceptive (looks O(1) or atomic when it is actually O(N) or multi-step).
-3. **Category & Adoption Friction:** What established category of system does @PROJECT@
+3. **Host-Vocabulary & Closed-Enum Extraction Leaks:** If @PROJECT@ was extracted from or
+   prototyped alongside a specific host application, inspect every public enum, fixed rank
+   or tier list, default error-prefix parameter, help/banner directive, and helper function.
+   Flag any domain-specific host vocabulary baked into the library core that should be
+   open/extensible (user-defined identifiers instead of closed enums) or evicted back into
+   the host application, as well as any barrel-file export firehose leaking internal helpers
+   or standard-library containers.
+4. **Category & Adoption Friction:** What established category of system does @PROJECT@
    accidentally compete against while lacking its ecosystem or guarantees? Why would a
    skeptical senior engineer hesitate to adopt it on Day 1 even if every unit test passes?
-4. **Honest Core:** Separate what is genuinely sharp and worth defending from what is bloat
+5. **Honest Core:** Separate what is genuinely sharp and worth defending from what is bloat
    or premature abstraction.
 
 ## Output format

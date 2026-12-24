@@ -99,10 +99,13 @@ templates in `tools/bughunt/templates/`):
   (`PREMISE_THEORIST.md`):**
   Tests *calculus vs. framework*. Audits every public verb, macro, config knob,
   and subsystem: which verbs are redundant wrappers or leaky implementation
-  details that collapse cleanly into fewer orthogonal primitives? Where does
-  the design accidentally compete on an incumbent's home turf while lacking
-  its guarantees? What feels socio-technically uncanny to a senior adopter on
-  Day 1?
+  details that collapse cleanly into fewer orthogonal primitives? Performs a
+  **Host-Vocabulary & Closed-Enum Extraction Leak Audit**: flags closed enums,
+  fixed rank/tier names, bespoke error-prefix parameters, or single-consumer
+  UI/banner hooks fossilized from an originating host app that should be open,
+  user-defined, or evicted upward. Checks where the design accidentally
+  competes on an incumbent's home turf while lacking its guarantees, and what
+  feels socio-technically uncanny to a senior adopter on Day 1.
 - **Axis B — Production SRE & Real-Consumer Auditor
   (`PREMISE_SRE_CONSUMER.md`):**
   Audits the system against real production conditions and actual consumer

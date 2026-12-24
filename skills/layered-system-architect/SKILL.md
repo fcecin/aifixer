@@ -63,11 +63,16 @@ matrix):
    substrate with privileged hardcoded hooks for a few pet protocols — instead
    expose the minimal generic capabilities any external protocol needs, and
    evict the opinionated protocols up into their own layer.
-3. **Domain generality (downward gravity):** When infrastructure built for one
-   domain (an HTTP/WebSocket transport, a local HTML app host, a plain-process
-   background runner) is genuinely domain-free, push it **down** into shared
-   base infrastructure and keep only the domain policy/chrome in the domain
-   layer.
+3. **Domain generality (downward gravity) & extraction fossilization:** When
+   infrastructure built for one domain (an HTTP/WebSocket transport, a local
+   HTML app host, a plain-process background runner, a policy resolver) is
+   genuinely domain-free, push it **down** into shared base infrastructure and
+   keep only the domain policy/chrome in the domain layer. Conversely, whenever
+   code is extracted downward into a standalone library, actively audit for
+   **extraction fossilization**: closed enums encoding the originating host's
+   specific tiers, bespoke error-prefix parameters, single-consumer hooks, or
+   fused wire-codec wrappers that must be opened up or evicted upward before
+   the lower layer can claim true domain independence.
 4. **Trust, custody, and attack-surface boundary:** Unity (one binary, one
    language, one database) is a virtue *within* a trust model and a liability
    *across* trust models. Public or client-encrypted data can share a substrate
