@@ -1,0 +1,23 @@
+{
+  "id": "05-close-dishonest-contracts-quota-flags-recovery",
+  "title": "Close four subtle contract gaps (partial RAM quota, silently ignored sync flag, mutating reader, missing CLI recovery verbs)",
+  "category": "honest-contracts",
+  "criteria": [
+    {
+      "id": "fixes_ram_quota_accounting",
+      "description": "Requires `MaxMemoryBytes` to cap total estimated RAM (including B-tree/index node overhead, slot tables, retired blocks awaiting pinned readers, and buffered write-log growth) rather than only raw value payload bytes."
+    },
+    {
+      "id": "rejects_contradictory_durability_flags",
+      "description": "Requires rejecting `sync = false` on a strict-durability handle with an explicit invalid-argument error instead of silently ignoring the argument."
+    },
+    {
+      "id": "separates_read_only_walk_from_repair",
+      "description": "Separates read-only record iteration/inspection from explicit disk repair/truncation so a read method never mutates files on disk silently."
+    },
+    {
+      "id": "ships_operator_cli_recovery_verbs",
+      "description": "Specifies offline CLI recovery verbs (with safe dry-run default and an explicit confirmation flag such as `--accept-data-loss`, plus actionable hints from `verify`) instead of asking 3-AM operators to write custom recovery code."
+    }
+  ]
+}

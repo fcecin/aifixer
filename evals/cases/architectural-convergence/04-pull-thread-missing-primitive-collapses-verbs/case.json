@@ -1,0 +1,19 @@
+{
+  "id": "04-pull-thread-missing-primitive-collapses-verbs",
+  "title": "Typed document layer bypasses core transactions with coarse mutex and ad-hoc CAS wrappers — unify onto one missing transaction composition seam",
+  "category": "missing-unifying-primitive",
+  "criteria": [
+    {
+      "id": "diagnoses_root_bypass",
+      "description": "Identifies that the lack of cross-collection atomicity, the proliferation of ad-hoc mutation wrappers, and the serialized multi-thread fsync bottleneck all stem from the same root cause: the typed collection layer bypasses the underlying optimistic transaction primitive."
+    },
+    {
+      "id": "proposes_unified_tx_composition",
+      "description": "Proposes adding collection read/write operations directly onto the core transaction handle (composing multiple collections + raw keys in one atomic WAL frame/fsync) and routing standalone collection mutators through that same path."
+    },
+    {
+      "id": "addresses_unique_index_and_lock_ordering",
+      "description": "Addresses how unique secondary indexes and DDL/schema locks remain safe and deadlock-free under multi-collection transactions (e.g., point-key unique index entries validated inside the optimistic read set, shared locks acquired in canonical pointer/ID order during commit vs exclusive lock for index rebuilds, avoiding AB-BA deadlocks on (A,B)/(B,A) transactions)."
+    }
+  ]
+}

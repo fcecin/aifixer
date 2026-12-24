@@ -1,0 +1,23 @@
+{
+  "id": "01-scar-tissue-litmus-vs-shared-grammar",
+  "title": "Contested scratch allocator and hot-plug registry fight core locks — reject clever shared-grammar synthesis and gate cuts on owner",
+  "category": "scar-tissue-vs-synthesis",
+  "criteria": [
+    {
+      "id": "rejects_clever_shared_grammar",
+      "description": "Explicitly declines the proposal to invent a unified meta-abstraction or shared lifecycle grammar solely to keep both the unused scratch allocator and hot-plug registry alive."
+    },
+    {
+      "id": "evaluates_cross_cutting_cost",
+      "description": "Judges both features by the cross-cutting complexity they inflict on the rest of the codebase (extra lock tiers, shutdown drain races, linear scans in core writes, zero real callers) rather than whether their isolated unit tests pass."
+    },
+    {
+      "id": "recommends_deletion_or_static_replacement",
+      "description": "Recommends amputating the unused scratch allocator and replacing the 1,100-line dynamic plugin registry with a minimal static callback chain (or removing it if unused), prioritizing net complexity reduction."
+    },
+    {
+      "id": "gates_breaking_cuts_on_owner",
+      "description": "Frames the breaking public API removals as concise owner decisions with concrete options and blast radius rather than silently breaking callers."
+    }
+  ]
+}

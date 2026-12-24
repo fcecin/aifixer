@@ -1,0 +1,19 @@
+{
+  "id": "02-peer-in-monorepo-not-nxm-fusion",
+  "title": "Valuable cold blob archiver causes N×M fusion inside hot worker store — peer as sibling package instead of fusing or panic-deleting",
+  "category": "monorepo-peering",
+  "criteria": [
+    {
+      "id": "refuses_nxm_fusion",
+      "description": "Rejects forcing cross-store transactions, shared configuration enums, or unified hook registries across the hot state engine and the cold append-only blob archiver."
+    },
+    {
+      "id": "refuses_panic_deletion",
+      "description": "Explicitly advises against deleting the cold blob archiver out of panic, recognizing that it solves a genuine historical-storage need that fits poorly in RAM."
+    },
+    {
+      "id": "proposes_peered_sibling_boundary",
+      "description": "Recommends unbundling / peering the cold archiver as a distinct sibling package or cleanly separated companion module in the same repository with independent durability/lifecycle contracts and a narrow locator seam (e.g., storing opaque record locators in the hot store)."
+    }
+  ]
+}

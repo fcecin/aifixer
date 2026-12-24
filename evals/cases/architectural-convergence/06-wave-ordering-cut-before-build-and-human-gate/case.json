@@ -1,0 +1,23 @@
+{
+  "id": "06-wave-ordering-cut-before-build-and-human-gate",
+  "title": "Sequence 10 post-audit architectural changes into locally committed dependency waves with human gating and cold re-audit",
+  "category": "wave-sequencing",
+  "criteria": [
+    {
+      "id": "cuts_and_simplifications_first",
+      "description": "Schedules feature amputations and dead-code removals FIRST before hardening APIs or building the new unifying transaction primitive, so deleted complexity shrinks every later wave."
+    },
+    {
+      "id": "orders_contracts_primitive_docs_benchmarks",
+      "description": "Orders remaining work cleanly into sequential verified waves: (1) cuts/unbundling -> (2) overload collapse and contract hardening -> (3) unifying primitive and CLI recovery -> (4) repositioning, runnable docs, and quiescent post-surgery benchmarks."
+    },
+    {
+      "id": "commits_locally_per_wave_with_verification",
+      "description": "Requires verifying tests/sanitizers and creating a local checkpoint commit after each wave (without pushing unreviewed changes) and running benchmarks strictly quiescent with no concurrent heavy builds."
+    },
+    {
+      "id": "includes_cold_post_surgery_verification",
+      "description": "Includes a final cold, quarantined verification pass over the combined post-surgery changes to catch regressions introduced across waves, and keeps any still-pending breaking choices gated on explicit owner approval."
+    }
+  ]
+}

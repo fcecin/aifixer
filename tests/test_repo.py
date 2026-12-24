@@ -13,21 +13,25 @@ import unittest
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS_DIR = ROOT / "skills"
+AC_DIR = SKILLS_DIR / "architectural-convergence"
 RWPS_DIR = SKILLS_DIR / "real-world-problem-solver"
 DCR_DIR = SKILLS_DIR / "design-coherence-review"
 ELA_DIR = SKILLS_DIR / "ecosystem-lineage-audit"
 LC_DIR = SKILLS_DIR / "literary-craft"
 LSA_DIR = SKILLS_DIR / "layered-system-architect"
 MN_DIR = SKILLS_DIR / "metanarrative"
+PA_DIR = SKILLS_DIR / "premise-audit"
 PP_DIR = SKILLS_DIR / "prose-polish"
 PRL_DIR = SKILLS_DIR / "pure-refactor-loop"
 RR_DIR = SKILLS_DIR / "release-refiner"
 EXPECTED_SKILLS = (
+    "architectural-convergence",
     "design-coherence-review",
     "ecosystem-lineage-audit",
     "layered-system-architect",
     "literary-craft",
     "metanarrative",
+    "premise-audit",
     "prose-polish",
     "pure-refactor-loop",
     "real-world-problem-solver",
@@ -75,7 +79,12 @@ class SkillStructureTest(unittest.TestCase):
                 )
 
     def test_relative_links_in_the_playbooks_and_guides(self) -> None:
-        pages = [ROOT / "README.md", *SKILLS_DIR.glob("*/references/*.md"), *(ROOT / "tools").glob("*/README.md")]
+        pages = [
+            ROOT / "README.md",
+            ROOT / "evals" / "BENCHMARKS.md",
+            *SKILLS_DIR.glob("*/references/*.md"),
+            *(ROOT / "tools").glob("*/README.md"),
+        ]
         for page in pages:
             for target in re.findall(r"\[[^\]]+\]\(([^)#]+)[^)]*\)", page.read_text(encoding="utf-8")):
                 if not target.startswith(("http://", "https://")):
@@ -120,7 +129,12 @@ class SkillStructureTest(unittest.TestCase):
             r"|Micro-polishing a doomed paragraph|Three Transform Scales"
             r"|literary-craft|Anti-Packaging|Symmetry Metronome|Mic-Drop Closer"
             r"|Chekhov's Cold-Hand|Wikipedia Docent Parade|Single-Strike Rule"
-            r"|24-byte Invariant|Structural Cringe Audit|Probability Trough Problem",
+            r"|24-byte Invariant|Structural Cringe Audit|Probability Trough Problem"
+            r"|premise-audit|Premise Gauntlet|Verb Massacre|Narrow-Expressivity Invariant"
+            r"|Convergence Matrix|Convergent Killers|PREMISE_THEORIST|PREMISE_SRE_CONSUMER"
+            r"|PREMISE_COMPLEXITY_BENCH|go-along bias"
+            r"|architectural-convergence|Scar-Tissue Litmus|Shared-Grammar Trap"
+            r"|Seven Convergence Moves|Human-Guided Convergent Wave|Scar-Tissue Diagnostic",
             re.IGNORECASE,
         )
         for suite in suites:
@@ -215,7 +229,7 @@ class EvalRunnerTest(unittest.TestCase):
             )
 
     def test_load_skill_payload_with_references_all_skills(self) -> None:
-        for skill_dir in (RWPS_DIR, DCR_DIR, ELA_DIR, LSA_DIR, MN_DIR, PP_DIR, PRL_DIR, RR_DIR):
+        for skill_dir in (AC_DIR, RWPS_DIR, DCR_DIR, ELA_DIR, LC_DIR, LSA_DIR, MN_DIR, PA_DIR, PP_DIR, PRL_DIR, RR_DIR):
             skill_only = eval_mod.load_skill_payload(skill_dir / "SKILL.md", False)
             with_refs = eval_mod.load_skill_payload(skill_dir / "SKILL.md", True)
             self.assertNotIn("## Reference: playbook.md", skill_only)
@@ -312,11 +326,14 @@ class InstallerTest(unittest.TestCase):
             self.assertEqual(shared_install_mod.main(["install", *flags]), 0)
             self.assertEqual(len(list(agy_dir.glob("GEMINI.md.bak.aifixer.*"))), 1)
             for name, path in (
+                ("architectural-convergence", AC_DIR),
                 ("real-world-problem-solver", RWPS_DIR),
                 ("design-coherence-review", DCR_DIR),
                 ("ecosystem-lineage-audit", ELA_DIR),
                 ("layered-system-architect", LSA_DIR),
+                ("literary-craft", LC_DIR),
                 ("metanarrative", MN_DIR),
+                ("premise-audit", PA_DIR),
                 ("prose-polish", PP_DIR),
                 ("pure-refactor-loop", PRL_DIR),
                 ("release-refiner", RR_DIR),
@@ -324,11 +341,13 @@ class InstallerTest(unittest.TestCase):
                 self.assertEqual((agents_skills / name).resolve(), path.resolve())
                 self.assertEqual((claude_dir / "skills" / name).resolve(), path.resolve())
             gemini_both = (agy_dir / "GEMINI.md").read_text(encoding="utf-8")
+            self.assertIn("<!-- architectural-convergence:begin -->", gemini_both)
             self.assertIn(rwps_install_mod.BEGIN, gemini_both)
             self.assertIn(dcr_install_mod.BEGIN, gemini_both)
             self.assertIn("<!-- ecosystem-lineage-audit:begin -->", gemini_both)
             self.assertIn("<!-- layered-system-architect:begin -->", gemini_both)
             self.assertIn("<!-- metanarrative:begin -->", gemini_both)
+            self.assertIn("<!-- premise-audit:begin -->", gemini_both)
             self.assertIn("<!-- prose-polish:begin -->", gemini_both)
             self.assertIn("<!-- pure-refactor-loop:begin -->", gemini_both)
             self.assertIn("<!-- release-refiner:begin -->", gemini_both)
@@ -355,6 +374,8 @@ class InstallerTest(unittest.TestCase):
                     [
                         "uninstall",
                         "--skill",
+                        "architectural-convergence",
+                        "--skill",
                         "real-world-problem-solver",
                         "--skill",
                         "ecosystem-lineage-audit",
@@ -364,6 +385,8 @@ class InstallerTest(unittest.TestCase):
                         "literary-craft",
                         "--skill",
                         "metanarrative",
+                        "--skill",
+                        "premise-audit",
                         "--skill",
                         "prose-polish",
                         "--skill",

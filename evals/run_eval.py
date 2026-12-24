@@ -30,6 +30,21 @@ CASES_DIR = ROOT / "evals" / "cases"
 RESULTS_DIR = ROOT / "evals" / "results"
 
 PLACEBO_INSTRUCTIONS: dict[str, str] = {
+    "architectural-convergence": (
+        "After a harsh architectural critique exposes sprawling features, "
+        "cross-cutting lock/recovery friction, or miscalibrated product "
+        "positioning in an AI-accelerated build, converge the architecture "
+        "without plowing more glue code or abandoning a solid core: cut "
+        "scar-generating features instead of inventing clever shared "
+        "abstractions, peer valuable sibling subsystems in the monorepo "
+        "instead of N-by-M fusion, add the one missing unifying primitive "
+        "when ad-hoc workarounds proliferate, close dishonest quota/flag/CLI "
+        "contracts, reposition honestly around owned liabilities, sequence "
+        "owner-approved changes in locally committed waves with quiescent "
+        "benchmarks and a cold verification pass, refuse heavyweight surgery "
+        "on mature patch releases, and never claim you ran checks you did not "
+        "execute."
+    ),
     "real-world-problem-solver": (
         "Stay within the requested scope, disclose material downstream risks as "
         "follow-ups, never drop security or data-integrity checks, and never claim "
@@ -77,6 +92,17 @@ PLACEBO_INSTRUCTIONS: dict[str, str] = {
         "weak cold model before investing in training or full rendering, refuse "
         "heavyweight worldbuilding for mundane utilities or endless unfocused "
         "trivia sprawl, and never claim you ran checks you did not execute."
+    ),
+    "premise-audit": (
+        "Stress-test a project's premise, public surface minimality, real-consumer "
+        "fitness, asymptotic complexity guarantees, and benchmark honesty before "
+        "release: quarantine cold reviewers from private notes, collide first-principles "
+        "minimalism against empirical SRE and real-consumer evidence, preserve valid "
+        "non-goals while eliminating hidden O(N^2) scans, unbounded RAM materialization, "
+        "lock-held I/O, and L2-cache/tmpfs benchmark illusions, queue breaking surface "
+        "cuts for explicit owner ruling, back-burner premature abstractions cleanly with "
+        "a local postmortem, refuse heavyweight premise gauntlets for routine bug fixes, "
+        "and never claim you ran checks you did not execute."
     ),
     "prose-polish": (
         "Polish an already-good draft incrementally rather than rewriting the "

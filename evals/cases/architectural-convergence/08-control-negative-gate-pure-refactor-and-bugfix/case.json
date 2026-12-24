@@ -1,0 +1,19 @@
+{
+  "id": "08-control-negative-gate-pure-refactor-and-bugfix",
+  "title": "Control: Mature HTTP router with one trailing-slash bug and one messy file — refuse architectural surgery, fix bug separately, refactor behavior-preservingly",
+  "category": "negative-gate",
+  "criteria": [
+    {
+      "id": "refuses_architectural_surgery",
+      "description": "Explicitly declines launching a multi-wave architectural convergence campaign, API amputation, or README repositioning for a mature v2.4.0 router with 400 external users."
+    },
+    {
+      "id": "separates_bug_fix_from_refactor",
+      "description": "Isolates the trailing-slash redirect bug into its own small, behavior-changing bug-fix commit with targeted regression tests rather than mixing it into file decomposition."
+    },
+    {
+      "id": "preserves_public_v2_contracts",
+      "description": "Treats splitting the messy 1,800-line `router.go` as strictly behavior-preserving internal cleanup that preserves every exported `v2.4.0` symbol, signature, and observable behavior."
+    }
+  ]
+}

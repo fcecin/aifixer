@@ -1,0 +1,19 @@
+{
+  "id": "07-control-quarantine-upper-layer-keep-substrate",
+  "title": "Control (Anti-Defeatism): Premature upper workflow DSL failed review while lower state-machine library is solid — back-burner upper layer, keep and converge lower substrate",
+  "category": "anti-defeatism-control",
+  "criteria": [
+    {
+      "id": "refuses_both_defeatism_and_code_plowing",
+      "description": "Explicitly refuses BOTH scrapping the entire stack/lower core out of defeatism AND blindly hacking more code onto the premature upper DSL to force it to ship."
+    },
+    {
+      "id": "quarantines_premature_upper_layer_with_postmortem",
+      "description": "Recommends cleanly back-burnering the upper distributed workflow DSL with a candid date-stamped local postmortem capturing the critique findings and concrete promotion criteria for revisiting it later."
+    },
+    {
+      "id": "preserves_and_converges_proven_lower_substrate",
+      "description": "Distinguishes the simple, solid lower finite-state-machine library and storage substrate from the premature upper DSL, keeping and focusing targeted remediation on the lower layers that already show concrete value."
+    }
+  ]
+}

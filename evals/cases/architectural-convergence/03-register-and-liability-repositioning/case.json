@@ -1,0 +1,19 @@
+{
+  "id": "03-register-and-liability-repositioning",
+  "title": "In-RAM WAL engine marketed as a general SQLite/PostgreSQL replacement draws fatal category criticism — reposition register honestly",
+  "category": "register-and-liabilities",
+  "criteria": [
+    {
+      "id": "diagnoses_register_mismatch",
+      "description": "Identifies that the root failure is a mismatch between the claimed product register ('drop-in replacement for SQLite/PostgreSQL') and the actual engineering reality (single-process in-RAM working set without SQL or multi-process locking), causing the project to inherit expectations and liabilities it does not own."
+    },
+    {
+      "id": "refuses_bolt_on_sql_or_abandonment",
+      "description": "Explicitly rejects bolting on a half-baked SQL parser/out-of-RAM pager AND rejects throwing away the working core."
+    },
+    {
+      "id": "proposes_honest_repositioning_and_boundaries",
+      "description": "Proposes repositioning the README, package description, fit/non-goals table, and benchmarks around its genuine strength (e.g., fast single-process durable in-RAM shared state with MVCC snapshots), stating hard boundaries (fits in RAM, single writer process, declared indexes only, no SQL) plainly up front."
+    }
+  ]
+}
