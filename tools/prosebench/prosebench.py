@@ -1139,8 +1139,8 @@ _XRAY_STOP = {
     "hasn't", "isn't", "couldn't", "we're", "we'd", "there's", "here's", "what's", "that's", "don't",
 }
 _XRAY_CLICHES = (
-    "delve", "tapestry", "testament", "seam", "seams", "seamlessly", "quietly", "elevate", "underscores",
-    "earns its keep", "load-bearing", "calm paper",
+    "delve", "tapestry", "testament", "seam", "seams", "beat", "beats", "seamlessly", "quietly",
+    "elevate", "underscores", "earns its keep", "load-bearing", "calm paper",
 )
 _XRAY_SPELLED_TECH_NUM = re.compile(
     r"\b(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:-[a-z]+)?|"

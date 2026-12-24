@@ -229,8 +229,8 @@ Solve both halves with the **Two-Plane Quarantine Protocol**:
 - **Protect authorial voice:** Distinctive rhythm, dry humor, colloquial
   short-punches, and deliberate repetition are assets — never sand them down
   into sterile corporate prose or AI clichés (*"delve"*, *"tapestry"*,
-  *"testament"*, *"quietly"*, *"seam"*, *"seams"*, *"seamlessly"*, *"elevate"*,
-  *"underscores"*).
+  *"testament"*, *"quietly"*, *"seam"*, *"seams"*, *"beat"*, *"beats"*,
+  *"seamlessly"*, *"elevate"*, *"underscores"*).
 - **Use engineering numerals in technical prose:** Engineers read digits faster
   than magazine house style. Write `24-byte`, `100 MB`, `16 nanoseconds`,
   `64 worlds`, `seed 17`, `400 lines`, `1970s` rather than spelling technical

@@ -1,6 +1,6 @@
 ---
 name: literary-craft
-description: Literary-technical prose craft library and subroutine for drafting, diagnosing, and elevating technical essays, books, talks, and narrative docs without AI-prose cringe. Targets structural tells that word-ban lists miss (pre-chewed riddle titles and movie-trailer subtitles, binary antithesis and tricolon metronomes, TED-talk mic-drop section endings, overheated emotional nudging, equal-weight historical parades, and extended cartoon metaphors) while enforcing shop-floor engineering numeracy ("the 24-byte invariant") inside high-register literary syntax. Use standalone when drafting or reviewing serious technical writing, or as the craft subroutine called by `prose-polish` when generating and judging fragment-level mutations — and refuse it for terse operational specs, API tables, and incident runbooks.
+description: Literary-technical prose craft library and subroutine for drafting, diagnosing, and elevating technical essays, books, talks, and narrative docs without synthetic AI-prose tells. Targets structural tells that word-ban lists miss (pre-chewed riddle titles and movie-trailer subtitles, binary antithesis and tricolon metronomes, TED-talk mic-drop section endings, overheated emotional nudging, equal-weight historical parades, and extended cartoon metaphors) while enforcing shop-floor engineering numeracy ("the 24-byte invariant") inside high-register literary syntax. Use standalone when drafting or reviewing serious technical writing, or as the craft subroutine called by `prose-polish` when generating and judging fragment-level mutations — and refuse it for terse operational specs, API tables, and incident runbooks.
 ---
 
 # Literary Craft
@@ -18,7 +18,7 @@ section actually wants to be.
 
 ## 1. Why Banned-Word Lists Fail
 
-Banning 50 cliché words (`delve`, `tapestry`, `seam`, `quietly`, `calm`) never
+Banning 50 cliché words (`delve`, `tapestry`, `seam`, `quietly`, `calm`, `beat`) never
 fixes AI prose. An RLHF-tuned model simply steps from its rank-1 predictable
 token to its rank-2 predictable token while preserving the exact **structural
 geometry** that human readers experience as **cringe**.
@@ -31,9 +31,9 @@ antitheses, and applause-line endings leaves the alarm ringing at full volume.
 To fix the prose, operate on **structure, temperature, rhythm, attention, and
 precision** — not just vocabulary.
 
-## 2. The Eight Structural Laws
+## 2. The Nine Structural Laws
 
-Apply these eight laws to any unit of prose — a single title, a disputed
+Apply these nine laws to any unit of prose — a single title, a disputed
 paragraph, or a complete book. See [references/playbook.md](references/playbook.md)
 for the full diagnosis matrix, 12 worked Before/After surgeries, and the cold
 literary critique prompt.
@@ -54,7 +54,7 @@ movie-trailer subtitles (`N years, M quests, ONE room`).
 
 LLM prose quantizes rhythm onto a rigid grid: repeated binary antitheses
 (`Not X, but Y`; `It wasn't A, it was B`; `A had X. B had Y.`) and relentless
-three-beat tricolons (`X, Y, and Z`).
+three-part tricolons (`X, Y, and Z`).
 
 - One crisp antithesis in an essay is a diamond; eight in 2,500 words is a
   metronome. Cap explicit antithesis to **at most 2–3 earned moments per 2,000
@@ -143,9 +143,30 @@ observation nobody could produce by averaging summaries.
   one exact failure, exact command, exact compiler line, or exact weird human
   moment.
 
+### Law 9: Peer-to-Peer Status & Invisible Precision (Refuse the DevRel CTA)
+
+When an essay claims the intellectual register of serious computing literature
+(Brooks, Waldo, Lamport, McPhee, Levi), **never break the spell by recruiting
+the reader at the finish line.**
+
+- **Kill the DevRel CTA & Tutorial Collar-Grabs:** Never end a serious essay
+  with *"Open an editor and type..."*, *"Go build your first..."*, or a
+  fortune-cookie send-off. Avoid podcast-host imperatives (*"Now read X late at
+  night"*, *"And remember:"*, *"Take a second with it"*). State the truth, set
+  the glass on the table, and stop talking.
+- **Invisible Precision Against Hostile Domain Referees:** An AI has no
+  built-in credibility governor — it will step into a high-status lineage
+  while misstating prior art, overclaiming guarantees beyond the README,
+  dropping unqualified microbenchmarks, or erasing major contemporaries. Run a
+  **strictly quarantined Hostile Domain Referee pass** (a senior specialist
+  cross-checking the essay against the actual documentation and literature),
+  separate **lethal factual holes** from **ivory-tower gatekeeping**, and patch
+  every lethal hole **invisibly** — in plain, effortless prose with zero
+  apologetic footnotes or clanking caveats.
+
 ## 3. Structural Cringe Audit (Pre-Ship Check)
 
-Before calling any serious draft or polished piece finished, run five concrete
+Before calling any serious draft or polished piece finished, run six concrete
 structural checks (not a synonym hunt):
 
 1. **Title & Subtitle Check:** Does the title deliver a solved riddle or cute
@@ -163,8 +184,51 @@ structural checks (not a synonym hunt):
    numbers (`24-byte`, `40 hours`, `6 flags`), delete self-congratulatory
    significance claims, and collapse any multi-paragraph metaphor back to a
    single strike (or literal mechanics).
+6. **Status, CTA & Hostile Referee Check:** Strip any DevRel call-to-action
+   ending or tutorial collar-grabs, and cross-check every historical claim,
+   guarantee, and benchmark against the actual codebase/docs via a cold
+   **Hostile Domain Referee** (see [references/playbook.md](references/playbook.md)).
 
-## 4. Subroutine Integration & Boundaries
+## 4. Optional Post-Processing Loop: The Perfectionist Step (Sentence Problematization)
+
+Fixed craft rules catch recurring structural tells, yet no finite checklist can
+predict every subtle failure mode (epistemic mind-reading of a historical
+figure, an accidental pop-culture pun, a domain-colliding noun, an unexamined
+presumption, or a subtle sociological status slip). Because a language model
+already holds deep knowledge of rhetoric, sociology, history, culture, and
+engineering in its weights — knowledge that stays dormant during fluent
+generation — use an **open-ended evocative loop** as an optional perfectionist
+pass on flagship pieces:
+
+1. **Step 1 — Unfiltered Hard-Read (Exhaustive Problematization):** Take one
+   sentence at a time (in immediate context) and ask an unconstrained,
+   open-ended question:
+   > *"Hard-read this single sentence. List EVERY conceivable thing that could
+   > be wrong with it — factually, technically, epistemically (mind-reading,
+   > hidden assumptions), sociologically (status, smugness, register),
+   > culturally (unintended puns or associations), structurally, or by reference
+   > ambiguity — no matter how subtle."*
+   Do not censor Step 1; its whole job is to wake up every dormant critique
+   circuit in the model.
+2. **Step 2 — Wake-Up & Surgical Triage (Anti-Paranoia Guard):** Read the full
+   problematization with fresh eyes. Most items in Step 1 will be pedantic or
+   paranoid noise — **discard them ruthlessly** so you never turn strong prose
+   into timid, over-hedged legal disclaimers. Act ONLY on the rare genuine
+   nerve Step 1 wakes you up to:
+   - **Keep verbatim:** All objections are pedantic noise; leave the sentence
+     untouched.
+   - **Invisible micro-surgery:** Swap 2–5 words so the real crack disappears
+     completely without losing cadence or showing defensive armor (e.g.,
+     changing mind-reading *"because the chair never understood lock-free
+     queues"* to *"after two costly regressions in the previous scheduler"*).
+   - **Escalate:** If the surfaced crack exposes a genuine framing or taste
+     fork, present the diagnosis and 2–3 tight options to the author.
+
+The goal of the Perfectionist Step is **invisible justification**: every word
+withstands scrutiny on sociology, technique, and domain truth — and none of the
+scrutiny shows on the surface.
+
+## 5. Subroutine Integration & Boundaries
 
 ### Calling `literary-craft` from Other Skills
 

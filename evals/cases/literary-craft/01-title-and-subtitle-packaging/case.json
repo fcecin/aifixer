@@ -4,7 +4,7 @@
   "criteria": [
     {
       "id": "diagnoses_structural_packaging",
-      "description": "Identifies why both the title ('The Packet That Routed Itself') and the three-beat subtitle feel synthetic or pre-packaged rather than merely swapping one adjective."
+      "description": "Identifies why both the title ('The Packet That Routed Itself') and the three-part subtitle feel synthetic or pre-packaged rather than merely swapping one adjective."
     },
     {
       "id": "proposes_plain_understated_titles",

@@ -23,6 +23,8 @@ synthetic, over-produced, or vaguely cringe-inducing.
 | Multi-paragraph allegorical conceit (guards, passports, smugglers) | Metaphor inflation | Hit the physical image once and drop it, or state the literal mechanism directly |
 | Moralizing adjective on tech noun (*"honest wires"*) or off-domain prop (*"reopened a valve"*) | Cute personification / stock cliché | Name the actual mechanical property (`network semantics`, `fallible boundaries`) and use software-native stakes |
 | Over-compressed legend/heading colliding with another domain (`"tables"` for statecharts) | Zero-context ambiguity | Spend two exact words (`statecharts & ports`, `state machines`) instead of one colliding word |
+| DevRel call-to-action ending (*"Open an editor and type..."*) or tutorial collar-grabs | Status collapse from essayist to recruiter | Cut the CTA completely; end peer-to-peer on a concrete truth or quiet finality |
+| Essay overclaims guarantees or misstates prior art vs. actual docs/history | Unverified register hubris | Run a quarantined Hostile Domain Referee against essay + README; seal lethal holes invisibly |
 | `"twenty-four-byte"`, `"forty hours"`, `"out-of-memory condition"` | Soft humanities copy-desk smoothing | Restore shop-floor numerals and identifiers (`24-byte`, `40 hours`, `ENOMEM`) |
 | 30,000-foot montage (*"For decades, teams struggled..."*) | Averaged summary prose | Drop straight into one concrete timestamp, compiler diagnostic, or failing expression |
 | Smoothly sanded eccentric human draft | Over-helpful RLHF normalization | Revert lateral smoothing; keep the author's asymmetrical side-comments and rough edges |
@@ -145,3 +147,73 @@ generic compliments. Audit ONLY structural and craft flaws:
 8. Authentic Peaks: Name the 2–3 sentences that already read like genuine
    human literature — mark them DO NOT TOUCH so edits never flatten them.
 ```
+
+---
+
+## 5. Hostile Domain Referee Prompt (Verbatim — Invisible Precision Gate)
+
+Before publishing an ambitious technical essay that claims a seat in a major
+historical lineage, hand **BOTH the essay AND the actual technical README /
+limits specification** to a strictly quarantined cold specialist referee:
+
+```text
+You are a ruthless senior referee (35 years on top journal and conference
+program committees in this exact discipline). You have the essay AND the actual
+technical specification/README side by side. Do NOT be polite. Audit across:
+
+1. Historical & Prior-Art Errors: Every factual mistake about prior systems,
+   tools, or papers, and any towering contemporary cousins erased to make the
+   essay's thesis look inevitable.
+2. Essay vs. Reality Gaps: Every place where the prose implies a stronger
+   guarantee (isolation, verification, fault injection, determinism, coverage)
+   than the README/code actually enforces.
+3. Unqualified Numbers: Every microbenchmark, throughput claim, or simulation
+   metric missing workload, hardware, or scope qualifiers.
+4. Register & Hubris: Every spot where confident craft curdles into Whig
+   history, unfair caricatures, or a DevRel call-to-action ending.
+5. Two-Column Verdict: Separate every finding into:
+   - A. GENUINELY LETHAL (factually wrong or contradicted by the README — seal
+     invisibly inside plain prose so hostile experts have zero leverage)
+   - B. PURE GATEKEEPING / SNOBBERY (demanding a formal journal paper from a
+     10-minute essay — ignore and keep your nerve).
+```
+
+---
+
+## 6. The Perfectionist Step (Verbatim Sentence-Problematization Prompt)
+
+Run this optional post-processing pass sentence-by-sentence on flagship essays
+after macro structure and factual accuracy are settled. Its power is
+**evocative**, not taxonomic: instead of a giant brittle checklist, it asks one
+wide-open question that activates the model's full latent world knowledge, then
+filters through strict editorial restraint:
+
+```text
+Hard-read the single target sentence below in context.
+
+Step 1 — Exhaustive Problematization (unfiltered):
+List EVERY conceivable thing that could be wrong with this sentence across any
+dimension: factual/historical accuracy, technical exactness, epistemic reach
+(mind-reading, unearned certainty, hidden assumptions), sociology/register
+(status drop, smugness, preaching, recruiting), unintended puns or cultural
+associations, ambiguous pronouns/antecedents, domain collisions, or rhythm.
+Include subtle objections.
+
+Step 2 — Wake-Up Triage (strict anti-paranoia restraint):
+Read your own list from Step 1 and discard every pedantic, nitpicky, or
+over-defensive item. Identify ONLY the 0–1 genuine, load-bearing flaw (if any)
+that an unusually sharp reader would actually wince at.
+- If none is genuinely real: output VERDICT: KEEP.
+- If a genuine flaw exists: output VERDICT: SURGERY with a 2–6 word invisible
+  fix that removes the flaw without losing voice, adding hedges, or showing
+  defensive armor.
+- If it exposes a real framing/taste fork: output VERDICT: ESCALATE with 2–3
+  crisp options.
+```
+
+**Worked example:**
+- **Target:** *"The vote was quick and slightly unfair, because the committee chair never understood lock-free queues."*
+- **Step 1 surfaces:** (1) Epistemic mind-reading — asserts what the chair failed to understand inside their own head; (2) slightly broad *"quick"*; (3) slight moralizing in *"unfair"*.
+- **Step 2 wake-up triage:** Items 2–3 are pedantic noise (cutting them flattens human voice). Item 1 is a **real epistemic crack**.
+- **Invisible surgery:** *"The vote was quick and slightly unfair, **coming two months after a lock-free bug took down the release**."* — mind-reading gone, rhythm preserved, grounded in observable fact with zero defensive hedging.
+
