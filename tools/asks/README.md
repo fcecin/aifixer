@@ -14,13 +14,15 @@ A="python3 <aifixer>/tools/asks/asks.py"
 D="<repo>/local/asks"           # git must ignore local/
 
 $A serve  --dir "$D" --repo <repo> --title "my-project" --agent-name "Release bot"   # the page, in a background shell
-$A events --dir "$D" --once --cursor "$D/events.cursor"   # wakes agent in ~1 s on any click, note, or terminal handoff
+$A events --dir "$D" --once --settle 8    # wakes on clicks (coalesced) or in ~1 s on any NOTE/DISCUSS
+$A events --dir "$D" --wait-all           # waits until open=0, but wakes immediately on any NOTE or DISCUSS
 
 $A add    --dir "$D" --id cache-1 --title "Keep the fix for the old cache entries?" \
           --body facts.md --commit abc1234 --report report.md --pick fixed
 $A reply  --dir "$D" --id cache-1 "Yes, the test failed before the fix."
 $A done   --dir "$D" --id cache-1 "The commit stays on the branch."
 $A list   --dir "$D"
+$A status --dir "$D"                      # counts + open, discuss, and unanswered-note asks
 ```
 
 Without `--option`, an ask has the four answers for a bug. These are `fixed`, `notabug`,
@@ -43,11 +45,25 @@ $A add --dir "$D" --id semver-1 --title "Which version gets the new option?" --p
 - The page shows the text of `status.txt` in `$D` below the list of asks.
 
 `events` prints `ANSWER <id> = <key>: <note>`, `DISCUSS <id>: <note>`, `NOTE <id>: <text>`
-and `UNDONE <id>` (polling every `1.0` s by default; override with `--interval`). Use
-`--once --cursor "$D/events.cursor"` in a background shell so the first new click, note, or
-"Discuss in terminal" handoff exits immediately and wakes the coordinator in the terminal
-without repeating already-seen events or missing events between runs. After a restart without
-`--cursor`, it prints each answer and note not yet handled with `done` or `reply`.
+and `UNDONE <id>` (polling every `1.0` s by default; override with `--interval`).
+
+- **`--once`** exits after new events arrive and automatically persists cursor state to
+  `"$D/events.cursor"` (override with `--cursor FILE`, disable with `--no-cursor`) so
+  re-arming never replays already-seen events or misses events between runs.
+- **`--settle SEC`** (implies `--once`) coalesces rapid consecutive clicks into one wakeup
+  after `SEC` quiet seconds, while still exiting **immediately (0 s delay)** on any `NOTE`,
+  `DISCUSS`, or when `open=0`.
+- **`--wait-all`** waits until every ask is answered (`open=0`), prints a final
+  `STATUS open=... answered=... discuss=... done=... pending_notes=...` line, and exits
+  **immediately** on any `NOTE` or `DISCUSS` so user questions and terminal handoffs are
+  never delayed or swallowed.
+- **Never improvise bash or Python polling loops around `asks.py`:** hand-rolled wrappers
+  that wait for `open == 0` silently swallow `NOTE` questions and `DISCUSS` handoffs. The
+  watcher is software — use `events --once [--settle SEC]` or `events --wait-all`, and
+  inspect board state with `status`.
+
+After a restart in streaming mode (without `--once`, `--wait-all`, or `--cursor`), `events`
+prints each answer and note not yet handled with `done` or `reply`.
 
 Every ask also shows a built-in **Discuss in terminal** (`t`) tray beside its options so the
 owner can bounce complex decisions out of the ticketed web queue straight into the terminal

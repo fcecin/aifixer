@@ -6,8 +6,9 @@
   bughunt.py init   --queue DIR [--project NAME] [--tree DIR]      create a queue and starter templates
   bughunt.py add    --queue DIR --id ID --cwd DIR --prompt FILE [--cli claude|codex] [--front]
                                                                    queue one reader job
-  bughunt.py run    --queue DIR [--jobs 16]                        start readers until DIR/stop exists
-  bughunt.py events --queue DIR                                    print one line for each new report or job end
+  bughunt.py run    --queue DIR [--jobs 16] [--drain]              start readers until DIR/stop exists (or all jobs finish with --drain)
+  bughunt.py events --queue DIR [--once] [--cursor FILE | --no-cursor] [--interval 4]
+                                                                   print one line for each new report or job end
   bughunt.py status --queue DIR                                    the jobs
   bughunt.py index  --queue DIR                                    write DIR/QUEUE.md from the reports
   bughunt.py move   --queue DIR REPORT FOLDER [LOG LINE]           add a log line and move a report
@@ -52,6 +53,10 @@ FOLDERS = ["new", "doing", "investigate", "ask", "fixed", "notabug", "wontfix", 
 TEMPLATES = [
     ("QUEUE_README.md", "README.md"),
     ("BRIEF.md", "BRIEF.md"),
+    ("THESIS.md", "THESIS.md"),
+    ("PREMISE_THEORIST.md", "PREMISE_THEORIST.md"),
+    ("PREMISE_SRE_CONSUMER.md", "PREMISE_SRE_CONSUMER.md"),
+    ("PREMISE_COMPLEXITY_BENCH.md", "PREMISE_COMPLEXITY_BENCH.md"),
     ("DECIDED.md", "DECIDED.md"),
     ("QUEUED.md", "QUEUED.md"),
     ("PASS2.md", os.path.join("prompts", "PASS2.md")),
@@ -713,24 +718,32 @@ def do_run(a):
                 if not live:
                     log(q, "RUN stopped")
                     return
-            elif len(live) < a.jobs:
-                todo = sorted((j["order"], path, j) for path, j in jobs(q) if j["state"] == "todo"
-                              and time.time() >= max(pause.get(cli_of(j), 0), hold.get(path, 0)))
-                if todo:
-                    _, path, j = todo[0]
-                    try:
-                        live[path] = start(q, path, j)
-                    except OSError as e:
-                        # The other jobs go on. The same cause goes into the log only once.
-                        hold[path] = time.time() + RETRY_PAUSE
-                        note = f"cannot start: {e}"
-                        if j["note"] != note:
-                            j["note"] = note
-                            save(path, j)
-                            log(q, f"JOB {j['id']} {note}")
+            else:
+                all_jobs = jobs(q)
+                if len(live) < a.jobs:
+                    todo = sorted((j["order"], path, j) for path, j in all_jobs if j["state"] == "todo"
+                                  and time.time() >= max(pause.get(cli_of(j), 0), hold.get(path, 0)))
+                    if todo:
+                        _, path, j = todo[0]
+                        try:
+                            live[path] = start(q, path, j)
+                        except OSError as e:
+                            # The other jobs go on. The same cause goes into the log only once.
+                            hold[path] = time.time() + RETRY_PAUSE
+                            note = f"cannot start: {e}"
+                            if j["note"] != note:
+                                j["note"] = note
+                                save(path, j)
+                                log(q, f"JOB {j['id']} {note}")
+                            continue
+                        time.sleep(a.gap)
                         continue
-                    time.sleep(a.gap)
-                    continue
+                if getattr(a, "drain", False) and not live and not any(j["state"] == "todo" for _, j in all_jobs):
+                    done_n = sum(1 for _, j in all_jobs if j["state"] == "done")
+                    fail_n = sum(1 for _, j in all_jobs if j["state"] == "failed")
+                    new_n = sum(1 for f, _ in reports(q) if f == "new")
+                    log(q, f"RUN drained (done={done_n} failed={fail_n} new_reports={new_n})")
+                    return
             time.sleep(POLL_INTERVAL)
     finally:
         lock_fd.close()
@@ -772,23 +785,101 @@ def new_reports(q, seen):
             pass  # the coordinator moved the report at this moment
 
 
+EVENT_LOG_RE = re.compile(
+    r"JOB \S+ (done|ended|FULL|LIMIT|FAILED|STALLED|stopped|cannot start)|RUN (stopped|drained)"
+)
+
+
+def _load_events_cursor(path):
+    if not path or not os.path.exists(path):
+        return None
+    try:
+        raw = load(path)
+    except (ValueError, OSError):
+        return None
+    if not isinstance(raw, dict):
+        return None
+    return {
+        "mtimes": {str(k): int(v) for k, v in (raw.get("mtimes") or {}).items() if isinstance(v, int)},
+        "log_pos": int(raw.get("log_pos") or 0),
+        "log_inode": raw.get("log_inode"),
+    }
+
+
+def _save_events_cursor(path, seen, log_pos, log_inode):
+    if not path:
+        return
+    mtimes = {}
+    for p in seen:
+        try:
+            mtimes[p] = os.stat(p).st_mtime_ns
+        except OSError:
+            pass
+    save(path, {"mtimes": mtimes, "log_pos": log_pos, "log_inode": log_inode})
+
+
+def _resolve_events_cursor(a):
+    if getattr(a, "no_cursor", False):
+        return None
+    if getattr(a, "cursor", None):
+        return a.cursor
+    if getattr(a, "once", False):
+        return os.path.join(a.queue, "events.cursor")
+    return None
+
+
 def do_events(a):
     q = a.queue
-    seen = {p for f, p in reports(q) if f == "new"} if not a.all else set()
-    pos = os.path.getsize(os.path.join(q, "run.log")) if os.path.exists(os.path.join(q, "run.log")) else 0
-    while True:
-        for line in new_reports(q, seen):
-            print(line, flush=True)
+    once = bool(getattr(a, "once", False))
+    interval = float(getattr(a, "interval", 4.0) or 4.0)
+    cursor = _resolve_events_cursor(a)
+    log_path = os.path.join(q, "run.log")
+
+    cur = _load_events_cursor(cursor)
+    if cur is not None and not a.all:
+        seen = set()
+        for p, old_mtime in cur["mtimes"].items():
+            try:
+                if os.stat(p).st_mtime_ns == old_mtime:
+                    seen.add(p)
+            except OSError:
+                pass
+        pos = cur["log_pos"]
+        inode = cur["log_inode"]
+    else:
+        seen = {p for f, p in reports(q) if f == "new"} if not a.all else set()
         try:
-            with open(os.path.join(q, "run.log"), encoding="utf-8") as f:
+            st = os.stat(log_path)
+            pos, inode = st.st_size, st.st_ino
+        except OSError:
+            pos, inode = 0, None
+
+    while True:
+        lines = list(new_reports(q, seen))
+        try:
+            st = os.stat(log_path)
+            if inode is not None and (st.st_ino != inode or st.st_size < pos):
+                pos = 0
+            inode = st.st_ino
+            with open(log_path, encoding="utf-8") as f:
                 f.seek(pos)
                 for line in f:
-                    if re.search(r"JOB \S+ (done|ended|FULL|LIMIT|FAILED|STALLED|stopped|cannot start)|RUN stopped", line):
-                        print(line.strip()[:260], flush=True)
+                    if EVENT_LOG_RE.search(line):
+                        lines.append(line.strip()[:260])
                 pos = f.tell()
         except OSError:
             pass
-        time.sleep(4)
+
+        if lines:
+            for line in lines:
+                print(line, flush=True)
+            _save_events_cursor(cursor, seen, pos, inode)
+            if once:
+                return
+        elif cursor and not os.path.exists(cursor):
+            _save_events_cursor(cursor, seen, pos, inode)
+
+        time.sleep(interval)
 
 
 def do_status(a):
@@ -875,7 +966,12 @@ def main(argv=None):
     p["run"].add_argument("--jobs", type=int, default=16, help="readers at the same time")
     p["run"].add_argument("--gap", type=float, default=4, help="seconds between two starts")
     p["run"].add_argument("--stall", type=float, default=900, help="stop a reader that is quiet for this many seconds")
+    p["run"].add_argument("--drain", action="store_true", help="exit automatically once no todo or running jobs remain")
     p["events"].add_argument("--all", action="store_true", help="also print the reports that are in new/ now")
+    p["events"].add_argument("--once", action="store_true", help="exit as soon as one or more new events arrive")
+    p["events"].add_argument("--cursor", help="JSON file storing seen event state (default with --once: QUEUE/events.cursor)")
+    p["events"].add_argument("--no-cursor", action="store_true", help="do not read or write a cursor file")
+    p["events"].add_argument("--interval", type=float, default=4.0, help="poll interval in seconds (default: 4.0)")
     p["move"].add_argument("report", help="the start of its name, for example A01-01 or new/A01-01")
     p["move"].add_argument("folder", help=", ".join(FOLDERS))
     p["move"].add_argument("line", nargs="*", help="what happened, for the log of the report")

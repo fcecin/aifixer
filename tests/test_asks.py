@@ -61,7 +61,8 @@ class GuardTest(AsksTestCase):
 
     def test_refuses_a_directory_that_is_not_ignored_and_makes_nothing(self) -> None:
         self.dir = self.repo / "asks"
-        for args in (["add", "--id", "A1", "--title", "x"], ["serve", "--port", "0", "--no-open"], ["list"], ["events"]):
+        for args in (["add", "--id", "A1", "--title", "x"], ["serve", "--port", "0", "--no-open"],
+                     ["list"], ["status"], ["events"]):
             with self.subTest(mode=args[0]):
                 r = self.tool(*args)
                 self.assertEqual(r.code, 1)
@@ -464,6 +465,168 @@ class EventsTest(AsksTestCase):
         self.events(seen)
         self.tool("add", "--id", "A1", "--title", "New facts", "--again")
         self.assertEqual(self.events(seen), [])
+
+    def test_events_once_defaults_to_dir_cursor_and_no_cursor_disables_it(self) -> None:
+        self.add("A1")
+        self.add("A2")
+        self.change(state="answered", choice="fixed", answered="t1")
+        r1 = self.tool("events", "--once", "--interval", "0.02")
+        self.assertEqual((r1.code, r1.out.strip()), (0, "ANSWER A1 = fixed"))
+        self.assertTrue((self.dir / "events.cursor").is_file())
+
+        # Second --once without --cursor uses DIR/events.cursor and waits for A2 instead of replaying A1.
+        def answer_a2() -> None:
+            time.sleep(0.08)
+            asks.change(str(self.dir), "A2", lambda a: a.update(state="answered", choice="wontfix", answered="t2"))
+
+        t = threading.Thread(target=answer_a2)
+        t.start()
+        try:
+            r2 = self.tool("events", "--once", "--interval", "0.02")
+        finally:
+            t.join(5)
+        self.assertEqual((r2.code, r2.out.strip()), (0, "ANSWER A2 = wontfix"))
+
+        # --no-cursor replays unhandled answers without touching a cursor file.
+        (self.dir / "events.cursor").unlink()
+        r3 = self.tool("events", "--once", "--no-cursor", "--interval", "0.02")
+        self.assertEqual(r3.code, 0)
+        self.assertEqual(r3.out.splitlines(), ["ANSWER A1 = fixed", "ANSWER A2 = wontfix"])
+        self.assertFalse((self.dir / "events.cursor").exists())
+
+    def test_events_settle_coalesces_answers_and_wakes_immediately_on_note_or_open_zero(self) -> None:
+        self.add("A1")
+        self.add("A2")
+        self.add("A3")
+
+        # Coalesces two rapid answers while A3 remains open.
+        def click_two() -> None:
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A1", lambda a: a.update(state="answered", choice="fixed", answered="t1"))
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A2", lambda a: a.update(state="answered", choice="wontfix", answered="t2"))
+
+        t = threading.Thread(target=click_two)
+        t.start()
+        try:
+            r1 = self.tool("events", "--settle", "0.18", "--interval", "0.02")
+        finally:
+            t.join(5)
+        self.assertEqual(r1.code, 0)
+        self.assertEqual(r1.out.splitlines(), ["ANSWER A1 = fixed", "ANSWER A2 = wontfix"])
+
+        # Urgent NOTE bypasses a long --settle wait immediately.
+        self.add("A4")
+        def answer_then_note() -> None:
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A3", lambda a: a.update(state="answered", choice="fixed", answered="t3"))
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A4", lambda a: a["thread"].append({"who": "you", "at": "t4", "text": "clarify?"}))
+
+        t0 = time.monotonic()
+        t = threading.Thread(target=answer_then_note)
+        t.start()
+        try:
+            r2 = self.tool("events", "--settle", "5.0", "--interval", "0.02")
+        finally:
+            t.join(5)
+        self.assertLess(time.monotonic() - t0, 2.0)
+        self.assertEqual(r2.out.splitlines(), ["ANSWER A3 = fixed", "NOTE A4: clarify?"])
+
+        # Answering the final open card (open == 0) also bypasses --settle immediately.
+        def answer_last() -> None:
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A4", lambda a: a.update(state="answered", choice="fixed", answered="t5"))
+
+        t0 = time.monotonic()
+        t = threading.Thread(target=answer_last)
+        t.start()
+        try:
+            r3 = self.tool("events", "--settle", "5.0", "--interval", "0.02")
+        finally:
+            t.join(5)
+        self.assertLess(time.monotonic() - t0, 2.0)
+        self.assertEqual(r3.out.splitlines(), ["ANSWER A4 = fixed"])
+
+    def test_events_wait_all_interrupts_on_note_and_discuss_and_exits_on_open_zero(self) -> None:
+        self.add("A1")
+        self.add("A2")
+        self.add("A3")
+
+        # User answers A1 and posts a NOTE on A2 while A3 is still open -> immediate wakeup, never swallowed.
+        def answer_and_ask_note() -> None:
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A1", lambda a: a.update(state="answered", choice="fixed", answered="t1"))
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A2", lambda a: a["thread"].append({"who": "you", "at": "t2", "text": "what is this?"}))
+
+        t = threading.Thread(target=answer_and_ask_note)
+        t.start()
+        try:
+            r1 = self.tool("events", "--wait-all", "--interval", "0.02")
+        finally:
+            t.join(5)
+        self.assertEqual(r1.code, 0)
+        self.assertEqual(r1.out.splitlines(), [
+            "ANSWER A1 = fixed",
+            "NOTE A2: what is this?",
+            "STATUS open=2 answered=1 discuss=0 done=0 pending_notes=1",
+        ])
+
+        # Agent replies to A2, re-arms --wait-all; user marks A2 discuss while A3 is still open -> immediate wakeup.
+        self.assertEqual(self.tool("reply", "--id", "A2", "Explanation.").code, 0)
+        def click_discuss() -> None:
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A2", lambda a: a.update(state="discuss", choice="discuss", answered="t3", note="talk"))
+
+        t = threading.Thread(target=click_discuss)
+        t.start()
+        try:
+            r2 = self.tool("events", "--wait-all", "--interval", "0.02")
+        finally:
+            t.join(5)
+        self.assertEqual(r2.out.splitlines(), [
+            "DISCUSS A2: talk",
+            "STATUS open=1 answered=1 discuss=1 done=0 pending_notes=0",
+        ])
+
+        # User answers the last open card A3 -> open == 0 -> clean exit with STATUS.
+        def answer_a3() -> None:
+            time.sleep(0.04)
+            asks.change(str(self.dir), "A3", lambda a: a.update(state="answered", choice="wontfix", answered="t4"))
+
+        t = threading.Thread(target=answer_a3)
+        t.start()
+        try:
+            r3 = self.tool("events", "--wait-all", "--interval", "0.02")
+        finally:
+            t.join(5)
+        self.assertEqual(r3.out.splitlines(), [
+            "ANSWER A3 = wontfix",
+            "STATUS open=0 answered=2 discuss=1 done=0 pending_notes=0",
+        ])
+
+        # Calling --wait-all when open is already 0 returns immediately with STATUS instead of hanging.
+        r4 = self.tool("events", "--wait-all", "--interval", "0.02")
+        self.assertEqual(r4.out.splitlines(), ["STATUS open=0 answered=2 discuss=1 done=0 pending_notes=0"])
+
+    def test_status_reports_counts_open_discuss_and_unanswered_notes(self) -> None:
+        self.add("A1")
+        self.add("A2")
+        self.add("A3")
+        asks.change(str(self.dir), "A1", lambda a: a.update(state="answered", choice="fixed", answered="t1"))
+        asks.change(str(self.dir), "A2", lambda a: a["thread"].append({"who": "you", "at": "t2", "text": "question"}))
+        self.tool("done", "--id", "A3", "--choice", "fixed", "Done.")
+        r = self.tool("status")
+        self.assertEqual(r.code, 0)
+        lines = r.out.splitlines()
+        self.assertEqual(lines[0], "STATUS open=1 answered=1 discuss=0 done=1 pending_notes=1")
+        self.assertIn("A2", lines[1])
+        self.assertIn("1 unanswered note", lines[1])
+        self.tool("reply", "--id", "A2", "Answered.")
+        r2 = self.tool("status")
+        self.assertEqual(r2.out.splitlines()[0], "STATUS open=1 answered=1 discuss=0 done=1 pending_notes=0")
+        self.assertNotIn("unanswered note", r2.out)
 
 
 class PopperTest(AsksTestCase):

@@ -41,11 +41,13 @@ sed "s/@ID@/A01/g" "$Q/BRIEF.md" > "$Q/prompts/A01-1.md"
 $B add --queue "$Q" --id A01 --cwd "$TREE" \
        --prompt "$Q/prompts/A01-1.md" --prompt "$Q/prompts/PASS2.md"
 
-# 5. Start the readers in a background shell. `touch "$Q/stop"` lets them end and stops the runner.
-$B run --queue "$Q" --jobs 16
+# 5. Start the readers in a background shell.
+#    `--drain` exits automatically once all queued jobs finish (no `stop` file or shell loop).
+#    Without `--drain`, the runner stays alive until `touch "$Q/stop"`.
+$B run --queue "$Q" --jobs 16 --drain
 
 # 6. Watch and triage.
-$B events --queue "$Q"          # one line for each new report and each end of a job
+$B events --queue "$Q" --once   # wakes on the next new report or job end (auto-persists $Q/events.cursor)
 $B status --queue "$Q"
 $B move   --queue "$Q" A01-01 fixed --commit abc1234 "The test failed before the fix."
 $B index  --queue "$Q"          # writes QUEUE.md
@@ -64,6 +66,10 @@ $B snapshot clean --repo "$REPO" --tree "$TREE"
   slice again, add a job with a new id.
 - One `claude` reader uses about 200 MB of memory, so `--jobs 16` uses about 3 GB.
 - Delete `stop` before you start the runner again.
+- Use `run --drain` to run a batch to completion and `events --once` (which auto-persists
+  `"$Q/events.cursor"`; override with `--cursor FILE`, disable with `--no-cursor`) for
+  reactive report wakeups. **Never improvise bash/Python `while ... sleep ... touch stop`
+  polling loops** around `bughunt.py`.
 - After you restart `events`, `--all` also shows the reports that wait in `new/`.
 
 ## Runs without a person
@@ -128,9 +134,16 @@ without a wait.
 ## Templates
 
 `init` copies `templates/` into the queue and fills in the project, the paths and the commit.
-`BRIEF.md` has the rules for a reader, and `QUEUE_README.md` explains the queue. `PASS2.md`
-and `LEADS.md` are the prompts for the later passes. `DECIDED.md` and `QUEUED.md` list what
-the readers must not file.
+`BRIEF.md` has the rules for a line-by-line bug reader, and `QUEUE_README.md` explains the
+queue. `PASS2.md` and `LEADS.md` are the prompts for the later passes. `DECIDED.md` and
+`QUEUED.md` list what the readers must not file.
+
+For premise and architectural audits (see `skills/premise-audit/SKILL.md`), `init` also
+copies `THESIS.md` plus three specialized scanner briefs — `PREMISE_THEORIST.md` (primitive
+minimality and verb audit), `PREMISE_SRE_CONSUMER.md` (real-consumer and operational SRE
+audit), and `PREMISE_COMPLEXITY_BENCH.md` (asymptotic guarantees, memory density, and
+benchmark honesty). You can run those scanners alongside classic `BRIEF.md` slices in the
+same queue and route any breaking scope cuts to [`asks.py`](../asks/README.md).
 
 ## Tests
 

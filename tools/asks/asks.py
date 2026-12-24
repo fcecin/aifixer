@@ -5,11 +5,12 @@
                  [--pick KEY] [--commit HASH] [--repo REPO] [--report FILE] [--patch FILE] [--again]
   asks.py serve  --dir D [--repo REPO] [--port 8765] [--title TITLE] [--agent-name NAME] [--no-open]
                                             the page, on 127.0.0.1 only
-  asks.py events --dir D [--once] [--cursor FILE] [--interval 1]
+  asks.py events --dir D [--once] [--wait-all] [--settle SEC] [--cursor FILE | --no-cursor] [--interval 1]
                                             print one line for each answer, discuss, or note
   asks.py reply  --dir D --id ID TEXT       answer a note of the user
   asks.py done   --dir D --id ID TEXT       the answer is carried out, TEXT is what was done
   asks.py list   --dir D
+  asks.py status --dir D                    counts plus open, discuss, and unanswered-note asks
 
 With no --option an ask has the four trays of a bug: fixed, notabug, wontfix, deferred.
 The browser opens when an ask comes and no page is open.
@@ -435,6 +436,33 @@ def new_events(items, seen, everything=False):
             yield f"UNDONE {k['id']}"
 
 
+def pending_notes(k):
+    """Count user notes posted after the latest agent reply."""
+    thread = k.get("thread", [])
+    replied = max((i for i, t in enumerate(thread) if t["who"] == "me"), default=-1)
+    return sum(t["who"] == "you" for t in thread[replied + 1:])
+
+
+def board_counts(items):
+    counts = {"open": 0, "answered": 0, "discuss": 0, "done": 0, "pending_notes": 0}
+    for k in items:
+        state = k.get("state", "open")
+        if state in counts:
+            counts[state] += 1
+        counts["pending_notes"] += pending_notes(k)
+    return counts
+
+
+def status_line(items):
+    c = board_counts(items)
+    return (f"STATUS open={c['open']} answered={c['answered']} discuss={c['discuss']} "
+            f"done={c['done']} pending_notes={c['pending_notes']}")
+
+
+def is_urgent(lines):
+    return any(line.startswith(("NOTE ", "DISCUSS ")) for line in lines)
+
+
 def load_cursor(path):
     if not path or not os.path.exists(path):
         return {}
@@ -453,18 +481,46 @@ def save_cursor(path, seen):
     save(path, {k: list(v) for k, v in seen.items()})
 
 
+def resolve_cursor(a):
+    if getattr(a, "no_cursor", False):
+        return None
+    if a.cursor:
+        return a.cursor
+    if a.once or getattr(a, "wait_all", False) or getattr(a, "settle", 0) > 0:
+        return os.path.join(a.dir, "events.cursor")
+    return None
+
+
 def do_events(a):
-    seen = load_cursor(a.cursor)
+    wait_all = bool(getattr(a, "wait_all", False))
+    settle = max(0.0, float(getattr(a, "settle", 0.0) or 0.0))
+    once = bool(a.once or settle > 0)
+    cursor = resolve_cursor(a)
+    seen = load_cursor(cursor)
+    last_event_at = None
     while True:
-        lines = list(new_events(asks(a.dir), seen, a.all))
+        items = asks(a.dir)
+        lines = list(new_events(items, seen, a.all))
         if lines:
             for line in lines:
                 print(line, flush=True)
-            save_cursor(a.cursor, seen)
-            if a.once:
+            save_cursor(cursor, seen)
+            last_event_at = time.monotonic()
+        elif cursor and not os.path.exists(cursor):
+            save_cursor(cursor, seen)
+
+        open_count = sum(1 for k in items if k.get("state") == "open")
+
+        if wait_all:
+            if is_urgent(lines) or (items and open_count == 0):
+                print(status_line(items), flush=True)
                 return
-        elif a.cursor and not os.path.exists(a.cursor):
-            save_cursor(a.cursor, seen)
+        elif once and last_event_at is not None:
+            if is_urgent(lines) or open_count == 0 or settle <= 0:
+                return
+            if time.monotonic() - last_event_at >= settle:
+                return
+
         time.sleep(a.interval)
 
 
@@ -487,10 +543,20 @@ def do_list(a):
         print(f"{k['id']:<14} {k['state']:<9} {k.get('choice') or '-':<9} {k['title'][:100]}")
 
 
+def do_status(a):
+    items = asks(a.dir)
+    print(status_line(items))
+    for k in items:
+        notes = pending_notes(k)
+        if k.get("state") in ("open", "discuss") or notes:
+            tag = f" ({notes} unanswered note{'s' if notes != 1 else ''})" if notes else ""
+            print(f"  {k['id']:<14} {k['state']:<9} {k['title'][:90]}{tag}")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="mode", required=True)
-    p = {m: sub.add_parser(m) for m in ("add", "serve", "events", "reply", "done", "list")}
+    p = {m: sub.add_parser(m) for m in ("add", "serve", "events", "reply", "done", "list", "status")}
     for x in p.values():
         x.add_argument("--dir", required=True, help="the directory of the asks")
         x.add_argument("--allow-tracked", action="store_true",
@@ -514,7 +580,12 @@ def main(argv=None):
     p["serve"].add_argument("--no-open", action="store_true", help="do not open the browser")
     p["events"].add_argument("--all", action="store_true", help="also print the old notes and answers")
     p["events"].add_argument("--once", action="store_true", help="exit as soon as one or more new events arrive")
-    p["events"].add_argument("--cursor", help="JSON file storing seen event state across --once runs")
+    p["events"].add_argument("--wait-all", action="store_true",
+                             help="wait until no asks remain open, exiting immediately on any NOTE or DISCUSS")
+    p["events"].add_argument("--settle", type=float, default=0.0, metavar="SEC",
+                             help="coalesce consecutive answers for SEC quiet seconds (implies --once; 0s wait on NOTE/DISCUSS or open=0)")
+    p["events"].add_argument("--cursor", help="JSON file storing seen event state (default with --once/--wait-all: DIR/events.cursor)")
+    p["events"].add_argument("--no-cursor", action="store_true", help="do not read or write a cursor file")
     p["events"].add_argument("--interval", type=float, default=1.0, help="poll interval in seconds (default: 1.0)")
     p["done"].add_argument("--choice", metavar="KEY", help="record this option as the ruling")
     for m in ("reply", "done"):
@@ -525,7 +596,8 @@ def main(argv=None):
         gitguard.require_private(a.dir, "asks directory", "local/asks", allow_tracked=a.allow_tracked)
     os.makedirs(a.dir, exist_ok=True)
     try:
-        {"add": do_add, "serve": do_serve, "events": do_events, "reply": do_reply, "done": do_done, "list": do_list}[a.mode](a)
+        {"add": do_add, "serve": do_serve, "events": do_events, "reply": do_reply,
+         "done": do_done, "list": do_list, "status": do_status}[a.mode](a)
     except ValueError as e:
         sys.exit(str(e))
 

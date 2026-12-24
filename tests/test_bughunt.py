@@ -841,6 +841,34 @@ class RunnerTest(ToolTestCase):
             os.utime(progress, (9000, 9000))
             self.assertEqual(bughunt.last_activity(str(self.q), {"j": j, "started_at": 5000}), 9000)
 
+    def test_run_drain_exits_cleanly_when_all_jobs_finish_without_stop_file(self) -> None:
+        self.fake_cli("claude", 'if n == 0:\n    say("assistant"); sys.exit(1)\n' + ANSWER)
+        p1 = self.add("A01", "first", "second")
+        p2 = self.add("A02", "only")
+        sleep = time.sleep
+        with mock.patch.object(time, "sleep", lambda _s: sleep(0.01)), \
+                mock.patch.object(bughunt, "RETRY_PAUSE", 0.02):
+            r = run_main(bughunt.main, "run", "--queue", self.q, "--jobs", "2", "--gap", "0", "--drain")
+        self.assertEqual(r.code, 0, r.err)
+        self.assertFalse((self.q / "stop").exists())
+        self.assertEqual([bughunt.load(p)["state"] for p in (p1, p2)], ["done", "done"])
+        self.assertIn("RUN drained (done=2 failed=0 new_reports=0)", r.out)
+        self.assertIn("RUN drained (done=2 failed=0 new_reports=0)", (self.q / "run.log").read_text(encoding="utf-8"))
+
+    def test_run_drain_waits_through_rate_limit_pause_and_reports_failed_jobs(self) -> None:
+        self.fake_cli("claude", 'if n == 0:\n    say("rate_limit_event", rate_limit_info=dict(status="rejected", resetsAt=time.time() + 1))\n    sys.exit(1)\n' + ANSWER)
+        self.fake_cli("codex", 'sys.exit("ERROR: boom")')
+        p_ok = self.add("A01", cli="claude")
+        p_fail = self.add("C01", cli="codex")
+        sleep = time.sleep
+        with mock.patch.object(time, "sleep", lambda _s: sleep(0.01)), \
+                mock.patch.object(bughunt, "RETRY_PAUSE", 0.02), \
+                mock.patch.object(bughunt, "limit_wait_seconds", return_value=(0.03, None)):
+            r = run_main(bughunt.main, "run", "--queue", self.q, "--jobs", "2", "--gap", "0", "--drain")
+        self.assertEqual(r.code, 0, r.err)
+        self.assertEqual((bughunt.load(p_ok)["state"], bughunt.load(p_fail)["state"]), ("done", "failed"))
+        self.assertIn("RUN drained (done=1 failed=1 new_reports=0)", r.out)
+
 
 class EventsTest(ToolTestCase):
     def setUp(self) -> None:
@@ -910,6 +938,39 @@ class EventsTest(ToolTestCase):
         path = self.q / "new" / "A01-01-x.md"
         path.write_text(brief.split("```\n")[1], encoding="utf-8")
         self.assertEqual(sorted(bughunt.head(str(path))), ["confidence", "kind", "read-at", "severity", "title", "where"])
+
+    def test_events_once_persists_cursor_for_reports_and_run_log(self) -> None:
+        self.report("A01-01-old.md", "Old")
+        bughunt.log(str(self.q), "JOB A00 done")
+
+        def trigger_first() -> None:
+            time.sleep(0.05)
+            self.report("A01-02-new.md", "New finding")
+
+        t = threading.Thread(target=trigger_first)
+        t.start()
+        try:
+            r1 = run_main(bughunt.main, "events", "--queue", self.q, "--once", "--interval", "0.02")
+        finally:
+            t.join(5)
+        self.assertEqual(r1.code, 0, r1.err)
+        self.assertEqual(r1.out.splitlines(), ["REPORT A01-02-new.md [high/fix] New finding"])
+        self.assertTrue((self.q / "events.cursor").is_file())
+
+        # Event occurring between --once runs is delivered immediately without replaying old events.
+        with (self.q / "run.log").open("a", encoding="utf-8") as f:
+            f.write("2026-01-02 03:04:05 RUN drained (done=1 failed=0 new_reports=2)\n")
+        r2 = run_main(bughunt.main, "events", "--queue", self.q, "--once", "--interval", "0.02")
+        self.assertEqual(r2.code, 0, r2.err)
+        self.assertEqual(r2.out.splitlines(), ["2026-01-02 03:04:05 RUN drained (done=1 failed=0 new_reports=2)"])
+
+        # Rewriting a moved report with a newer mtime surfaces it again across --once runs.
+        moved = self.q / "new" / "A01-02-new.md"
+        moved.rename(self.q / "doing" / "A01-02-new.md")
+        self.report("A01-02-new.md", "Second finding", age=20)
+        r3 = run_main(bughunt.main, "events", "--queue", self.q, "--once", "--interval", "0.02")
+        self.assertEqual(r3.code, 0, r3.err)
+        self.assertEqual(r3.out.splitlines(), ["REPORT A01-02-new.md [high/fix] Second finding"])
 
 
 if __name__ == "__main__":
