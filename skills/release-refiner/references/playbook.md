@@ -227,7 +227,7 @@ coordination folder (e.g., `local/`).
 | **`turbo`** | `6–8` | `2–3` | **`1` (always)** | Large codebases — overlap active wave edits with next-wave blueprints & deep bug hunts |
 | **`max` / custom `N`** | `8–12+` (up to `N`) | Up to clean disjoint slice count | **`1` (always)** | Abundant/burst AI credit windows where wall-clock speed dominates and host load must stay quiet |
 
-### Five Hard Parallelism Invariants
+### Six Hard Parallelism Invariants
 
 1. **Single local build lock (`1`):** Only the coordinator executes test suites,
    sanitizers, cross-OS matrices, packaging checks, and git commits (using a
@@ -253,6 +253,23 @@ coordination folder (e.g., `local/`).
    model families when available (doubling both signal diversity and upstream
    rate-limit headroom). On upstream throttling (`429` / quota cap), step the
    knob down gracefully instead of tight-looping retries.
+6. **Worker heartbeat file + verification stopping line (anti-perfectionism):**
+   Headless one-shot CLI workers (`claude -p`, `codex exec`) hold stdout until
+   exit, so a worker that finishes its task and spirals into unrequested
+   perfectionism (compiling unrelated bundles, launching multi-copy baseline
+   A/B farms to investigate pre-existing flakes, or stacking parallel builds)
+   looks indistinguishable from normal execution. Every worker brief MUST
+   specify:
+   - a dedicated **heartbeat file** (e.g., `local/workers/<name>.log`) where
+     the worker appends one timestamped line (`<ISO-8601> | <phase> | <action>`)
+     at every phase transition and before/after each slow command (cold
+     auditors still never read `local/`), and
+   - an explicit **verification stopping line** listing the exact required
+     checks and banning unrequested baseline farms, unrelated targets, or
+     chasing pre-existing flakes (record them concisely and exit).
+   Read the heartbeat file on check-ins and stop/re-scope any worker that
+   drifts off the rails — without abandoning the outer cold-review convergence
+   loop.
 
 ### Queue Tools (`tools/`)
 

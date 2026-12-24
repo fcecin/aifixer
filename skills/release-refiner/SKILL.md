@@ -80,7 +80,15 @@ timing flakiness. Decouple AI concurrency from local machine load:
   thinkers, `2–3` disjoint editors), or `max` / custom `N` (`8–12+` thinkers,
   up to `N` disjoint editors) — while keeping the local build lock fixed at
   `1`. See [playbook](references/playbook.md) for the full knob table,
-  five safety invariants, and per-phase fan-out map.
+  six safety invariants, and per-phase fan-out map.
+- **Worker heartbeat file & verification stopping line:** Headless CLI workers
+  (`claude -p`, `codex exec`) buffer stdout until exit, so every worker brief
+  MUST name a dedicated heartbeat log (e.g. `local/workers/<name>.log`) where
+  the worker appends a 1-line timestamped progress entry at each phase and
+  before/after any command, plus an explicit **stopping line** forbidding
+  unrequested baseline A/B farms, out-of-scope builds, or chasing unrelated
+  pre-existing flakes. When a worker drifts past its stopping line, stop and
+  re-scope it while keeping the outer cold-review convergence loop intact.
 - **Sliced bug hunts at scale:** When one soundness pass is too small for the
   codebase, run `tools/bughunt/bughunt.py`
   ([guide](../../tools/bughunt/README.md)). `--jobs N --drain` runs headless
