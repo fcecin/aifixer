@@ -275,6 +275,31 @@ class ProsebenchUnitTest(unittest.TestCase):
                 self.assertEqual(ev_proc5.returncode, 0, err5)
                 self.assertIn("NEW h-001 | quote=The old phrase. | Tighten this opening.", out5)
 
+                # Double /api/voice/start (e.g. rapid F2 repeat) must NEVER deadlock!
+                c_s1, _, _ = http_req(
+                    url + "api/voice/start",
+                    method="POST",
+                    headers={"Content-Type": "application/json", "X-Prosebench": "1"},
+                    body={},
+                )
+                c_s2, _, _ = http_req(
+                    url + "api/voice/start",
+                    method="POST",
+                    headers={"Content-Type": "application/json", "X-Prosebench": "1"},
+                    body={},
+                )
+                self.assertEqual(c_s1, 200)
+                self.assertEqual(c_s2, 200)
+                c_st, _, _ = http_req(url + "api/state")
+                self.assertEqual(c_st, 200)
+                c_stop, _, _ = http_req(
+                    url + "api/voice/stop",
+                    method="POST",
+                    headers={"Content-Type": "application/json", "X-Prosebench": "1"},
+                    body={},
+                )
+                self.assertEqual(c_stop, 200)
+
                 # Agent upgrades human-filed h-001 with --again -> preserves origin & thread.
                 up = run_cli(
                     "propose", "--dir", str(d), "--id", "h-001", "--scale", "micro",

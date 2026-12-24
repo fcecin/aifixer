@@ -14,6 +14,7 @@
   let activeId = null;
   let splitMode = false;
   let voiceLive = false;
+  let voiceBusy = false;
   let browserRec = null;
   let es = null;
   let toastTimer = null;
@@ -107,6 +108,7 @@
       doc.addEventListener("mouseup", capture);
       doc.addEventListener("keyup", capture);
       doc.addEventListener("keydown", ev => {
+        if (ev.repeat) return;
         if (ev.key === "F2") {
           ev.preventDefault();
           toggleVoice().catch(e => toast(e.message));
@@ -441,14 +443,20 @@
   }
 
   async function toggleVoice() {
+    if (voiceBusy) return;
     if (browserRec) {
       toggleBrowserFallback();
       return;
     }
     if (state.voice && state.voice.available) {
-      const res = await api(voiceLive ? "/api/voice/stop" : "/api/voice/start", {});
-      state.voice = res.voice;
-      updateVoiceUI(state.voice);
+      voiceBusy = true;
+      try {
+        const res = await api(voiceLive ? "/api/voice/stop" : "/api/voice/start", {});
+        state.voice = res.voice;
+        updateVoiceUI(state.voice);
+      } finally {
+        voiceBusy = false;
+      }
       return;
     }
     if (toggleBrowserFallback()) return;
@@ -529,6 +537,7 @@
   });
 
   window.addEventListener("keydown", ev => {
+    if (ev.repeat) return;
     const inInput = ev.target && (ev.target.tagName === "TEXTAREA" || ev.target.tagName === "INPUT");
     if (ev.key === "F2") {
       ev.preventDefault();

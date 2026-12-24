@@ -227,7 +227,7 @@ class VoiceManager:
 
     def __init__(self, args: argparse.Namespace) -> None:
         self.args = args
-        self.lock = threading.Lock()
+        self.lock = threading.RLock()
         self.proc: subprocess.Popen | None = None
         self.state = "idle"
         self.engine = "none"
@@ -241,19 +241,22 @@ class VoiceManager:
         else:
             self.stt_python, self.stt_note = probe_stt_python(args.stt_python or "")
 
+    def _info_locked(self) -> dict:
+        return {
+            "available": bool(self.stt_python),
+            "note": self.stt_note,
+            "state": self.state,
+            "engine": self.engine,
+            "model": self.args.model,
+            "max_chunk_sec": self.args.max_chunk_sec,
+            "error": self.error,
+            "chunk_count": self.chunk_count,
+            "last_chunk_ms": self.last_chunk_ms,
+        }
+
     def info(self) -> dict:
         with self.lock:
-            return {
-                "available": bool(self.stt_python),
-                "note": self.stt_note,
-                "state": self.state,
-                "engine": self.engine,
-                "model": self.args.model,
-                "max_chunk_sec": self.args.max_chunk_sec,
-                "error": self.error,
-                "chunk_count": self.chunk_count,
-                "last_chunk_ms": self.last_chunk_ms,
-            }
+            return self._info_locked()
 
     def subscribe(self) -> queue.Queue[dict]:
         q: queue.Queue[dict] = queue.Queue(maxsize=128)
@@ -284,11 +287,11 @@ class VoiceManager:
     def start(self) -> dict:
         with self.lock:
             if self.proc and self.proc.poll() is None:
-                return self.info()
+                return self._info_locked()
             if not self.stt_python:
                 self.state = "unavailable"
                 self.error = self.stt_note
-                return self.info()
+                return self._info_locked()
             worker_path = os.path.join(HERE, "stt_worker.py")
             cmd = [
                 self.stt_python,
@@ -319,9 +322,26 @@ class VoiceManager:
                 bufsize=1,
             )
             proc = self.proc
+            snap = self._info_locked()
+        threading.Thread(target=self._drain_stderr, args=(proc,), daemon=True).start()
         threading.Thread(target=self._pump, args=(proc,), daemon=True).start()
         self._broadcast({"type": "status", "state": "starting"})
-        return self.info()
+        return snap
+
+    def _drain_stderr(self, proc: subprocess.Popen) -> None:
+        assert proc.stderr is not None
+        tail = ""
+        try:
+            for line in proc.stderr:
+                s = line.strip()
+                if s:
+                    tail = s
+        except OSError:
+            return
+        if tail:
+            with self.lock:
+                if proc.poll() not in (None, 0) and not self.error:
+                    self.error = tail[:240]
 
     def _pump(self, proc: subprocess.Popen) -> None:
         assert proc.stdout is not None
