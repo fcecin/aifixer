@@ -645,6 +645,17 @@ h1 { font-size: 1.65rem; }
   cursor: pointer;
 }
 
+.live-partial {
+  padding: 0.36rem 0.7rem;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px dashed var(--accent);
+  color: var(--ink);
+  font-size: 0.9rem;
+  font-style: italic;
+  line-height: 1.4;
+}
+
 #transcript {
   width: 100%;
   min-height: 76px;

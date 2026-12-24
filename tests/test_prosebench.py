@@ -47,6 +47,10 @@ class ProsebenchUnitTest(unittest.TestCase):
         self.assertIn(("del", "quietly"), tags)
         self.assertIn(("ins", "hard."), tags)
 
+        import stt_worker as sw  # noqa: E402
+        self.assertEqual(sw.clean_stream_case("SO I'M NOT SURE I LIKE IT"), "So I'm not sure I like it")
+        self.assertEqual(sw.clean_stream_case("Already Mixed Case"), "Already Mixed Case")
+
         # Deterministic Prose X-Ray catches close word echoes, long sentences, clichés, and spelled-out numbers.
         sample = (
             "The system quietly monitors the system seam in twenty-four-byte chunks.\n\n"

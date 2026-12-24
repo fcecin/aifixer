@@ -195,8 +195,8 @@ def parse_variants(raw_variants: list[str] | None) -> list[dict]:
     return out
 
 
-def probe_stt_python(explicit: str) -> tuple[str | None, str]:
-    """Return (python_executable, reason) that can import faster_whisper, or (None, reason)."""
+def probe_stt_python(explicit: str, sherpa_dir: str = "") -> tuple[str | None, str]:
+    """Return (python_executable, engine_name) for sherpa_onnx or faster_whisper."""
     candidates = []
     if explicit:
         candidates.append(explicit)
@@ -206,20 +206,24 @@ def probe_stt_python(explicit: str) -> tuple[str | None, str]:
     if sys.executable not in candidates:
         candidates.append(sys.executable)
 
+    has_sherpa_dir = bool(sherpa_dir and os.path.isdir(sherpa_dir))
     for py in candidates:
         if not py or not os.path.exists(py):
             continue
+        if has_sherpa_dir:
+            try:
+                r = subprocess.run([py, "-c", "import sherpa_onnx"], capture_output=True, timeout=6)
+                if r.returncode == 0:
+                    return py, "sherpa-onnx"
+            except (OSError, subprocess.SubprocessError):
+                pass
         try:
-            r = subprocess.run(
-                [py, "-c", "import faster_whisper"],
-                capture_output=True,
-                timeout=6,
-            )
+            r = subprocess.run([py, "-c", "import faster_whisper"], capture_output=True, timeout=6)
             if r.returncode == 0:
                 return py, "faster-whisper"
         except (OSError, subprocess.SubprocessError):
             continue
-    return None, "faster-whisper not installed in active python (set --stt-python or use browser mic)"
+    return None, "no local STT engine installed (set --stt-python or use browser mic)"
 
 
 class VoiceManager:
@@ -239,7 +243,10 @@ class VoiceManager:
             self.stt_python: str | None = sys.executable
             self.stt_note = "mock"
         else:
-            self.stt_python, self.stt_note = probe_stt_python(args.stt_python or "")
+            self.stt_python, self.stt_note = probe_stt_python(
+                args.stt_python or "",
+                getattr(args, "sherpa_dir", "") or "",
+            )
 
     def _info_locked(self) -> dict:
         return {
@@ -297,10 +304,13 @@ class VoiceManager:
                 self.stt_python,
                 "-u",
                 worker_path,
+                "--engine", getattr(self.args, "engine", "auto"),
                 "--model", self.args.model,
                 "--max-chunk-sec", str(self.args.max_chunk_sec),
                 "--hang-ms", str(self.args.hang_ms),
             ]
+            if getattr(self.args, "sherpa_dir", ""):
+                cmd += ["--sherpa-dir", self.args.sherpa_dir]
             if self.args.lang:
                 cmd += ["--lang", self.args.lang]
             if self.args.cpu_threads:
@@ -367,6 +377,9 @@ class VoiceManager:
                 elif mtype == "chunk":
                     self.chunk_count += 1
                     self.last_chunk_ms = int(msg.get("decode_ms") or 0)
+                elif mtype == "partial":
+                    if msg.get("decode_ms"):
+                        self.last_chunk_ms = int(msg.get("decode_ms") or 0)
                 elif mtype == "error":
                     self.error = str(msg.get("message") or "voice error")
                     self.state = "error"
@@ -1233,11 +1246,13 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--preview", default="", help="Optional HTML or Markdown file to live-preview inside the workbench")
     p_serve.add_argument("--port", type=int, default=8775)
     p_serve.add_argument("--title", default="")
-    p_serve.add_argument("--model", default=os.environ.get("PROSEBENCH_MODEL", "small"))
+    p_serve.add_argument("--engine", choices=("auto", "sherpa", "whisper"), default=os.environ.get("PROSEBENCH_ENGINE", "auto"))
+    p_serve.add_argument("--sherpa-dir", default=os.environ.get("PROSEBENCH_SHERPA_DIR", ""), help="Path to sherpa-onnx streaming transducer model dir")
+    p_serve.add_argument("--model", default=os.environ.get("PROSEBENCH_MODEL", "tiny.en"))
     p_serve.add_argument("--lang", default=os.environ.get("PROSEBENCH_LANG", ""))
     p_serve.add_argument("--cpu-threads", type=int, default=0)
-    p_serve.add_argument("--max-chunk-sec", type=float, default=7.5)
-    p_serve.add_argument("--hang-ms", type=int, default=550)
+    p_serve.add_argument("--max-chunk-sec", type=float, default=4.0)
+    p_serve.add_argument("--hang-ms", type=int, default=450)
     p_serve.add_argument("--stt-python", default="", help="Python binary containing faster_whisper")
     p_serve.add_argument("--capture-cmd", default="", help="Override PCM capture command")
     p_serve.add_argument("--mock-stt", action="store_true", help="Use deterministic mock STT decoder")

@@ -19,6 +19,7 @@
   let es = null;
   let toastTimer = null;
   let quotedText = "";
+  let livePartial = "";
   let loadedPreviewMtime = null;
   let pendingScrollY = null;
 
@@ -40,7 +41,28 @@
     return data;
   }
 
+  function setLivePartial(text) {
+    livePartial = (text || "").trim();
+    const el = $("live-partial");
+    if (livePartial) {
+      el.hidden = false;
+      el.textContent = `● ${livePartial}`;
+    } else {
+      el.hidden = true;
+      el.textContent = "";
+    }
+  }
+
+  function consumeTranscript() {
+    const base = $("transcript").value.trim();
+    const full = base && livePartial ? `${base} ${livePartial}` : (base || livePartial);
+    $("transcript").value = "";
+    setLivePartial("");
+    return full.trim();
+  }
+
   function appendTranscript(chunkText) {
+    setLivePartial("");
     const t = $("transcript");
     const cur = t.value.trim();
     t.value = cur ? `${cur} ${chunkText}` : chunkText;
@@ -377,14 +399,16 @@
     $("mic-btn").classList.toggle("live", live);
     $("mic-label").textContent = live ? "Stop Voice (F2)" : "Start Voice (F2)";
     if (v.state === "listening" || v.state === "ready") {
-      const ms = v.last_chunk_ms ? ` · last chunk ${v.last_chunk_ms} ms` : "";
-      $("voice-stat").textContent = `Listening · O(1) local STT (${v.model || "whisper"})${ms}`;
+      const ms = v.last_chunk_ms ? ` · ${v.last_chunk_ms} ms` : "";
+      const eng = v.engine === "sherpa-onnx" ? "live streaming" : (v.model || "whisper");
+      $("voice-stat").textContent = `Listening (${eng})${ms}`;
     } else if (v.state === "starting" || v.state === "loading") {
-      $("voice-stat").textContent = "Loading local whisper model...";
+      $("voice-stat").textContent = "Starting local voice engine...";
     } else if (v.error) {
       $("voice-stat").textContent = v.error;
     } else if (v.available) {
-      $("voice-stat").textContent = `O(1) stateless STT ready (${v.model || "whisper"})`;
+      const eng = v.note === "sherpa-onnx" ? "live streaming ready" : `${v.model || "whisper"} ready`;
+      $("voice-stat").textContent = `O(1) local STT (${eng})`;
     } else {
       $("voice-stat").textContent = "Type or use browser mic fallback";
     }
@@ -404,6 +428,12 @@
         } else if (msg.type === "level") {
           const pct = Math.min(100, Math.round((msg.rms || 0) / 28));
           $("meter-fill").style.width = `${pct}%`;
+        } else if (msg.type === "partial") {
+          setLivePartial(msg.text || "");
+          if (msg.decode_ms) {
+            state.voice.last_chunk_ms = msg.decode_ms;
+            updateVoiceUI(state.voice);
+          }
         } else if (msg.type === "chunk" && msg.text) {
           appendTranscript(msg.text);
           state.voice.last_chunk_ms = msg.decode_ms || 0;
@@ -475,9 +505,8 @@
     const p = currentProposal();
     if (!p) return;
     const prevIdx = state.proposals.findIndex(x => x.id === p.id);
-    const note = $("transcript").value.trim();
+    const note = consumeTranscript();
     await api("/api/decide", { id: p.id, choice, note });
-    $("transcript").value = "";
     toast(`Recorded: ${choice} (${p.id})`);
     await refresh();
     const after = state.proposals.slice(prevIdx + 1).find(x => x.state === "open");
@@ -491,10 +520,9 @@
   }
 
   async function fileNewItem() {
-    const text = $("transcript").value.trim();
+    const text = consumeTranscript();
     if (!text && !quotedText) return toast("Highlight text in the document or speak/type a note first.");
     const res = await api("/api/new", { text, quote: quotedText });
-    $("transcript").value = "";
     setQuote("");
     const pid = res.proposal ? res.proposal.id : "item";
     toast(`Filed new item (${pid})`);
@@ -502,12 +530,11 @@
   }
 
   async function sendInstruction() {
-    const text = $("transcript").value.trim();
+    const text = consumeTranscript();
     if (!text && !quotedText) return toast("Speak or type a note first.");
     const p = currentProposal();
     const id = p ? p.id : "global";
     await api("/api/instruct", { id, text, quote: quotedText });
-    $("transcript").value = "";
     setQuote("");
     toast(id === "global" ? "Sent to General" : `Sent note (${id})`);
     await refresh();
@@ -521,7 +548,7 @@
   $("tab-inline").addEventListener("click", () => { splitMode = false; render(); });
   $("tab-split").addEventListener("click", () => { splitMode = true; render(); });
   $("mic-btn").addEventListener("click", () => toggleVoice().catch(e => toast(e.message)));
-  $("clear-btn").addEventListener("click", () => { $("transcript").value = ""; setQuote(""); });
+  $("clear-btn").addEventListener("click", () => { $("transcript").value = ""; setLivePartial(""); setQuote(""); });
   $("btn-accept").addEventListener("click", () => decide("accept").catch(e => toast(e.message)));
   $("btn-reject").addEventListener("click", () => decide("reject").catch(e => toast(e.message)));
   $("btn-skip").addEventListener("click", () => decide("skip").catch(e => toast(e.message)));
