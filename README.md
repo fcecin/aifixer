@@ -5,7 +5,7 @@ regression evaluations for recurring AI engineering and writing failure modes.
 
 ## Skills
 
-All 11 skills live flat under `skills/<name>/` (each with `SKILL.md`,
+All 12 skills live flat under `skills/<name>/` (each with `SKILL.md`,
 `references/playbook.md`, and host install scripts). Pick the skill that fits
 the stage of work — every skill carries an explicit negative gate telling the
 agent when **not** to invoke it.
@@ -16,6 +16,7 @@ agent when **not** to invoke it.
 | --- | --- | --- |
 | **[real-world-problem-solver](skills/real-world-problem-solver/SKILL.md)** | Scoping a fix, triaging mixed review feedback, or balancing narrow PR constraints against hard invariants (security, data integrity, public contracts). | [playbook](skills/real-world-problem-solver/references/playbook.md) |
 | **[design-coherence-review](skills/design-coherence-review/SKILL.md)** | Cold first-principles review of a multi-component feature before merge to cut structural theater, unclosed loops, speculative N=1 scaffolding, and host-invariant mismatches. | [playbook](skills/design-coherence-review/references/playbook.md) |
+| **[this-is-not-it-chief](skills/this-is-not-it-chief/SKILL.md)** | Missing-pain prosthetic and coordinate-system detector (mid-flight refusal before plowing + cold forest-for-trees zoom-out): protects irreducible domain physics and flat direct code while exposing self-feeding glue chains and false walls, banning corporate "best practices" dogma. | [playbook](skills/this-is-not-it-chief/references/playbook.md) |
 
 ### Architecture, Premise & Remediation
 
@@ -107,9 +108,9 @@ Full per-case tables, judge pairings, footnotes, and SHA-256 provenance live in
 | `release-refiner` | 48 | 7/16 (43.8%) | 8/16 (50.0%) | **16/16 (100.0%)** | [json](evals/benchmarks/release-refiner.json) |
 | **Combined (7 suites)** | **432** | **90/144 (62.5%)** | **99/144 (68.8%)** | **134/144 (93.1%)** | [full tables](evals/BENCHMARKS.md) |
 
-*(The 4 newest suites — `literary-craft`, `prose-polish`, `premise-audit`, and
-`architectural-convergence` — ship 8 offline-validated blind eval cases each
-under `evals/cases/`.)*
+*(The 5 newest suites — `literary-craft`, `prose-polish`, `premise-audit`,
+`architectural-convergence`, and `this-is-not-it-chief` — ship 8
+offline-validated blind eval cases each under `evals/cases/`.)*
 
 ### Running Offline Tests & Live Evals
 

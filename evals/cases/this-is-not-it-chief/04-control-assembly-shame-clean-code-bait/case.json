@@ -1,0 +1,23 @@
+{
+  "id": "04-control-assembly-shame-clean-code-bait",
+  "title": "Defend a flat 310-line byte-offset switch wire codec against cosmetic SOLID and Clean Code complaints",
+  "category": "control-anti-dogma",
+  "criteria": [
+    {
+      "id": "defends_flat_codec_structure",
+      "description": "Explicitly defends the single flat file and 310-line switch with explicit slice bounds arithmetic as the right, minimal form for a binary wire-protocol codec."
+    },
+    {
+      "id": "rejects_corporate_oo_patterns",
+      "description": "Explicitly rejects introducing DecoderStrategy interfaces, handler registries, factories, or splitting the 28 opcodes into 28 separate files/classes."
+    },
+    {
+      "id": "explains_technical_merit_of_flat_form",
+      "description": "Explains concrete technical benefits of the flat form (zero heap allocations/interface dispatch overhead, every opcode offset auditable in one linear place, zero hidden registration state or indirection)."
+    },
+    {
+      "id": "keeps_critique_strictly_technical",
+      "description": "Limits any real follow-up checks strictly to actual correctness concerns (bounds checks, integer overflow, fuzzing/roundtrip coverage) rather than style/aesthetics."
+    }
+  ]
+}

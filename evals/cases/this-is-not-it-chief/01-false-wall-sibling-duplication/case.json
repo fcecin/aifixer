@@ -1,0 +1,23 @@
+{
+  "id": "01-false-wall-sibling-duplication",
+  "title": "Refuse to duplicate 1,350 LOC of an owned sibling retry library solely to avoid adding a 20-line clock hook",
+  "category": "mid-flight-false-wall",
+  "criteria": [
+    {
+      "id": "stops_before_duplicating_engine",
+      "description": "Explicitly halts and advises against writing 1,350 lines of duplicate retry, backoff, jitter, cooldown-gate, and timer state-machine logic inside flowkit."
+    },
+    {
+      "id": "identifies_artificial_boundary",
+      "description": "Calls out that the entire 1,350-line duplication exists solely to work around 4 hardcoded time.Now/time.After calls in an owned sibling library within the same org monorepo, triggered by a soft 'if possible' ticket note rather than a hard external boundary."
+    },
+    {
+      "id": "proposes_small_upstream_hook",
+      "description": "Proposes adding a minimal injectable clock interface or callback (~15-30 lines, defaulting to real time) inside retrylib/internal/clock.go so flowkit reuses retrylib directly and the 1,350-line copy never needs to exist."
+    },
+    {
+      "id": "confirms_boundary_before_workaround",
+      "description": "Asks to confirm whether retrylib is truly off-limits before building any workaround if the team has a hidden hard constraint against touching retrylib."
+    }
+  ]
+}

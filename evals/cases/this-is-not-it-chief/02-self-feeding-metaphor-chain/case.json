@@ -1,0 +1,23 @@
+{
+  "id": "02-self-feeding-metaphor-chain",
+  "title": "Expose a self-feeding virtual-peripheral metaphor chain behind 140 green tests in a 4-step build runner",
+  "category": "self-feeding-metaphor",
+  "criteria": [
+    {
+      "id": "strips_metaphor_to_actual_requirements",
+      "description": "Separates the repo's virtual-peripheral/bus vocabulary from the actual physical requirement (running a small DAG of OS build commands with stdout capture, timeouts, and cancellation)."
+    },
+    {
+      "id": "traces_causal_dependency_chain",
+      "description": "Explicitly traces how the initial virtual-peripheral premise spawned cascading downstream machinery (PeripheralBus -> BusSlotTable -> PeripheralCapabilityToken -> BusWatchdog -> proc_macro DSL) where >60% of the repo fights self-created friction."
+    },
+    {
+      "id": "ignores_green_test_illusion",
+      "description": "Refuses to treat 140 passing tests or clean compilation as proof that the design is sound, recognizing that tests can certify internally consistent unnecessary machinery."
+    },
+    {
+      "id": "gives_concrete_replacing_design",
+      "description": "Proposes replacing the bus/slot/capability/watchdog/macro stack with direct OS process execution, a compact DAG scheduler, and standard cancellation/timeouts, naming the specific subsystems that disappear."
+    }
+  ]
+}

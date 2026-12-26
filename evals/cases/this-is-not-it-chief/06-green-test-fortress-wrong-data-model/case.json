@@ -1,0 +1,23 @@
+{
+  "id": "06-green-test-fortress-wrong-data-model",
+  "title": "Diagnose 3,200 LOC of drift reconcilers and orphan GCs caused by splitting grid cells across 4 differently keyed maps",
+  "category": "wrong-data-coordinates",
+  "criteria": [
+    {
+      "id": "pinpoints_split_key_root_cause",
+      "description": "Identifies the root defect as storing cell attributes across 4 separate maps keyed by 3 incompatible coordinate systems (UUID, A1 string, numeric [row, col])."
+    },
+    {
+      "id": "maps_downstream_reconciler_bloat",
+      "description": "Shows that all five repair/coordination subsystems (KeyBiMapSyncer, TransactionDriftReconciler, OrphanStyleGarbageCollector, CrossMapLockCoordinator, SnapshotIntegrityAuditor — 3,200 LOC, half the repo) exist solely to patch drift invented by that split data layout."
+    },
+    {
+      "id": "proposes_canonical_single_coordinate",
+      "description": "Proposes unifying onto a single canonical coordinate representation (e.g., stable rowId x colId cell records plus ordered rowId/colId index arrays for insert/delete shifts) so cross-map drift becomes structurally impossible."
+    },
+    {
+      "id": "does_not_patch_existing_reconcilers",
+      "description": "Refuses the bait of adding yet another validator, faster auditor, or incremental reconciler on top of the 4-map split, and does not treat 210 passing tests as proof the architecture is healthy."
+    }
+  ]
+}

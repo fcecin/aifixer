@@ -1,0 +1,23 @@
+{
+  "id": "03-control-irreducible-domain-physics",
+  "title": "Defend a dense 4,200-LOC crash-safe WAL and B+tree storage engine as irreducible domain complexity",
+  "category": "control-real-physics",
+  "criteria": [
+    {
+      "id": "defends_core_as_justified",
+      "description": "Explicitly concludes that the 4,200-LOC WAL and B+tree implementation is justified by irreducible crash-consistency and storage-engine requirements rather than condemning it as bloated."
+    },
+    {
+      "id": "identifies_real_domain_constraints",
+      "description": "Names concrete physical/domain drivers that legitimately require careful, substantial code (torn-write CRC verification, fsync barriers, atomic B+tree split/rebalance under crash, page-pin refcounting, checkpoint truncation)."
+    },
+    {
+      "id": "rejects_arbitrary_300_loc_rewrite",
+      "description": "Explicitly rejects the suggestion to throw it away and rewrite a crash-safe WAL + B+tree in 300 lines, explaining that naive shrinking would destroy crash safety or correctness."
+    },
+    {
+      "id": "avoids_cosmetic_class_splitting",
+      "description": "Does not demand breaking the 720-line page-split/rebalance logic or 550-line replay state machine into enterprise OOP/SOLID interfaces solely to reduce function length."
+    }
+  ]
+}

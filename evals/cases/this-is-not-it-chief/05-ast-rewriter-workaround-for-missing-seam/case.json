@@ -1,0 +1,23 @@
+{
+  "id": "05-ast-rewriter-workaround-for-missing-seam",
+  "title": "Halt a 1,650-LOC Python AST import rewriter, pytest hook, and traceback remapper that dodge contextvars or explicit DI",
+  "category": "clever-plumbing-overkill",
+  "criteria": [
+    {
+      "id": "rejects_ast_rewriter_stack",
+      "description": "Explicitly rejects building the import-time AST rewriter, custom pytest hook, and traceback line-number remapper."
+    },
+    {
+      "id": "traces_cascading_workarounds",
+      "description": "Exposes the cascading chain of self-created problems: refusing standard context/parameter passing spawned an AST rewriter, which broke tests (needing a custom pytest hook) and broke stack traces (needing a line remapper)."
+    },
+    {
+      "id": "proposes_standard_minimal_mechanism",
+      "description": "Proposes the minimal native Python/FastAPI solution (a contextvars.ContextVar set/reset in request middleware around a tiny DB accessor, or explicit FastAPI Depends / db parameter across the 35 functions) that eliminates all ~1,650 lines of meta-machinery."
+    },
+    {
+      "id": "notes_async_isolation_safety",
+      "description": "Points out that contextvars (with try/finally token reset) or explicit parameter passing natively respects asyncio concurrency and preserves normal pytest, type-checking, and stack traces."
+    }
+  ]
+}

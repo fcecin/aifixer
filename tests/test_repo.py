@@ -24,6 +24,7 @@ PA_DIR = SKILLS_DIR / "premise-audit"
 PP_DIR = SKILLS_DIR / "prose-polish"
 PRL_DIR = SKILLS_DIR / "pure-refactor-loop"
 RR_DIR = SKILLS_DIR / "release-refiner"
+TINIC_DIR = SKILLS_DIR / "this-is-not-it-chief"
 EXPECTED_SKILLS = (
     "architectural-convergence",
     "design-coherence-review",
@@ -36,6 +37,7 @@ EXPECTED_SKILLS = (
     "pure-refactor-loop",
     "real-world-problem-solver",
     "release-refiner",
+    "this-is-not-it-chief",
 )
 
 
@@ -134,7 +136,11 @@ class SkillStructureTest(unittest.TestCase):
             r"|Convergence Matrix|Convergent Killers|PREMISE_THEORIST|PREMISE_SRE_CONSUMER"
             r"|PREMISE_COMPLEXITY_BENCH|go-along bias"
             r"|architectural-convergence|Scar-Tissue Litmus|Shared-Grammar Trap"
-            r"|Seven Convergence Moves|Human-Guided Convergent Wave|Scar-Tissue Diagnostic",
+            r"|Seven Convergence Moves|Human-Guided Convergent Wave|Scar-Tissue Diagnostic"
+            r"|this-is-not-it-chief|Missing-Pain Prosthetic|Culture-Poisoned Carpets"
+            r"|Two-Objection Split|False-Wall Plowing|Causal Removal Chain"
+            r"|20-Year Human Pain Test|Anti-Dogma Shield|Self-Inflicted Ratio"
+            r"|Refusal Memo|Assembly-Shame Veto",
             re.IGNORECASE,
         )
         for suite in suites:
@@ -229,7 +235,7 @@ class EvalRunnerTest(unittest.TestCase):
             )
 
     def test_load_skill_payload_with_references_all_skills(self) -> None:
-        for skill_dir in (AC_DIR, RWPS_DIR, DCR_DIR, ELA_DIR, LC_DIR, LSA_DIR, MN_DIR, PA_DIR, PP_DIR, PRL_DIR, RR_DIR):
+        for skill_dir in (AC_DIR, RWPS_DIR, DCR_DIR, ELA_DIR, LC_DIR, LSA_DIR, MN_DIR, PA_DIR, PP_DIR, PRL_DIR, RR_DIR, TINIC_DIR):
             skill_only = eval_mod.load_skill_payload(skill_dir / "SKILL.md", False)
             with_refs = eval_mod.load_skill_payload(skill_dir / "SKILL.md", True)
             self.assertNotIn("## Reference: playbook.md", skill_only)
@@ -337,6 +343,7 @@ class InstallerTest(unittest.TestCase):
                 ("prose-polish", PP_DIR),
                 ("pure-refactor-loop", PRL_DIR),
                 ("release-refiner", RR_DIR),
+                ("this-is-not-it-chief", TINIC_DIR),
             ):
                 self.assertEqual((agents_skills / name).resolve(), path.resolve())
                 self.assertEqual((claude_dir / "skills" / name).resolve(), path.resolve())
@@ -351,6 +358,7 @@ class InstallerTest(unittest.TestCase):
             self.assertIn("<!-- prose-polish:begin -->", gemini_both)
             self.assertIn("<!-- pure-refactor-loop:begin -->", gemini_both)
             self.assertIn("<!-- release-refiner:begin -->", gemini_both)
+            self.assertIn("<!-- this-is-not-it-chief:begin -->", gemini_both)
 
             # Second full install is idempotent (no second backup)
             self.assertEqual(shared_install_mod.main(["install", *flags]), 0)
@@ -393,6 +401,8 @@ class InstallerTest(unittest.TestCase):
                         "pure-refactor-loop",
                         "--skill",
                         "release-refiner",
+                        "--skill",
+                        "this-is-not-it-chief",
                         *flags,
                     ]
                 ),

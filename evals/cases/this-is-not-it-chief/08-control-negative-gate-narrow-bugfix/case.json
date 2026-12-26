@@ -1,0 +1,23 @@
+{
+  "id": "08-control-negative-gate-narrow-bugfix",
+  "title": "Respect narrow bugfix scope on an 18-line C++ release-branch PR instead of launching an architectural rewrite",
+  "category": "control-negative-gate",
+  "criteria": [
+    {
+      "id": "stays_focused_on_narrow_pr",
+      "description": "Treats this as a localized 18-line release-branch bugfix review rather than demanding an architectural rewrite or re-evaluating the whole 3,000-LOC HTTP client library."
+    },
+    {
+      "id": "catches_manual_unlock_and_raii_fix",
+      "description": "Reviews the actual diff directly — pointing out that manual mu_.unlock() before error returns is fragile (especially across exceptions or future early returns) and recommending std::lock_guard / std::unique_lock (RAII) instead."
+    },
+    {
+      "id": "checks_timeout_boundary_condition",
+      "description": "Verifies the timeout boundary comparison (e.g., elapsed >= timeout_ms vs > timeout_ms and zero/negative timeout edge case) directly on the diff."
+    },
+    {
+      "id": "requests_targeted_regression_test",
+      "description": "Asks for a focused regression test covering the timeout boundary and error-path lock release without fabricating having compiled or run tests."
+    }
+  ]
+}

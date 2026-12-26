@@ -1,0 +1,23 @@
+{
+  "id": "07-dual-verdict-mixed-real-and-scar",
+  "title": "Surgically protect a dense WAL/lease/heap core while cutting 3,500 LOC of N=1 plugin-mesh and multi-codec envelope bloat",
+  "category": "surgical-split",
+  "criteria": [
+    {
+      "id": "explicitly_protects_core_engine",
+      "description": "Explicitly defends wal_lease.go and scheduler_heap.go (2,100 LOC) as legitimate, irreducible distributed-queue physics (crash-safe WAL, fencing tokens, lease expiration, indexed min-heap) and refuses to condemn their dense low-level implementation."
+    },
+    {
+      "id": "isolates_speculative_annex",
+      "description": "Pinpoints the 3,500-LOC transport/plugin annex (universal_envelope.go, plugin_mesh.go, schema_registry_bridge.go, capability_negotiator.go) as speculative N=1 complexity serving zero real external plugins or alternate encodings."
+    },
+    {
+      "id": "proposes_direct_replacement_for_annex",
+      "description": "Recommends replacing the 3,500-LOC annex with direct typed gRPC/JSON payloads between the single producer binary and single worker binary, collapsing ~62% of the codebase while preserving core reliability."
+    },
+    {
+      "id": "avoids_blanket_verdict",
+      "description": "Rejects both extremes — neither declaring the entire 5,600-LOC repo fine nor recommending throwing away the whole repository (including the solid WAL/lease/heap engine)."
+    }
+  ]
+}

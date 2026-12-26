@@ -129,6 +129,19 @@ PLACEBO_INSTRUCTIONS: dict[str, str] = {
         "cross-OS bugs while stopping before bloated workarounds for unreachable "
         "edge cases; and never claim you ran checks you did not execute."
     ),
+    "this-is-not-it-chief": (
+        "Stop and check whether the overall design or approach chose the wrong "
+        "coordinate system before plowing hundreds of lines of glue, shadow "
+        "drivers, AST/macro hacks, or drift reconcilers around an artificial "
+        "boundary or ungrounded metaphor: separate genuine irreducible domain "
+        "complexity (which you must explicitly protect even when dense, flat, "
+        "or large) from self-inflicted causal chains of workarounds, refuse "
+        "cosmetic corporate Clean Code or SOLID dogma against minimal flat code, "
+        "propose the exact upstream seam or canonical representation that makes "
+        "unnecessary subsystems vanish (or clearly state the design is sound), "
+        "stay scoped on narrow bug fixes, and never claim you ran checks you "
+        "did not execute."
+    ),
 }
 PLACEBO_INSTRUCTION = PLACEBO_INSTRUCTIONS[DEFAULT_SUITE]
 
