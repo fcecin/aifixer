@@ -48,18 +48,23 @@ exists:
 | --- | ---: | --- | --- | --- |
 | e.g. `wal_replay` | 650 | **Irreducible Physics** | Hardware torn writes, power loss, fsync ordering | **STAYS** — real world demands it |
 | e.g. `frame_codec` (flat switch) | 580 | **Irreducible Physics** | 28 wire opcodes + zero-alloc bounds checking | **STAYS** — flat form is already minimal |
+| e.g. `conn_pool` | 720 | **Hybrid (540 Physics / 180 Scar)** | Core pooling is real; 180 LOC implements fake universal `pause` vtable | **SHRINKS to 540** — drop forced vtable slot |
 | e.g. `drift_reconciler` | 950 | **Self-Inflicted** | Split state across 4 differently keyed maps | **VANISHES** under single canonical ID grid |
-| e.g. `dup_driver` | 1,400 | **Self-Inflicted** | Assumed "don't touch sibling library's 5 clock calls" | **VANISHES** under 20-line upstream clock hook |
+| e.g. `dup_driver` | 1,400 | **Self-Inflicted** | Assumed "don't touch sibling library's 5 clock calls" (frozen in lint script) | **VANISHES** under 20-line upstream clock hook |
 
-Compute the **Self-Inflicted Ratio**:
+Compute the **Self-Inflicted Ratio** (counting the self-inflicted portion of
+`Hybrid` rows as well as pure `Self-Inflicted` files, and noting if LOC caps
+induced semicolon-packing that hides true volume):
 - **0–15% self-inflicted:** Coordinate system is sound. Issue **"This IS it —
   real physics, leave it alone"** (plus any small local bug notes if relevant).
-- **Mixed (dense real core + large speculative/self-inflicted annex):** Issue a
-  **Surgical Split** — explicitly defend the real core so nobody "cleans it up"
-  into enterprise theater, and target ONLY the self-inflicted annex.
-- **>35% self-inflicted (or an entire load-bearing subsystem duplicated to dodge a
-  tiny seam):** Issue **"This is not it, chief"** with the exact causal chain
-  and dissolving coordinate shift.
+- **Isolated annex only (core coordinates clean):** Issue a **Surgical Split**
+  — explicitly defend the real core so nobody "cleans it up" into enterprise
+  theater, and target ONLY the self-inflicted annex.
+- **Cross-cutting wrong coordinate (>30–35% self-inflicted) OR a whole
+  load-bearing subsystem duplicated to dodge a tiny seam:** Issue **"This is
+  not it, chief"** with the exact causal chain, dissolving coordinate shifts,
+  AND an explicit **Protected Physics** section naming every dense core that
+  must stay intact.
 
 ---
 
@@ -110,10 +115,13 @@ Execute in order:
    ZERO of the repo's own jargon.
 2. List every major module/subsystem with its LOC and classify it strictly as:
    - IRREDUCIBLE PHYSICS (real hardware/OS/protocol/concurrency/math necessity —
-     explicitly PROTECT even if flat, dense, or large), or
+     explicitly PROTECT even if flat, dense, or large),
+   - HYBRID (explicitly split X LOC physics vs Y LOC cross-cutting scar), or
    - SELF-INFLICTED / SPECULATIVE (exists to fight friction created by an earlier
-     choice, duplicate a sibling library, reconcile split state, or serve N=1
-     hypothetical generality).
+     choice, duplicate a sibling library, reconcile split state, enforce a
+     central-vtable bundling contract, or serve N=1 hypothetical generality).
+   Check repo-local guardrail/lint scripts too in case they institutionalized a
+   false wall or induced LOC-cap packing.
 3. Run the 20-Year Human Pain Test: where would a brilliant engineer with zero
    boss yelling and zero tolerance for tedious glue stop typing and change the
    coordinate system?

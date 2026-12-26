@@ -83,7 +83,8 @@ catch yourself about to do any of the following:
 
 - **False-Wall Plowing:** Writing >200–300 lines of adapter, wrapper, or
   re-implementation glue solely to avoid adding a ~10–30 line hook/seam to an
-  owned sibling library, internal module, or upstream interface.
+  owned sibling library, internal module, or upstream interface — including
+  when a self-authored lint/guardrail script has frozen that fence in place.
 - **Shadow Runtime Duplication:** Re-implementing an existing scheduler, retry
   engine, driver, serializer, or state machine because the real one hardcodes
   one dependency (such as a clock, allocator, or transport).
@@ -117,7 +118,7 @@ order:
    outputs, durability, concurrency, latency, protocol boundaries) using **zero**
    of the repo's invented nouns or metaphors.
 2. **Trace the Causal Removal Chain (Irreducible Physics vs. Self-Inflicted Ratio):**
-   Classify every major subsystem into one of two buckets:
+   Classify every major subsystem into one of three buckets:
    - **Irreducible Domain Physics (PROTECT):** Complexity imposed by reality —
      hardware, OS syscalls, torn-write crash recovery, B-tree splits, wire
      framing, crypto/TLS state machines, lock-free memory ordering, or real
@@ -127,7 +128,18 @@ order:
      choice `A` created friction; `C` exists to govern `B`; `D` exists to
      reconcile or hide `C` (`A -> B -> C -> D`). Compute the **Causal Removal
      Yield**: if coordinate `A` changes, which exact downstream files/subsystems
-     disappear completely?
+     disappear completely? Watch especially for two stealth patterns:
+     - *Self-enforced guardrail walls & LOC Goodharting:* repo-local lint
+       scripts that ban importing an owned sibling module (freezing a false wall)
+       or enforce arbitrary file-length caps that only induce semicolon-packing.
+     - *Central-vtable bundling:* one bloated lifecycle interface or god-struct
+       used as glue to force unrelated subsystems into a shared contract (such
+       as forcing a fake `pause` state or universal metrics schema onto
+       components where it makes no physical sense).
+   - **Hybrid (X LOC Physics / Y LOC Self-Inflicted):** When a single file mixes
+     a strong irreducible core with cross-cutting lifecycle or adapter scar
+     tissue, split the accounting explicitly instead of forcing a misleading
+     all-or-nothing label.
 3. **Run the 20-Year Human Pain Test:**
    Imagine a sharp systems engineer or mathematician with 20 years, zero boss
    yelling, zero sunk-cost attachment to existing files, and zero tolerance for
@@ -146,14 +158,19 @@ order:
      irreducible domain complexity justifies the code's size/shape and reject
      any cosmetic/dogmatic rewrite pressure.
    - **Surgical Split — "Keep X (real physics), amputate Y (wrong coordinates)":**
-     Explicitly name and defend the load-bearing core while isolating the exact
-     self-inflicted or speculative half and its dissolving coordinate shift.
-   - **Coordinate Shift — "This is not it, chief":** Name the exact wrong
+     Use when the core coordinate system is sound and the waste lives in an
+     isolatable speculative annex. Explicitly name and defend the load-bearing
+     core while targeting only the annex and its direct replacement.
+   - **Coordinate Shift — "This is not it, chief":** Use whenever a wrong
+     coordinate cuts across multiple modules OR an entire load-bearing subsystem
+     was duplicated to dodge a small upstream seam. Name the exact wrong
      coordinate or false wall, trace the `A -> B -> C` causal chain it spawned,
-     specify the concrete coordinate shift that dissolves those layers, and list
-     the exact machinery that vanishes. For large breaking shifts on an existing
-     codebase, gate destructive execution on the owner (and hand off multi-wave
-     surgery to `architectural-convergence` once approved).
+     specify the concrete coordinate shift that dissolves those layers, list
+     the exact machinery that vanishes, AND include an explicit **Protected
+     Physics** list so strong cores are preserved rather than scrapped. For
+     large breaking shifts on an existing codebase, gate destructive execution
+     on the owner (and hand off multi-wave surgery to `architectural-convergence`
+     once approved).
 
 ## Never Fabricate Verification
 
