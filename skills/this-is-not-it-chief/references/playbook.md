@@ -145,15 +145,27 @@ Execute in order:
   to look thorough.
 - **Small Mid-Flight Shift:** Take the root shift immediately (or get a 1-line
   owner yes/no if crossing a repo/API boundary) and resume building cleanly.
-- **Large Post-Generation Shift (Mandatory Closed Cold Loop):**
+- **Large Post-Generation Shift (Mandatory Closed Dual-Critic Cold Loop):**
   1. Present the causal removal table and concrete coordinate-shift options to
      the owner. Once approved, execute the shifts (handing off multi-wave
      surgery to `architectural-convergence` when warranted).
-  2. **Do NOT self-certify after surgery.** Cutting thousands of lines feels
-     virtuous even when 25% of the remaining tree is still wrong coordinates.
-  3. Launch a **fresh, quarantined cold re-audit** (zero access to `git log`,
-     postmortems, or prior rationales) over the restructured tree.
-  4. **Stopping line:** You are done ONLY when the fresh cold re-audit
-     independently returns **"This IS it — real physics, leave it alone"** with
-     zero major self-inflicted chains or structural regressions. Otherwise,
-     treat the work as unfinished and loop again.
+  2. **Do NOT self-certify after surgery — and do NOT use a single combined
+     "convergence verifier."** Cutting thousands of lines feels virtuous even
+     when 25% of the remaining tree is still wrong coordinates, and a single
+     combined verifier suffers from confirmation bias (reporting localized bugs
+     while rubber-stamping the architecture).
+  3. Launch **two fresh, quarantined, orthogonal hostile cold critics** (zero
+     access to `git log`, postmortems, or prior rationales) over the tree on
+     disk:
+     - **Critic A — Hostile First-Principles Theorist:** Mode 2 Causal Removal
+       Table, Anti-Dogma Shield, dead fields/variants, guardrail Goodharting
+       (statement-packing, half-exported types), and doc-vs-code honesty.
+     - **Critic B — Hostile Production Adversary / SRE:** Adversarial memory
+       and FD cap bypasses, hidden `O(N²)` / unbounded-recursion stack bombs,
+       callback re-entrancy, thread/shutdown UAF (note: custom or pooled
+       allocators can blind `ASan`/`LSan` unless also exercised with system
+       `malloc`), and 3-AM stuck-operation operability.
+  4. **Stopping line:** You are done ONLY when **both** independent cold
+     critics return clearance (**"This IS it — real physics, leave it alone"**
+     + **zero critical/high soundness or operability defects**). Otherwise,
+     treat the work as unfinished and loop again with fresh cold critics.

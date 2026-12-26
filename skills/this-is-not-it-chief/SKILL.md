@@ -131,7 +131,11 @@ order:
      disappear completely? Watch especially for two stealth patterns:
      - *Self-enforced guardrail walls & LOC Goodharting:* repo-local lint
        scripts that ban importing an owned sibling module (freezing a false wall)
-       or enforce arbitrary file-length caps that only induce semicolon-packing.
+       or enforce arbitrary numeric caps (tight file-length or root-export caps)
+       that provoke AI Goodharting — cramming multiple statements onto single
+       lines with semicolons or exporting types without their core operational
+       verbs. Replace arbitrary numeric cram-caps with structural invariants
+       (ban statement-packing, allowlist modules, require complete verb sets).
      - *Central-vtable bundling:* one bloated lifecycle interface or god-struct
        used as glue to force unrelated subsystems into a shared contract (such
        as forcing a fake `pause` state or universal metrics schema onto
@@ -180,18 +184,29 @@ and anchor bias against the uglier previous version blind the implementing
 agent to surviving scar chains, newly introduced glue, or an unresolved core
 premise.
 
-- **Never self-certify completion.** The ONLY valid stopping proof after a
-  coordinate shift is a **fresh, quarantined cold re-audit loop**: spawn new
-  cold reviewer(s) who have **zero knowledge of the previous version, the diff,
-  or your surgery notes** and run Mode 2 (plus hostile premise/SRE checks when
-  shipping a library or system) straight on the new tree.
-- **Loop until cold critics independently return clearance:** If the cold
-  re-audit still flags self-inflicted machinery or wrong coordinates, you are
-  **not done** — loop again until independent cold critics return **"This IS it
-  — real physics, leave it alone"** with zero major structural defects.
+- **Never self-certify completion — and never rely on a single combined
+  verifier.** Combining bug-finding and coordinate clearance into one
+  "convergence verifier" induces confirmation bias (catching localized bugs yet
+  rubber-stamping *"This IS it"* while missing surviving scars). The ONLY valid
+  stopping proof after a coordinate shift is a **fresh, quarantined dual-critic
+  cold re-audit loop**: spawn **two independent, orthogonal hostile cold
+  critics** with **zero knowledge of the previous version, the diff, or your
+  surgery notes**:
+  1. **Hostile First-Principles Theorist:** Form = Function, causal removal %,
+     dead fields/variants, Goodharting checks (statement-packing or broken
+     half-exports to beat numeric linter caps), and the Anti-Dogma Shield.
+  2. **Hostile Production Adversary / SRE:** Memory/FD cap bypasses, hidden
+     quadratic or stack-recursion bombs, callback re-entrancy, memory/thread
+     shutdown UAF (including allocator-blind sanitizer gaps), and 3-AM
+     diagnostic visibility.
+- **Loop until BOTH cold critics independently return clearance:** If the
+  Theorist clears the coordinate system (`>98%` irreducible physics) while the
+  SRE still finds real soundness, stack, or operability defects (or vice versa),
+  you are **not done** — fix and loop with fresh quarantined cold critics until
+  **both** independently pass.
 - **Upgrade the detector on misses:** If a hostile cold critic catches a major
-  coordinate error that a prior `this-is-not-it-chief` pass missed, capture
-  the missing pattern rather than rationalizing it away.
+  coordinate error, Goodharting pattern, or failure mode that a prior pass
+  missed, capture the missing pattern rather than rationalizing it away.
 
 ## Never Fabricate Verification
 
