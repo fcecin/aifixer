@@ -138,12 +138,22 @@ Execute in order:
 
 ---
 
-## 6. Hand-Offs & Stopping Line
+## 6. Hand-Offs & Closed-Loop Stopping Line
 
-- **Clearance ("This IS it"):** Stop immediately. Do not invent findings to look
-  thorough.
+- **First-pass clearance ("This IS it"):** Only valid when issued by a **cold**
+  auditor who did not author the code. Stop immediately — do not invent findings
+  to look thorough.
 - **Small Mid-Flight Shift:** Take the root shift immediately (or get a 1-line
   owner yes/no if crossing a repo/API boundary) and resume building cleanly.
-- **Large Post-Generation Shift:** Present the causal removal table and concrete
-  coordinate-shift options to the owner. Once approved, hand off ordered
-  amputations, peering, and verification waves to `architectural-convergence`.
+- **Large Post-Generation Shift (Mandatory Closed Cold Loop):**
+  1. Present the causal removal table and concrete coordinate-shift options to
+     the owner. Once approved, execute the shifts (handing off multi-wave
+     surgery to `architectural-convergence` when warranted).
+  2. **Do NOT self-certify after surgery.** Cutting thousands of lines feels
+     virtuous even when 25% of the remaining tree is still wrong coordinates.
+  3. Launch a **fresh, quarantined cold re-audit** (zero access to `git log`,
+     postmortems, or prior rationales) over the restructured tree.
+  4. **Stopping line:** You are done ONLY when the fresh cold re-audit
+     independently returns **"This IS it — real physics, leave it alone"** with
+     zero major self-inflicted chains or structural regressions. Otherwise,
+     treat the work as unfinished and loop again.

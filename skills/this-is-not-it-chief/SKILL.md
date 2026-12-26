@@ -172,6 +172,27 @@ order:
      on the owner (and hand off multi-wave surgery to `architectural-convergence`
      once approved).
 
+## Closed Cold Re-Audit Loop (Never Self-Certify "Now It's Good")
+
+An author agent declaring *"we deleted 2,000 lines, tests pass, now it's good"*
+after executing a coordinate shift is **meaningless**. Post-surgery euphoria
+and anchor bias against the uglier previous version blind the implementing
+agent to surviving scar chains, newly introduced glue, or an unresolved core
+premise.
+
+- **Never self-certify completion.** The ONLY valid stopping proof after a
+  coordinate shift is a **fresh, quarantined cold re-audit loop**: spawn new
+  cold reviewer(s) who have **zero knowledge of the previous version, the diff,
+  or your surgery notes** and run Mode 2 (plus hostile premise/SRE checks when
+  shipping a library or system) straight on the new tree.
+- **Loop until cold critics independently return clearance:** If the cold
+  re-audit still flags self-inflicted machinery or wrong coordinates, you are
+  **not done** — loop again until independent cold critics return **"This IS it
+  — real physics, leave it alone"** with zero major structural defects.
+- **Upgrade the detector on misses:** If a hostile cold critic catches a major
+  coordinate error that a prior `this-is-not-it-chief` pass missed, capture
+  the missing pattern rather than rationalizing it away.
+
 ## Never Fabricate Verification
 
 Never claim to have edited files, compiled code, or run tests/benchmarks that
